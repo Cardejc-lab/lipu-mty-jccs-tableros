@@ -10,6 +10,7 @@ Este repositorio contiene **solo código**. Los datos viven en un almacén **pri
 | `index.html` | Portal: inicio de sesión y menú de tableros |
 | `assets/tema-lipu/` | Tema verde Lipu (CSS), logos (`logo-lipu.png`, `logo-derecho.png`, `marca-agua.png`) y `plantilla.html` para tableros nuevos |
 | `assets/lipu-auth.js` | Sesión compartida (Supabase Auth) y acceso al almacén privado |
+| `expediente/` | Expediente de operador: acceso por roles (admin, área, coordinador, jefe, dirección, consulta), acciones con historial, usuarios y sesiones. Lee la base solo por funciones filtradas por rol; no contiene datos |
 
 El tablero de **Cruces ferroviarios** y su script `exportar_cruces.py` se retiraron el 22-nov-2026: Cruces ahora se calcula desde el Access con el ETL local del proyecto TABLEROS LIPU (`desarrollos\cruces.py`), publica snapshots `snap_cru_*` en Supabase y su tablero vive como artefacto en Claude, pendiente de migrar a este portal.
 
