@@ -190,7 +190,7 @@ body{margin:0;background:#d9f3d0}
 <script>
 (function(){
 'use strict';
-var INC_OK=false; /* incidentes y cabina: Excel aún no migrados a la base */
+var INC_OK=true; /* incidentes y cabina migrados a la base (exp_incidentes) */
 var sb=null,ME=null,SEC={},ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coordinador',jefe:'Jefe',direccion:'Dirección',consulta:'Consulta'};
 function $(i){return document.getElementById(i);}
 
@@ -260,11 +260,12 @@ icab.forEach(function(r){var k=up[String(r.cl||'').toUpperCase()];if(k&&r.a&&r.f
 return Object.keys(g).map(function(k){var a=g[k];return {planta:a.planta,ops:a.ops,alto:a.alto,medio:a.medio,pct_alto:a.ops>0?Math.round(a.alto/a.ops*1000)/10:null,inc:a.inc,cab:a.cab};}).sort(function(x,y){return y.alto-x.alto;});
 }});
 
-dash.calc('calidad',{inputs:['operadores','incseg','inccab'],fn:function(ops,iseg,icab){
+dash.calc('calidad',{inputs:['operadores','incseg','inccab','incmeta'],fn:function(ops,iseg,icab,im){
 var otros=ops.filter(function(o){return G(o.nombre)!=='OPERADORES';}).length;ops=ops.filter(function(o){return G(o.nombre)==='OPERADORES';});var sinNom=ops.filter(function(o){return o.enn!==true;}).length;var r={ops:ops.length,otros:otros,sinNom:sinNom,sinPlanta:0,sinJefe:0,sinSeg:0,sinSo:0,sinAdas:0,segTot:iseg.length,segNom:0,cabTot:icab.length,cabDir:0,cabNom:0,cabSin:0};
 ops.forEach(function(o){if(!o.planta){r.sinPlanta++;}if(!o.jefe){r.sinJefe++;}if(!o.seg){r.sinSeg++;}if(!o.so){r.sinSo++;}if(!o.adas){r.sinAdas++;}});
 iseg.forEach(function(x){if(x.n){r.segNom++;}});
 icab.forEach(function(x){if(x.l==='d'){r.cabDir++;}else if(x.l==='n'){r.cabNom++;}else{r.cabSin++;}});
+var mt=(im&&im[0])||{};if(mt.cabTot){r.cabTot=+mt.cabTot;r.cabDir=+mt.cabDir;r.cabNom=+mt.cabNom;r.cabSin=+mt.cabSin;}
 r.pctCab=r.cabTot>0?Math.round((r.cabDir+r.cabNom)/r.cabTot*1000)/10:null;
 r.pctSeg=r.segTot>0?Math.round(r.segNom/r.segTot*1000)/10:null;
 return [r];}});
@@ -550,10 +551,10 @@ return sb.from('exp_secciones_roles').select('seccion,activo').eq('rol',ME.rol).
 if(!Object.keys(SEC).length){msg('Tu rol no tiene secciones activas.');return;}
 return (ME.aviso_aceptado_en?Promise.resolve():aviso()).then(function(){
 sb.from('exp_sesiones').insert({}).then(function(){});
-return Promise.all([SEC.expediente?sb.rpc('exp_operadores'):Promise.resolve({data:[]}),sb.rpc('exp_corte')]).then(function(r){
+return Promise.all([SEC.expediente?sb.rpc('exp_operadores'):Promise.resolve({data:[]}),sb.rpc('exp_corte'),SEC.expediente?sb.rpc('exp_incidentes'):Promise.resolve({data:null})]).then(function(r){
 if(r[0].error){msg('No se pudieron cargar los operadores: '+r[0].error.message);return;}
 var first=buildTabs();$('boot').hidden=true;$('lay').hidden=false;
-dash.load({corte:[{corte:r[1].data||''}],operadores:r[0].data||[],incseg:[],inccab:[]});
+dash.load({corte:[{corte:r[1].data||''}],operadores:r[0].data||[],incseg:(r[2].data&&r[2].data.seg)||[],inccab:(r[2].data&&r[2].data.cab)||[],incmeta:[(r[2].data&&r[2].data.meta)||{}]});
 dash.setParams({nom:'si'});
 if(SEC.expediente&&!(r[0].data||[]).length){$('s-kpis').after(E('p','warn','No hay operadores en tu alcance, o tu rol no tiene vista de fichas (el rol Consulta solo verá conteos en una versión posterior).'));}
 show(first);});});});});});}).catch(function(e){msg('Error al iniciar: '+(e&&e.message?e.message:e));});}
