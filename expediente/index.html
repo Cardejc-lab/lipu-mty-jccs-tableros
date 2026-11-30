@@ -527,7 +527,7 @@ function loadSes(){sb.from('exp_sesiones').select('*').order('entro_en',{ascendi
 tb.replaceChildren.apply(tb,(r.data||[]).map(function(s){var tr=E('tr');[fdt(s.entro_en),s.usuario,s.ip||'–',s.agente||'–'].forEach(function(c){tr.appendChild(E('td',null,c));});return tr;}));});}
 
 /* ===== Arranque: sesión del portal, rol, aviso, datos ===== */
-function msg(t,link){var d=$('boot');d.hidden=false;$('lay').hidden=true;d.replaceChildren(E('p',null,t));if(link){var a=E('a',null,'Ir al portal');a.href='../';d.appendChild(a);}}
+function msg(t,link){var d=$('boot');d.hidden=false;$('lay').hidden=true;d.replaceChildren(E('p',null,t));if(link){var a=E('a',null,'Ir al portal');a.href='https://cardejc-lab.github.io/lipu-mty-jccs-tableros/';d.appendChild(a);}}
 function aviso(){return new Promise(function(res){var b=openG('Aviso de privacidad y uso responsable');$('g-x').hidden=true;
 ['Este expediente contiene información personal y laboral de operadores. Úsalo solo para prevención de seguridad.','Tu acceso queda registrado (fecha, IP y navegador) y cada acción que captures queda en un historial que no se puede borrar.','Las señales son un apoyo a la decisión, no una certeza: no justifican medidas disciplinarias automáticas.','No compartas capturas ni exportes datos fuera de Lipu Monterrey.'].forEach(function(t){b.appendChild(E('div','act',t));});
 var ok=E('button','btn','Entiendo y acepto');ok.type='button';ok.onclick=function(){ok.disabled=true;sb.rpc('exp_aceptar_aviso').then(function(){$('g-ov').hidden=true;$('g-x').hidden=false;res();});};b.appendChild(ok);});}
@@ -536,7 +536,7 @@ if(SEC.expediente){tab('plantas','Resumen por planta');tab('prio','Resumen por o
 if(SEC.acciones){tab('acc','Acciones');}if(SEC.expediente){tab('cal','Calidad de captura');}if(SEC.usuarios){tab('usr','Usuarios');}if(SEC.sesiones){tab('ses','Sesiones');}
 return first||'prio';}
 function boot(){
-if(!window.LIPU||!window.supabase){msg('No se pudo cargar el portal (lipu-auth.js). Abre el Expediente desde el portal.',true);return;}
+if(!window.LIPU||!window.supabase){msg(location.protocol==='file:'?'Abriste una copia local del archivo. El Expediente solo funciona desde el portal publicado.':'No se pudo cargar el portal (lipu-auth.js). Abre el Expediente desde el portal.',true);return;}
 Promise.resolve(LIPU.session()).then(function(ses){
 if(!ses){msg('Necesitas iniciar sesión en el portal para entrar al Expediente.',true);return;}
 sb=LIPU.sb();return sb.auth.getUser().then(function(r){var em=((r.data&&r.data.user&&r.data.user.email)||'').toLowerCase();
