@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expediente de operador · Lipu Monterrey</title>
+<style>
+:root{--bg:#d9f3d0;--card:rgba(255,255,255,.9);--border:#c3dfb9;--line:#e3efdd;--navy:#066a38;--navy2:#05592f;--navy3:#0f7a44;--text:#0d2219;--ink2:#3d5446;--muted:#5f7a68;--brand:#e8f20a;--ok:#15803d;--ok-bg:#ecfdf3;--warn:#d97706;--warn-bg:#fffbeb;--bad:#b42318;--bad-bg:#fef3f2;--red:#e53e3e;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.45;color:var(--text);background:var(--bg);font-variant-numeric:tabular-nums}
+.top{background:var(--navy);color:#fff;border-bottom:3px solid var(--brand);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.top h1{margin:0;font-size:17px}.sub{font-size:12px;font-weight:600;color:var(--brand)}
+.ttl{flex:1;min-width:150px}.right{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--navy2);border:1px solid var(--navy3);border-radius:999px;padding:5px 11px;font-size:12px;color:#e3f3e3}
+.badge:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--brand)}.badge.amb:before{background:#e9a23b}.badge.rojo:before{background:var(--red)}
+.who{font-size:12px;color:#e3f3e3}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;padding:16px;align-items:start}
+.wrap.nofil{grid-template-columns:minmax(0,1fr)}.wrap.nofil .side{display:none}
+.side{background:var(--navy2);border:1px solid var(--navy3);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;color:#e3f3e3;position:sticky;top:8px}
+.side h2{margin:0;font-size:14px;color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.side label{display:flex;flex-direction:column;gap:4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--brand);font-weight:600}
+.side select,.side input{font:inherit;font-size:13px;width:100%;border:1px solid var(--navy3);background:var(--navy);color:#fff;border-radius:8px;padding:7px 9px}
+.side option{color:#111;background:#fff}
+.clr{font:inherit;font-size:13px;font-weight:600;background:transparent;border:1px dashed #3f8f5e;color:#e3f3e3;border-radius:8px;padding:7px 10px;cursor:pointer}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden}
+.kpi:before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--navy3)}
+.kpi.bad:before{background:var(--red)}.kpi.warn:before{background:var(--warn)}.kpi.ok:before{background:var(--ok)}
+.kpi .kl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;display:block}.kpi .kv{font-size:26px;font-weight:700}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:3px 4px}
+.tabs button{border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--ink2);font:inherit;font-weight:700;font-size:13.5px;border-radius:6px;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff;border-bottom-color:var(--brand)}
+.pane{background:var(--card);border:1px solid var(--border);border-radius:var(--r);min-width:0}.pane[hidden]{display:none}
+.ph{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+.note{font-size:12px;color:var(--muted);margin:6px 0}.pn{padding:10px 14px;color:var(--ink2);font-size:12.5px;border-bottom:1px solid var(--line);margin:0}
+.pd{padding:12px 14px}.pd h3{font-size:13.5px;color:var(--navy);margin:12px 0 4px}
+.scr{overflow:auto;max-height:640px}
+table.tb{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+.tb th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;font-size:11.5px;padding:9px 10px;text-align:left;white-space:nowrap;z-index:2}
+.tb td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb tr.clk{cursor:pointer}.tb tr.clk:hover td{background:#f1faee}
+.niv{display:inline-block;min-width:62px;text-align:center;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;color:#fff}
+.niv.Alto{background:var(--red)}.niv.Medio{background:var(--warn)}.niv.Bajo{background:var(--ok)}
+.warn{background:var(--warn-bg);border:1px solid #f3d38b;border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+.err{background:var(--bad-bg);border:1px solid #f1b5af;color:var(--bad);border-radius:8px;padding:8px 12px;margin:10px 0}
+.sig{margin:6px 0;padding:8px 10px;border-left:4px solid var(--warn);background:var(--warn-bg);border-radius:0 8px 8px 0;font-size:13px}.sig.clk{cursor:pointer}
+.act{margin:6px 0;padding:8px 10px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:0 8px 8px 0;font-size:13px}
+.btn{font:inherit;font-size:13px;font-weight:600;background:var(--navy);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}.btn.sm{padding:3px 9px;font-size:12px}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}
+.frm input,.frm select,.frm textarea{font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:#fff;max-width:100%}
+.frm textarea{grid-column:1/-1;min-height:60px}
+.chip{display:inline-block;font-weight:700;font-size:13px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:4px 10px;margin:0 8px 8px 0}
+.ov{position:fixed;inset:0;background:rgba(13,34,25,.62);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}.ov[hidden]{display:none}
+.dlg{background:var(--bg);border-radius:var(--r);width:100%;max-width:760px;border-top:4px solid var(--navy);padding:16px}
+.dh{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.dh h3{margin:0;font-size:14px;color:var(--navy)}
+.viz{padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.foot{background:#3b7d25;color:var(--brand);text-align:center;font-weight:700;font-size:12.5px;letter-spacing:.04em;border-top:2px solid var(--text);padding:6px 16px}
+.red{color:var(--bad);font-weight:700}
+.center{max-width:560px;margin:60px auto;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:24px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+</style>
+</head>
+<body>
+<header class="top">
+<img src="../assets/tema-lipu/logo-lipu.png" alt="LiPU by Traxión" style="height:46px;width:auto">
+<div class="ttl"><h1>Expediente de operador</h1><div class="sub">Lipu Monterrey · Acceso privado</div></div>
+<div class="right"><span class="who" id="who"></span><span class="badge" id="corte">—</span><img src="../assets/tema-lipu/logo-derecho.png" alt="LiPU" style="height:34px;width:auto"></div>
+</header>
+<div id="app"><div class="center">Cargando…</div></div>
+<div class="foot">LIPU MONTERREY CONFIDENCIAL</div>
+<div class="ov" id="ov" hidden><div class="dlg"><div class="dh"><h3 id="ov-t"></h3><button class="btn sec" id="ov-x" type="button">Cerrar</button></div><div id="ov-b"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="../assets/lipu-auth.js"></script>
+<script>
+(function(){
+'use strict';
+var nf=new Intl.NumberFormat('es-MX',{maximumFractionDigits:2});
+function E(t,c,x){var e=document.createElement(t);if(c){e.className=c;}if(x!==undefined&&x!==null){e.textContent=x;}return e;}
+function $(i){return document.getElementById(i);}
+function fdt(s){if(!s){return '–';}var d=new Date(s);if(isNaN(d.getTime())){return String(s);}return d.toLocaleString('es-MX',{timeZone:'America/Monterrey',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});}
+function fd(s){return s?String(s).slice(0,10).split('-').reverse().join('/'):'–';}
+
+var sb=null,ME=null,SEC={},EXP=[],P={},CORTE='',ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coordinador',jefe:'Jefe',direccion:'Dirección',consulta:'Consulta'};
+
+/* ---------- ventana modal ---------- */
+function ov(title){$('ov-t').textContent=title;var b=$('ov-b');b.replaceChildren();$('ov').hidden=false;return b;}
+$('ov-x').addEventListener('click',function(){$('ov').hidden=true;});
+$('ov').addEventListener('click',function(e){if(e.target===$('ov')&&!$('ov-x').hidden){$('ov').hidden=true;}});
+function ask(title,fields,okTxt,cb){var b=ov(title),f=E('div','frm'),els={};
+fields.forEach(function(x){var el;if(x.t==='select'){el=E('select');x.o.forEach(function(o){el.appendChild(new Option(o[1],o[0]));});}else if(x.t==='textarea'){el=E('textarea');}else{el=E('input');el.type=x.t||'text';}
+el.placeholder=x.l;el.setAttribute('aria-label',x.l);if(x.v!==undefined){el.value=x.v;}els[x.k]=el;if(x.t==='select'||x.t==='date'){var w=E('label',null,x.l);w.style.cssText='display:flex;flex-direction:column;font-size:11px;color:#3d5446;gap:3px';w.appendChild(el);f.appendChild(w);}else{f.appendChild(el);}});
+b.appendChild(f);var m=E('p','err');m.hidden=true;b.appendChild(m);var ok=E('button','btn',okTxt||'Guardar');ok.type='button';b.appendChild(ok);
+ok.addEventListener('click',function(){var o={};fields.forEach(function(x){o[x.k]=els[x.k].value;});var bad=fields.filter(function(x){return x.r&&!String(o[x.k]).trim();})[0];if(bad){m.textContent='Falta: '+bad.l;m.hidden=false;return;}m.hidden=true;ok.disabled=true;cb(o,function(t){m.textContent=t;m.hidden=false;ok.disabled=false;});});}
+
+/* ---------- señales (misma lógica del piloto; umbrales por calibrar) ---------- */
+function G(n){var m=String(n||'').match(/^\s*([A-Za-z])\./);if(!m){return 'OPERADORES';}return {A:'ADMINISTRATIVO',C:'COORDINADOR',M:'TALLER',N:'TALLER',P:'PILOTOS',T:'TRASLADOS'}[m[1].toUpperCase()]||'OTROS';}
+function AM(a){var m=String(a||'').match(/(\d+)\s*años?\s*(\d+)\s*mes/);return m?(+m[1])*12+(+m[2]):null;}
+function PP(t){return t?String(t).split(';').map(function(q){return q.split(',').map(Number);}):[];}
+function wk(w){return 'S'+String(w).slice(4);}
+function caida(v){if(v.length<3){return false;}var a=v.slice(-3);return a[0]>a[1]&&a[1]>a[2]&&(a[0]-a[2])>=8;}
+function bajo(v,t){var a=v.slice(-4);if(a.length<3){return false;}return a.filter(function(x){return x<t;}).length>=3;}
+function scS(w){return Math.max(5,Math.min(95,95-0.3*w[2]/w[1]));}
+function scO(w){return Math.max(5,95-90/80000*(w[2]*100/w[1]));}
+function calc(ops){return ops.map(function(o){
+var sg=PP(o.seg),so=PP(o.so),ad=PP(o.adas),cr=PP(o.cru);
+var vS=sg.filter(function(w){return w[1]>=20;}).map(scS),vO=so.filter(function(w){return w[1]>=20;}).map(scO),vA=ad.filter(function(w){return w[3]===1;}).map(function(w){return w[2];});
+var s1=caida(vS)||caida(vO)||caida(vA),s2=bajo(vS,85)||bajo(vO,70)||bajo(vA,70);
+var dr=Number(o.dr)||0,dc=Number(o.dc)||0,ds=Number(o.ds)||0,s3=dr>=10||dc>=2||ds>=55,s4=false;
+if(sg.length>=3){var l=sg[sg.length-1],sh=0,sp=0;sg.slice(0,-1).forEach(function(w){sh+=w[1];sp+=w[2];});var av=sh>0?sp/sh:0,lp=l[1]>0?l[2]/l[1]:0;s4=l[2]>=25&&l[1]>=4&&lp>2*av;}
+var na=0,nt=0;cr.slice(-4).forEach(function(w){nt+=w[1];na+=w[2];});var s6=na>=2&&nt>0&&na*100/nt>7;
+var am=AM(o.ant),s10=am!==null&&am<12,w10=am===null?0:(am<6?2:(am<12?1:0));
+var base=[s1,s2,s3,s4,s6,s10].filter(Boolean).length,s5=base>=2;
+var pts=[s1,s2,s3,s4].filter(Boolean).length+(s6?2:0)+w10+(s5?1:0);
+var mo=[];
+if(s1){mo.push('1 · Caída sostenida del score en las últimas 3 semanas (≥8 puntos)');}
+if(s2){mo.push('2 · Score bajo en 3 de las últimas 4 semanas (seguridad <85, operativo o ADAS <70; mínimo 20 h)');}
+if(s3){mo.push('3 · Fatiga: racha '+dr+' días, '+dc+' noches cortas, somnolencia '+ds);}
+if(s4){mo.push('4 · Eventos de la última semana más del doble de su promedio previo');}
+if(s5){mo.push('5 · Combinación de '+base+' señales de comportamiento y fatiga');}
+if(s6){mo.push('6 · '+na+' cruces de ferrocarril sin alto total de '+nt+' ('+(Math.round(na*1000/nt)/10)+'%) en 4 semanas');}
+if(s10){mo.push('10 · Nuevo ingreso: '+am+' meses de antigüedad ('+(am<6?'menos de 6 meses':'menos de 12 meses')+')');}
+var fu=[];if(am===null){fu.push('antigüedad');}if(!sg.length){fu.push('seguridad');}if(!so.length){fu.push('score operativo');}if(!ad.length){fu.push('ADAS');}if(!o.dn&&!o.ds){fu.push('descansos');}if(!cr.length){fu.push('cruces');}
+return {nomina:String(o.nomina),nombre:o.nombre,grupo:G(o.nombre),en_nom:o.enn===true,ant:String(o.ant||'').replace(/^1 años/,'1 año').replace(/ 1 meses$/,' 1 mes'),planta:o.planta||'Sin planta',coordinador:o.coordinador||'',jefe:o.jefe||'',puntos:pts,nivel:pts>=4?'Alto':(pts>=2?'Medio':'Bajo'),motivos:mo.join('||'),sin_datos:fu.join(', '),seg:o.seg||'',so:o.so||'',adas:o.adas||'',cru:o.cru||'',dn:o.dn||'',de:o.de||'',dr:dr,dc:dc,ds:ds};});}
+var SUG={'1':'Conversación de seguimiento sobre la tendencia reciente de su score.','2':'Retroalimentación y coaching de manejo con apoyo del coordinador.','3':'Revisar programación y descansos con el coordinador antes de la siguiente asignación.','4':'Revisar qué cambió en la última semana (ruta, unidad, turno).','5':'Reunión de seguimiento con jefe y seguridad para definir un plan.','6':'Reforzar de inmediato el procedimiento de cruces de ferrocarril: es un evento de riesgo catastrófico.','10':'Acompañamiento reforzado (mentor o ruta supervisada) durante sus primeros meses.'};
+
+/* ---------- filtros ---------- */
+function NMf(o){return !P.nom||(P.nom==='si'?o.en_nom===true:o.en_nom!==true);}
+function view(){var q=String(P.q||'').toLowerCase();return EXP.filter(function(r){return(!P.grupo||r.grupo===P.grupo)&&NMf(r)&&(!P.coord||r.coordinador===P.coord)&&(!P.planta||r.planta===P.planta)&&(!P.jefe||r.jefe===P.jefe)&&(!P.nivel||r.nivel===P.nivel)&&(!q||String(r.nombre||'').toLowerCase().indexOf(q)>=0||r.nomina.indexOf(q)>=0);}).sort(function(a,b){return b.puntos-a.puntos||String(a.nombre).localeCompare(String(b.nombre));});}
+function nv(t){return E('span','niv '+t,t);}
+function fsel(id,label,vals,cur,key,reset){var l=E('label',null,label),s=E('select');s.id=id;vals.forEach(function(v){s.appendChild(new Option(v[1],v[0]));});s.value=cur||'';s.onchange=function(){P[key]=s.value;(reset||[]).forEach(function(k){P[k]='';});renderAll();};l.appendChild(s);return l;}
+function drawFilters(){var s=$('side');if(!s){return;}s.replaceChildren(E('h2',null,'Filtros'));
+var c=E('button','clr','↺ Limpiar filtros');c.type='button';c.onclick=function(){P={};renderAll();};s.appendChild(c);
+var l=E('label',null,'Búsqueda libre'),i=E('input');i.type='search';i.placeholder='Operador o nómina';i.value=P.q||'';i.oninput=function(){P.q=i.value;drawPrio();drawKpis();};l.appendChild(i);s.appendChild(l);
+var cnt={};EXP.forEach(function(o){cnt[o.grupo]=(cnt[o.grupo]||0)+1;});var gk=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];});
+s.appendChild(fsel('f-g','Grupo de conductor',[['','Todos los grupos']].concat(gk.map(function(k){return [k,k+' ('+nf.format(cnt[k])+')'];})),P.grupo,'grupo',['planta','jefe','coord']));
+var si=EXP.filter(function(o){return o.en_nom;}).length;
+s.appendChild(fsel('f-n','En nómina vigente',[['si','Solo en nómina vigente ('+nf.format(si)+')'],['no','Fuera de nómina / bajas ('+nf.format(EXP.length-si)+')'],['','Todos ('+nf.format(EXP.length)+')']],P.nom===undefined?'si':P.nom,'nom',['planta','jefe','coord']));
+if(P.nom===undefined){P.nom='si';}
+function u(f){var o={};EXP.filter(f).forEach(function(r){o[f.k?f.k(r):'']=1;});return o;}
+function vals(key,flt){return Array.from(new Set(EXP.filter(flt).map(function(o){return o[key];}).filter(Boolean))).sort().map(function(v){return [v,v];});}
+var b1=function(o){return(!P.grupo||o.grupo===P.grupo)&&NMf(o);};
+s.appendChild(fsel('f-p','Planta',[['','Todas las plantas']].concat(vals('planta',b1)),P.planta,'planta',['jefe','coord']));
+var b2=function(o){return b1(o)&&(!P.planta||o.planta===P.planta);};
+s.appendChild(fsel('f-j','Jefe',[['','Todos los jefes']].concat(vals('jefe',b2)),P.jefe,'jefe',['coord']));
+var b3=function(o){return b2(o)&&(!P.jefe||o.jefe===P.jefe);};
+s.appendChild(fsel('f-c','Coordinador',[['','Todos los coordinadores']].concat(vals('coordinador',b3)),P.coord,'coord',[]));
+s.appendChild(fsel('f-nv','Nivel de atención',[['','Todos'],['Alto','Atención alta'],['Medio','Atención media'],['Bajo','Atención baja']],P.nivel,'nivel',[]));}
+function drawKpis(){var el=$('kpis');if(!el){return;}var v=view();function c(f){return v.filter(f).length;}
+var k=[['Operadores en vista',v.length,''],['Atención alta',c(function(o){return o.nivel==='Alto';}),'bad'],['Atención media',c(function(o){return o.nivel==='Medio';}),'warn'],['Atención baja',c(function(o){return o.nivel==='Bajo';}),'ok']];
+el.replaceChildren.apply(el,k.map(function(a){var d=E('div','kpi '+a[2]);d.appendChild(E('span','kl',a[0]));d.appendChild(E('b','kv',nf.format(a[1])));return d;}));}
+
+/* ---------- prioridades ---------- */
+function drawPrio(){var tb=$('prio-b');if(!tb){return;}var v=view().slice(0,200);
+tb.replaceChildren.apply(tb,v.map(function(o){var tr=E('tr','clk');tr.appendChild(E('td',null,o.nombre+' ('+o.nomina+')'));tr.appendChild(E('td',null,o.planta));tr.appendChild(E('td',null,o.jefe||'–'));var t=E('td');t.appendChild(nv(o.nivel));tr.appendChild(t);tr.appendChild(E('td',null,String(o.puntos)));tr.appendChild(E('td',null,o.motivos?o.motivos.split('||').map(function(s){return s.split(' · ')[0];}).join(', ')+' · '+o.motivos.split('||').length+' activa(s)':'Sin señales'));tr.onclick=function(){P.op=o.nomina;show('ficha');};return tr;}));
+var n=view().length;$('prio-n').textContent=n>200?'Mostrando 200 de '+nf.format(n)+' operadores; usa los filtros para acotar.':'Mostrando '+nf.format(n)+' operadores.';}
+
+/* ---------- gráficas simples ---------- */
+function S(t,a){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a){e.setAttribute(k,a[k]);}return e;}
+function TX(svg,x,y,txt,an,c,sz){var t=S('text',{x:x,y:y,'text-anchor':an||'middle','font-size':sz||10,fill:c||'#5f7a68'});t.textContent=txt;svg.appendChild(t);}
+function mk(box,H){var W=Math.max(300,box.clientWidth||560);var svg=S('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',height:H,role:'img'});box.appendChild(svg);return {svg:svg,W:W,H:H};}
+function legend(box,items){var d=E('p','note');items.forEach(function(i){var s=E('span',null,'● '+i[0]+'   ');s.style.color=i[1];d.appendChild(s);});box.appendChild(d);}
+function lineChart(box,series,thr,hl){var c=mk(box,220),svg=c.svg,W=c.W,H=c.H,m={l:34,r:10,t:10,b:30},sems=[];
+series.forEach(function(s){s.pts.forEach(function(p){if(sems.indexOf(p[0])<0){sems.push(p[0]);}});});sems.sort();
+function X(i){return sems.length<2?(m.l+(W-m.l-m.r)/2):m.l+i*(W-m.l-m.r)/(sems.length-1);}
+function Y(v){return m.t+(100-Math.max(0,Math.min(100,v)))*(H-m.t-m.b)/100;}
+[0,25,50,75,100].forEach(function(v){svg.appendChild(S('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#e3efdd'}));TX(svg,m.l-4,Y(v)+4,v,'end');});
+sems.forEach(function(s,i){TX(svg,X(i),H-m.b+16,wk(s));});
+thr.forEach(function(th){svg.appendChild(S('line',{x1:m.l,x2:W-m.r,y1:Y(th.v),y2:Y(th.v),stroke:th.c,'stroke-dasharray':'5 4'}));TX(svg,W-m.r,Y(th.v)-3,th.l,'end',th.c);});
+series.forEach(function(s){svg.appendChild(S('path',{d:s.pts.map(function(p,j){return (j?'L':'M')+X(sems.indexOf(p[0]))+' '+Y(p[1]);}).join(' '),fill:'none',stroke:s.color,'stroke-width':2}));
+s.pts.forEach(function(p,j){var h=hl&&j>=s.pts.length-hl;var ci=S('circle',{cx:X(sems.indexOf(p[0])),cy:Y(p[1]),r:h?5:3.5,fill:h?'#b42318':s.color});var t=S('title',{});t.textContent=s.name+' '+wk(p[0])+': '+nf.format(p[1]);ci.appendChild(t);svg.appendChild(ci);});});
+legend(box,series.map(function(s){return [s.name,s.color];}));}
+function barChart(box,labels,groups,colors,names,lines){var c=mk(box,210),svg=c.svg,W=c.W,H=c.H,m={l:34,r:10,t:12,b:30},mx=1;
+groups.forEach(function(g){g.forEach(function(v){if(v>mx){mx=v;}});});(lines||[]).forEach(function(l){if(l.v>mx){mx=l.v;}});mx=mx*1.15;
+function Y(v){return m.t+(1-v/mx)*(H-m.t-m.b);}
+[0,0.5,1].forEach(function(f){var v=mx*f;svg.appendChild(S('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#e3efdd'}));TX(svg,m.l-4,Y(v)+4,nf.format(v),'end');});
+var n=labels.length,bw=(W-m.l-m.r)/n,k=groups[0].length;
+labels.forEach(function(lb,i){TX(svg,m.l+bw*i+bw/2,H-m.b+16,lb);groups[i].forEach(function(v,j){var w=Math.max(6,bw*0.7/k),x=m.l+bw*i+bw*0.15+j*w;var r=S('rect',{x:x,y:Y(v),width:w-2,height:Math.max(0,Y(0)-Y(v)),fill:colors[j]});var t=S('title',{});t.textContent=names[j]+' '+lb+': '+nf.format(v);r.appendChild(t);svg.appendChild(r);});});
+(lines||[]).forEach(function(l){svg.appendChild(S('line',{x1:m.l,x2:W-m.r,y1:Y(l.v),y2:Y(l.v),stroke:l.c,'stroke-dasharray':'5 4'}));TX(svg,W-m.r,Y(l.v)-3,l.l,'end',l.c);});
+legend(box,names.map(function(nm,j){return [nm,colors[j]];}));}
+function drawSig(box,id,o){box.replaceChildren();var cap=function(t){box.appendChild(E('p','note',t));};
+var sg=PP(o.seg),so=PP(o.so),ad=PP(o.adas),cr=PP(o.cru);
+var vS=sg.filter(function(w){return w[1]>=20;}).map(function(w){return [w[0],scS(w)];}),vO=so.filter(function(w){return w[1]>=20;}).map(function(w){return [w[0],scO(w)];}),vA=ad.filter(function(w){return w[3]===1;}).map(function(w){return [w[0],w[2]];});
+var ser=[];if(vS.length){ser.push({name:'Seguridad',color:'#066a38',pts:vS});}if(vO.length){ser.push({name:'Score operativo',color:'#2563eb',pts:vO});}if(vA.length){ser.push({name:'ADAS',color:'#d97706',pts:vA});}
+if(id==='1'||id==='2'||id==='5'){cap(id==='1'?'Score semanal (semanas con al menos 20 h). Rojo: las 3 últimas semanas; la señal se activa si bajan seguidas ≥8 puntos.':(id==='2'?'Score semanal contra su umbral: seguridad 85 y operativo/ADAS 70. Se activa si 3 de las últimas 4 semanas quedan por debajo.':'La combinación se activa con 2 o más de las señales 1, 2, 3, 4, 6 y 10. Aquí la tendencia de scores.'));
+if(!ser.length){cap('Sin semanas válidas (mínimo 20 h) para graficar.');return;}lineChart(box,ser,id==='2'?[{v:85,c:'#066a38',l:'Umbral seguridad 85'},{v:70,c:'#b42318',l:'Umbral operativo/ADAS 70'}]:[],id==='1'?3:0);return;}
+if(id==='3'){cap('Valor actual contra el límite que activa la señal (marca roja).');var c=mk(box,150),svg=c.svg,W=c.W;[['Días de racha sin descanso',o.dr,10],['Noches cortas',o.dc,2],['Riesgo de somnolencia (0-100)',o.ds,55]].forEach(function(a,i){var y=18+i*44,mx=Math.max(a[2]*1.6,a[1]*1.1,1),x0=170,w=W-x0-50;TX(svg,0,y+12,a[0],'start','#0d2219',12);svg.appendChild(S('rect',{x:x0,y:y,width:w,height:18,fill:'#e3efdd'}));svg.appendChild(S('rect',{x:x0,y:y,width:w*a[1]/mx,height:18,fill:a[1]>=a[2]?'#b42318':'#15803d'}));svg.appendChild(S('line',{x1:x0+w*a[2]/mx,x2:x0+w*a[2]/mx,y1:y-4,y2:y+22,stroke:'#b42318','stroke-width':2}));TX(svg,x0+w*a[2]/mx,y-6,'límite '+a[2],'middle','#b42318');TX(svg,x0+w+6,y+13,nf.format(a[1]),'start','#0d2219',12);});return;}
+if(id==='4'){cap('Puntos de evento por hora manejada, por semana. Se activa si la última semana supera el doble del promedio previo.');var w4=sg.filter(function(w){return w[1]>0;});if(w4.length<2){cap('Sin semanas suficientes.');return;}var sh=0,sp=0;w4.slice(0,-1).forEach(function(w){sh+=w[1];sp+=w[2];});var av=sh>0?sp/sh:0;barChart(box,w4.map(function(w){return wk(w[0]);}),w4.map(function(w){return [w[2]/w[1]];}),['#d97706'],['Puntos por hora'],[{v:av,c:'#066a38',l:'Promedio previo'},{v:av*2,c:'#b42318',l:'2× promedio'}]);return;}
+if(id==='6'){cap('Cruces de ferrocarril por semana; en rojo, los que no tuvieron alto total.');if(!cr.length){cap('Sin cruces.');return;}barChart(box,cr.map(function(w){return wk(w[0]);}),cr.map(function(w){return [w[1],w[2]];}),['#9ca3af','#b42318'],['Cruces totales','Sin alto total'],[]);return;}
+if(id==='10'){cap('Antigüedad contra el límite de 12 meses (menos de 6 meses pesa doble).');var am=AM(o.ant),c10=mk(box,70),sv=c10.svg,W10=c10.W,x0=60,w=W10-x0-60,mx=24,vv=am===null?0:Math.min(am,mx);sv.appendChild(S('rect',{x:x0,y:20,width:w,height:18,fill:'#e3efdd'}));sv.appendChild(S('rect',{x:x0,y:20,width:w*vv/mx,height:18,fill:am!==null&&am<12?'#b42318':'#15803d'}));[6,12].forEach(function(m){sv.appendChild(S('line',{x1:x0+w*m/mx,x2:x0+w*m/mx,y1:14,y2:44,stroke:'#b42318','stroke-width':2}));TX(sv,x0+w*m/mx,58,m+' meses','middle','#b42318');});TX(sv,x0+w+6,34,am===null?'S/D':nf.format(am),'start','#0d2219',12);}}
+
+/* ---------- ficha ---------- */
+function drawFicha(){var el=$('ficha-b');if(!el){return;}var o=EXP.filter(function(r){return r.nomina===String(P.op);})[0];
+if(!o){el.replaceChildren(E('p','note','Selecciona un operador en Prioridades para ver su ficha.'));return;}
+var k=[];var h=E('div');var t1=E('h3',null,o.nombre+' · '+o.nomina);t1.style.cssText='color:#ea580c;font-size:22px;margin:0 0 8px';h.appendChild(t1);
+h.appendChild(E('span','chip','Planta: '+o.planta));h.appendChild(E('span','chip','Antigüedad: '+(o.ant||'S/D')));h.appendChild(E('span','chip','Jefe: '+(o.jefe||'–')));h.appendChild(E('span','chip','Coordinador: '+(o.coordinador||'–')));
+var l=E('p');l.appendChild(nv(o.nivel));l.appendChild(E('span',null,'  '+o.puntos+' punto(s) de atención (estimación)'));h.appendChild(l);
+h.appendChild(E('p','note','Apoyo para la prevención; no es una certeza ni justifica medidas disciplinarias automáticas.'));k.push(h);
+var s=E('div');s.appendChild(E('h3',null,'Por qué aparece (clic en una señal para ver la gráfica)'));
+if(o.motivos){o.motivos.split('||').forEach(function(m){var d=E('div','sig clk',m);d.onclick=function(){var b=ov('Señal '+m),bx=E('div','viz');b.appendChild(bx);drawSig(bx,m.split(' · ')[0],o);};s.appendChild(d);});}else{s.appendChild(E('p','note','Sin señales activas.'));}k.push(s);
+var a=E('div');a.appendChild(E('h3',null,'Acciones preventivas sugeridas'));var ids=o.motivos?o.motivos.split('||').map(function(m){return m.split(' · ')[0];}):[];
+if(ids.length){ids.forEach(function(i){a.appendChild(E('div','act',SUG[i]));});}else{a.appendChild(E('p','note','Sin acciones sugeridas.'));}
+if(SEC.acciones&&(ME.rol==='admin'||ME.rol==='area')){var bt=E('button','btn','Registrar acción');bt.type='button';bt.onclick=function(){nuevaAccion(o);};a.appendChild(bt);}k.push(a);
+var W={};function put(w,key,val){(W[w]=W[w]||{})[key]=val;}
+PP(o.seg).forEach(function(w){put(w[0],'seg',w[1]>=20?nf.format(scS(w)):'<20 h');put(w[0],'h',nf.format(w[1]));});
+PP(o.so).forEach(function(w){put(w[0],'so',w[1]>=20?nf.format(scO(w)):'<20 h');});
+PP(o.adas).forEach(function(w){put(w[0],'ad',w[3]===1?nf.format(w[2]):'sin mín. km');});
+PP(o.cru).forEach(function(w){put(w[0],'cr',w[1]+' / '+w[2]);});
+var t=E('table','tb'),th=E('tr');['Semana','Horas','Score seguridad','Score operativo','ADAS','Cruces / sin alto'].forEach(function(c){th.appendChild(E('th',null,c));});t.appendChild(th);
+Object.keys(W).sort().forEach(function(w){var r=E('tr'),d=W[w];[w.slice(0,4)+' Sem '+w.slice(4),d.h||'–',d.seg||'S/D',d.so||'S/D',d.ad||'S/D',d.cr||'S/D'].forEach(function(c){r.appendChild(E('td',null,c));});t.appendChild(r);});
+var wd=E('div');wd.appendChild(E('h3',null,'Últimas semanas'));var sc=E('div','scr');sc.appendChild(t);wd.appendChild(sc);k.push(wd);
+var f=E('div');f.appendChild(E('h3',null,'Descansos y fatiga'));f.appendChild(E('p',null,o.dn||o.ds?('Racha: '+o.dr+' días · noches cortas: '+o.dc+' · riesgo de somnolencia: '+o.ds+(o.de?' ('+o.de+')':'')):'S/D'));k.push(f);
+k.push(E('p','warn','Incidentes responsables y fallas de cabina (señales 8 y 9) aún no están en esta versión: sus Excel están pendientes de migrar a la base.'));
+if(o.sin_datos){k.push(E('p','warn','Sin datos de: '+o.sin_datos+'. Las señales de esas fuentes no se pudieron evaluar.'));}
+el.replaceChildren.apply(el,k);}
+
+/* ---------- plantas ---------- */
+function drawPlantas(){var tb=$('pl-b');if(!tb){return;}var g={};EXP.forEach(function(o){if((P.grupo&&o.grupo!==P.grupo)||!NMf(o)){return;}var a=g[o.planta]=g[o.planta]||{ops:0,alto:0,medio:0};a.ops++;if(o.nivel==='Alto'){a.alto++;}if(o.nivel==='Medio'){a.medio++;}});
+var rows=Object.keys(g).map(function(k){var a=g[k];return {planta:k,ops:a.ops,alto:a.alto,medio:a.medio,pct:a.ops?Math.round(a.alto/a.ops*1000)/10:null,idx:a.ops?Math.max(0,Math.round((100-(a.alto*100+a.medio*40)/a.ops)*10)/10):null};}).sort(function(a,b){return b.alto-a.alto||b.ops-a.ops;});
+tb.replaceChildren.apply(tb,rows.map(function(r){var tr=E('tr','clk');[r.planta,nf.format(r.ops),nf.format(r.alto),nf.format(r.medio),r.pct===null?'N/A':nf.format(r.pct)+'%',r.idx===null?'N/A':nf.format(r.idx)].forEach(function(c){tr.appendChild(E('td',null,c));});tr.onclick=function(){P.planta=r.planta==='Sin planta'?'':r.planta;P.jefe='';P.coord='';renderAll();show('prio');};return tr;}));}
+
+/* ---------- acciones ---------- */
+var SENALES=[['1','1 · Caída sostenida'],['2','2 · Score bajo'],['3','3 · Fatiga'],['4','4 · Evento creciente'],['5','5 · Combinación'],['6','6 · Cruce sin alto'],['10','10 · Nuevo ingreso'],['otra','Otra']];
+function nuevaAccion(o){ask('Registrar acción'+(o?' · '+o.nombre:''),[
+{k:'nom',l:'Nómina',t:'text',v:o?o.nomina:'',r:1},{k:'senal',l:'Señal que la origina',t:'select',o:SENALES},{k:'texto',l:'Qué se hará y por qué',t:'textarea',r:1},{k:'fecha',l:'Fecha compromiso',t:'date'}],'Proponer acción',function(v,fail){
+var op=EXP.filter(function(r){return r.nomina===v.nom.trim();})[0];if(!op){fail('La nómina no está en tu vista de operadores.');return;}
+sb.from('exp_acciones').insert({operador_id:op.nomina,planta:op.planta,jefe:op.jefe,coordinador:op.coordinador,senal:v.senal}).select('accion_id').single().then(function(r){
+if(r.error){fail('No se pudo guardar: '+r.error.message);return;}
+sb.from('exp_acciones_ev').insert({accion_id:r.data.accion_id,tipo:'propuesta',texto:v.texto.trim(),estatus:'propuesta',fecha_compromiso:v.fecha||null}).then(function(e){if(e.error){fail('Se creó la acción pero falló su texto: '+e.error.message);return;}$('ov').hidden=true;loadAcc();});});});}
+function evento(a,tipo,estatus,fields){ask({modificacion:'Modificar acción',cierre:'Cerrar acción',reapertura:'Reabrir acción'}[tipo],(fields||[]).concat([{k:'texto',l:'Texto',t:'textarea',v:a.texto||'',r:1}]),'Guardar',function(v,fail){
+sb.from('exp_acciones_ev').insert({accion_id:a.accion_id,tipo:tipo,texto:v.texto.trim(),estatus:v.estatus||estatus,fecha_compromiso:v.fecha||a.fecha_compromiso||null}).then(function(e){if(e.error){fail('No se pudo guardar: '+e.error.message);return;}$('ov').hidden=true;loadAcc();});});}
+function anexo(a){ask('Anexo de seguimiento',[{k:'estado',l:'Estado',t:'select',o:[['en_proceso','En proceso'],['ejecutada','Ejecutada'],['no_ejecutada','No ejecutada']]},{k:'comentario',l:'Comentario',t:'textarea',r:1}],'Guardar anexo',function(v,fail){
+sb.from('exp_anexos').insert({accion_id:a.accion_id,estado:v.estado,comentario:v.comentario.trim()}).then(function(e){if(e.error){fail('No se pudo guardar: '+e.error.message);return;}$('ov').hidden=true;loadAcc();});});}
+function historial(a){var b=ov('Historial · '+a.accion_id.slice(0,8));b.appendChild(E('p','note','Cargando…'));
+Promise.all([sb.from('exp_acciones_ev').select('*').eq('accion_id',a.accion_id).order('id'),sb.from('exp_anexos').select('*').eq('accion_id',a.accion_id).order('id')]).then(function(r){b.replaceChildren();
+var rows=[];(r[0].data||[]).forEach(function(x){rows.push([x.creado_en,'Acción · '+x.tipo,x.estatus+' · '+(x.texto||'')+(x.fecha_compromiso?' · compromiso '+fd(x.fecha_compromiso):''),x.usuario+' ('+x.rol_autor+')',x.ip||'–']);});
+(r[1].data||[]).forEach(function(x){rows.push([x.creado_en,'Anexo',x.estado+' · '+(x.comentario||''),x.usuario,x.ip||'–']);});
+rows.sort(function(p,q){return String(p[0]).localeCompare(String(q[0]));});
+var t=E('table','tb'),th=E('tr');['Fecha','Evento','Detalle','Usuario','IP'].forEach(function(c){th.appendChild(E('th',null,c));});t.appendChild(th);
+rows.forEach(function(x){var tr=E('tr');[fdt(x[0]),x[1],x[2],x[3],x[4]].forEach(function(c){tr.appendChild(E('td',null,c));});t.appendChild(tr);});var sc=E('div','scr');sc.appendChild(t);b.appendChild(sc);});}
+var ACC=[];
+function loadAcc(){if(!$('acc-b')){return;}sb.from('exp_acciones_vigente').select('*').order('editado_en',{ascending:false}).then(function(r){if(r.error){$('acc-b').replaceChildren(E('tr'));$('acc-m').textContent='No se pudieron cargar las acciones: '+r.error.message;$('acc-m').hidden=false;return;}ACC=r.data||[];drawAcc();});}
+function drawAcc(){var tb=$('acc-b');var nm={};EXP.forEach(function(o){nm[o.nomina]=o.nombre;});var rol=ME.rol,red=ACC.filter(function(a){return a.bandera_roja;}).length;
+$('acc-n').textContent=ACC.length+' acción(es) · '+red+' con bandera roja (más de 3 días sin captura del coordinador).';
+tb.replaceChildren.apply(tb,ACC.map(function(a){var tr=E('tr');
+tr.appendChild(E('td',null,(a.bandera_roja?'🚩 ':'')+fdt(a.editado_en)));tr.appendChild(E('td',null,(nm[a.operador_id]||'S/D')+' ('+a.operador_id+')'));tr.appendChild(E('td',null,a.planta||'–'));tr.appendChild(E('td',null,a.senal||'–'));
+tr.appendChild(E('td',null,a.texto||''));tr.appendChild(E('td',null,a.estatus+(a.fecha_compromiso?' · '+fd(a.fecha_compromiso):'')));
+tr.appendChild(E('td',null,a.anexo_estado?(a.anexo_estado+' · '+(a.anexo_comentario||'')+' ('+fdt(a.anexo_en)+')'):'Sin anexo'));
+var td=E('td');function bt(t,fn){var b=E('button','btn sec sm',t);b.type='button';b.style.margin='0 4px 4px 0';b.onclick=fn;td.appendChild(b);}
+var cer=a.estatus==='cerrada';
+if(!cer&&(rol==='admin'||rol==='area')){bt('Modificar',function(){evento(a,'modificacion','en_proceso',[{k:'estatus',l:'Estatus',t:'select',o:[['en_proceso','En proceso'],['propuesta','Propuesta']]},{k:'fecha',l:'Fecha compromiso',t:'date',v:a.fecha_compromiso||''}]);});bt('Cerrar',function(){evento(a,'cierre','cerrada');});}
+if(cer&&rol==='admin'){bt('Reabrir',function(){evento(a,'reapertura','reabierta');});}
+if(!cer&&(rol==='admin'||rol==='coordinador')){bt('Anexo',function(){anexo(a);});}
+if(rol==='admin'){bt('Ver historial',function(){historial(a);});}
+tr.appendChild(td);return tr;}));}
+
+/* ---------- usuarios y sesiones ---------- */
+function loadUsr(){sb.from('exp_usuarios').select('*').order('creado_en',{ascending:false}).then(function(r){var tb=$('usr-b');if(r.error){$('usr-m').textContent=r.error.message;$('usr-m').hidden=false;return;}
+tb.replaceChildren.apply(tb,(r.data||[]).map(function(u){var tr=E('tr');[u.nombre||'–',u.correo,ROLES_ES[u.rol]||u.rol,u.alcance_tipo+(u.alcance_valor?': '+u.alcance_valor:''),u.activo?'Activo':'Inactivo',u.aviso_aceptado_en?fdt(u.aviso_aceptado_en):'Pendiente'].forEach(function(c){tr.appendChild(E('td',null,c));});
+var td=E('td');if(u.rol!=='admin'&&u.correo!==ME.correo){var b=E('button','btn sec sm',u.activo?'Desactivar':'Activar');b.type='button';b.onclick=function(){sb.from('exp_usuarios').update({activo:!u.activo}).eq('correo',u.correo).then(function(e){if(e.error){alert('No se pudo cambiar: '+e.error.message);}loadUsr();});};td.appendChild(b);}tr.appendChild(td);return tr;}));});}
+function invitar(){var g=function(i){return $(i).value;},m=$('usr-m');var body={correo:g('u-c').trim(),nombre:g('u-n').trim(),rol:g('u-r'),alcance_tipo:g('u-t'),alcance_valor:g('u-v').trim()};
+m.hidden=true;$('u-go').disabled=true;sb.functions.invoke('exp-invitar',{body:body}).then(function(r){$('u-go').disabled=false;
+if(r.error){var msg=r.error.message||'Error';if(r.error.context&&r.error.context.json){r.error.context.json().then(function(j){m.textContent=j.error||msg;m.hidden=false;}).catch(function(){m.textContent=msg;m.hidden=false;});}else{m.textContent=msg;m.hidden=false;}return;}
+m.className='warn';m.textContent=(r.data&&r.data.invitado?'Alta guardada e invitación enviada por correo.':'Alta guardada (ya tenía cuenta del portal).')+(r.data&&r.data.aviso?' '+r.data.aviso:'');m.hidden=false;['u-c','u-n','u-v'].forEach(function(i){$(i).value='';});loadUsr();});}
+function loadSes(){sb.from('exp_sesiones').select('*').order('entro_en',{ascending:false}).limit(300).then(function(r){var tb=$('ses-b');if(r.error){$('ses-m').textContent=r.error.message;$('ses-m').hidden=false;return;}
+tb.replaceChildren.apply(tb,(r.data||[]).map(function(s){var tr=E('tr');[fdt(s.entro_en),s.usuario,s.ip||'–',s.agente||'–'].forEach(function(c){tr.appendChild(E('td',null,c));});return tr;}));});}
+
+/* ---------- estructura ---------- */
+function show(t){document.querySelectorAll('[data-tab]').forEach(function(b){b.className=b.dataset.tab===t?'on':'';});['prio','ficha','plantas','acc','usr','ses'].forEach(function(k){var s=$('t-'+k);if(s){s.hidden=(k!==t);}});
+var w=$('wrap');if(w){w.className='wrap'+((t==='prio'||t==='plantas')?'':' nofil');}
+if(t==='acc'){loadAcc();}if(t==='usr'){loadUsr();}if(t==='ses'){loadSes();}if(t==='ficha'){drawFicha();}}
+function renderAll(){drawFilters();drawKpis();drawPrio();drawPlantas();drawFicha();}
+function table(id,heads,bodyId){var d=E('div','scr'),t=E('table','tb'),th=E('thead'),tr=E('tr');heads.forEach(function(h){tr.appendChild(E('th',null,h));});th.appendChild(tr);t.appendChild(th);var b=E('tbody');b.id=bodyId;t.appendChild(b);d.appendChild(t);return d;}
+function pane(id,title,hid){var p=E('section','pane');p.id='t-'+id;p.hidden=!!hid;p.appendChild(E('div','ph',title));return p;}
+function build(){var app=$('app');app.replaceChildren();var wrap=E('div','wrap');wrap.id='wrap';var side=E('aside','side');side.id='side';wrap.appendChild(side);var main=E('main','main');
+var tabs=E('nav','tabs'),first=null;
+function tab(k,t){var b=E('button',null,t);b.type='button';b.dataset.tab=k;b.onclick=function(){show(k);};tabs.appendChild(b);if(!first){first=k;}}
+if(SEC.expediente){tab('prio','Prioridades');tab('ficha','Ficha por operador');tab('plantas','Resumen por planta');}
+if(SEC.acciones){tab('acc','Acciones');}if(SEC.usuarios){tab('usr','Usuarios');}if(SEC.sesiones){tab('ses','Sesiones');}
+if(SEC.expediente){var k=E('section','kpis');k.id='kpis';main.appendChild(k);}
+main.appendChild(tabs);
+if(SEC.expediente){
+var p1=pane('prio','Lista priorizada de operadores');p1.appendChild(E('p','pn','Señales: 1 Caída sostenida · 2 Score bajo · 3 Fatiga · 4 Evento creciente · 5 Combinación · 6 Cruce sin alto (peso doble) · 10 Nuevo ingreso. Umbrales propuestos, por calibrar.'));
+p1.appendChild(table('p',['Operador','Planta','Jefe','Nivel','Puntos','Señales y por qué'],'prio-b'));var pn=E('p','pn');pn.id='prio-n';p1.appendChild(pn);main.appendChild(p1);
+var p2=pane('ficha','Ficha por operador',1);var fb=E('div','pd');fb.id='ficha-b';p2.appendChild(fb);main.appendChild(p2);
+var p3=pane('plantas','Resumen por planta (cliente = planta)',1);p3.appendChild(table('pl',['Planta','Operadores','Atención alta','Atención media','% atención alta','Índice'],'pl-b'));p3.appendChild(E('p','pn','Índice = 100 − (atención alta × 100 + atención media × 40) / operadores. Clic en una planta para ver sus operadores.'));main.appendChild(p3);
+if(!EXP.length){p1.appendChild(E('p','warn','No hay operadores en tu alcance, o tu rol no tiene vista de fichas (el rol Consulta solo verá conteos en una versión posterior).'));}}
+if(SEC.acciones){var p4=pane('acc','Acciones y seguimiento',1);var n=E('p','pn');n.id='acc-n';p4.appendChild(n);var m=E('p','err');m.id='acc-m';m.hidden=true;p4.appendChild(m);
+if(ME.rol==='admin'||ME.rol==='area'){var nb=E('button','btn','Nueva acción');nb.type='button';nb.style.margin='10px 14px';nb.onclick=function(){nuevaAccion(null);};p4.appendChild(nb);}
+p4.appendChild(table('a',['Última edición','Operador','Planta','Señal','Acción vigente','Estatus','Anexo del coordinador','Opciones'],'acc-b'));main.appendChild(p4);}
+if(SEC.usuarios){var p5=pane('usr','Usuarios y accesos (alta e invitación en un paso)',1);var d=E('div','pd');
+var fr=E('div','frm');function inp(id,ph,tp){var i=E('input');i.id=id;i.placeholder=ph;i.type=tp||'text';return i;}function sel(id,o){var s=E('select');s.id=id;o.forEach(function(x){s.appendChild(new Option(x[1],x[0]));});return s;}
+fr.appendChild(inp('u-c','Correo','email'));fr.appendChild(inp('u-n','Nombre completo'));fr.appendChild(sel('u-r',[['area','Área de seguridad'],['coordinador','Coordinador'],['jefe','Jefe'],['direccion','Dirección'],['consulta','Consulta']]));
+fr.appendChild(sel('u-t',[['unidad','Alcance: toda la unidad'],['planta','Alcance: planta'],['jefe','Alcance: jefe'],['coordinador','Alcance: coordinador']]));fr.appendChild(inp('u-v','Valor del alcance (nombre exacto de planta, jefe o coordinador)'));
+var go=E('button','btn','Dar de alta e invitar');go.id='u-go';go.type='button';go.onclick=invitar;fr.appendChild(go);d.appendChild(fr);
+var um=E('p','err');um.id='usr-m';um.hidden=true;d.appendChild(um);d.appendChild(E('p','note','Coordinador y Jefe requieren alcance acotado. Los administradores no se crean ni se editan desde aquí.'));
+d.appendChild(table('u',['Nombre','Correo','Rol','Alcance','Estado','Aviso de privacidad','Opciones'],'usr-b'));p5.appendChild(d);main.appendChild(p5);}
+if(SEC.sesiones){var p6=pane('ses','Sesiones (últimas 300)',1);var sm=E('p','err');sm.id='ses-m';sm.hidden=true;p6.appendChild(sm);p6.appendChild(table('s',['Entrada','Usuario','IP','Navegador'],'ses-b'));main.appendChild(p6);}
+wrap.appendChild(main);app.appendChild(wrap);if(SEC.expediente){renderAll();}show(first||'prio');}
+
+/* ---------- arranque ---------- */
+function msg(t,link){var d=E('div','center');d.appendChild(E('p',null,t));if(link){var a=E('a',null,'Ir al portal');a.href='../';d.appendChild(a);}$('app').replaceChildren(d);}
+function aviso(){return new Promise(function(res){var b=ov('Aviso de privacidad y uso responsable');$('ov-x').hidden=true;
+['Este expediente contiene información personal y laboral de operadores. Úsalo solo para prevención de seguridad.','Tu acceso queda registrado (fecha, IP y navegador) y cada acción que captures queda en un historial que no se puede borrar.','Las señales son un apoyo a la decisión, no una certeza: no justifican medidas disciplinarias automáticas.','No compartas capturas ni exportes datos fuera de Lipu Monterrey.'].forEach(function(t){b.appendChild(E('div','act',t));});
+var ok=E('button','btn','Entiendo y acepto');ok.type='button';ok.onclick=function(){ok.disabled=true;sb.rpc('exp_aceptar_aviso').then(function(){$('ov').hidden=true;$('ov-x').hidden=false;res();});};b.appendChild(ok);});}
+function boot(){
+if(!window.LIPU||!window.supabase){msg('No se pudo cargar el portal (lipu-auth.js). Abre el Expediente desde el portal.',true);return;}
+Promise.resolve(LIPU.session()).then(function(ses){
+if(!ses){msg('Necesitas iniciar sesión en el portal para entrar al Expediente.',true);return;}
+sb=LIPU.sb();return sb.auth.getUser().then(function(r){var em=((r.data&&r.data.user&&r.data.user.email)||'').toLowerCase();
+return sb.from('exp_usuarios').select('*').eq('correo',em).maybeSingle().then(function(u){
+if(u.error||!u.data||!u.data.activo){msg('Tu correo no tiene acceso al Expediente. Pide al administrador que te dé de alta.',true);return;}
+ME=u.data;$('who').textContent=(ME.nombre||ME.correo)+' · '+(ROLES_ES[ME.rol]||ME.rol);
+return sb.from('exp_secciones_roles').select('seccion,activo').eq('rol',ME.rol).then(function(s){(s.data||[]).forEach(function(x){if(x.activo){SEC[x.seccion]=true;}});
+return (ME.aviso_aceptado_en?Promise.resolve():aviso()).then(function(){
+sb.from('exp_sesiones').insert({}).then(function(){});
+return Promise.all([SEC.expediente?sb.rpc('exp_operadores'):Promise.resolve({data:[]}),sb.rpc('exp_corte')]).then(function(r){
+if(r[0].error){msg('No se pudieron cargar los operadores: '+r[0].error.message);return;}
+EXP=calc(r[0].data||[]);CORTE=r[1].data||'';
+var m=String(CORTE).match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/),b=$('corte');if(m){var age=(Date.now()-new Date(m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':00').getTime())/864e5;b.className='badge'+(age>3?' rojo':(age>1?' amb':''));b.textContent='Datos al corte: '+m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5];}else{b.textContent='Datos al corte: S/D';}
+if(!Object.keys(SEC).length){msg('Tu rol no tiene secciones activas.');return;}
+build();});});});});});}).catch(function(e){msg('Error al iniciar: '+(e&&e.message?e.message:e));});}
+boot();
+})();
+</script>
+</body>
+</html>
