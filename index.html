@@ -139,12 +139,15 @@ function show(state, u){
   if (u) $("#who").textContent = u.email;
   $("#pCancel").hidden = !(state === "pass" && !needPass);
   if (state === "pass" && !needPass) $("#pTxt").textContent = "Escribe tu nueva contraseña (mínimo 8 caracteres). Úsala desde tu próximo inicio de sesión.";
+  else if (state === "pass" && u && debeCambiar(u)) $("#pTxt").textContent = "Por seguridad debes cambiar tu contraseña temporal antes de continuar (mínimo 8 caracteres).";
   else if (state === "pass") $("#pTxt").textContent = hashType === "invite" ? `Bienvenido${u ? ", " + u.email : ""}. Crea la contraseña con la que entrarás al portal (mínimo 8 caracteres).` : "Escribe tu nueva contraseña (mínimo 8 caracteres).";
 }
+function debeCambiar(u){return !!(u&&u.user_metadata&&u.user_metadata.must_change_password===true);}
 async function boot(){
   let sb; try { sb = LIPU.sb(); } catch(e){ show("login"); msg($("#lMsg"), e.msg); return; }
   sb.auth.onAuthStateChange((ev, s) => { if (ev === "PASSWORD_RECOVERY") { needPass = true; show("pass", s && s.user); } if (ev === "SIGNED_OUT") show("login"); });
   const s = await LIPU.session();
+  if (s && debeCambiar(s.user)) needPass = true;
   if (s && needPass) return show("pass", s.user);
   if (s) return show("app", s.user);
   if ((location.hash || "").includes("error")) { const d = decodeURIComponent((location.hash.match(/error_description=([^&]+)/) || [])[1] || "").replace(/\+/g, " "); show("login"); msg($("#lMsg"), `El enlace ya no es válido (${d || "expirado"}). Pide uno nuevo con «¿Olvidaste tu contraseña?».`); return; }
@@ -154,13 +157,14 @@ $("#fLogin").addEventListener("submit", async e => { e.preventDefault(); $("#lBt
   const { data, error } = await LIPU.sb().auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
   $("#lBtn").disabled = false;
   if (error) return msg($("#lMsg"), /invalid/i.test(error.message) ? "Correo o contraseña incorrectos." : error.message);
+  if (debeCambiar(data.user)) { needPass = true; return show("pass", data.user); }
   show("app", data.user); });
 $("#lForgot").addEventListener("click", async () => { const em = $("#lEmail").value.trim(); if (!em) return msg($("#lMsg"), "Escribe tu correo arriba y vuelve a pulsar este enlace.");
   const { error } = await LIPU.sb().auth.resetPasswordForEmail(em, { redirectTo: LIPU.CFG.portal });
   msg($("#lMsg"), error ? `No se pudo enviar el correo: ${error.message}` : `Si ${em} tiene acceso, le llegará un enlace para crear una contraseña nueva.`, !error); });
 $("#fPass").addEventListener("submit", async e => { e.preventDefault(); const a = $("#pNew").value, b = $("#pNew2").value;
   if (a !== b) return msg($("#pMsg"), "Las contraseñas no coinciden.");
-  $("#pBtn").disabled = true; const { data, error } = await LIPU.sb().auth.updateUser({ password: a }); $("#pBtn").disabled = false;
+  $("#pBtn").disabled = true; const { data, error } = await LIPU.sb().auth.updateUser({ password: a, data: { must_change_password: false } }); $("#pBtn").disabled = false;
   if (error) return msg($("#pMsg"), error.message);
   needPass = false; history.replaceState(null, "", location.pathname); show("app", data.user); });
 $("#btnPass").addEventListener("click", async () => { $("#pNew").value = ""; $("#pNew2").value = ""; msg($("#pMsg"), ""); show("pass", await LIPU.user()); $("#userBox").hidden = false; });
