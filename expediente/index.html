@@ -39,6 +39,7 @@ body{margin:0;background:#d9f3d0}
 .ld-kpi{--k:var(--navy3);text-align:left;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 12px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;min-width:0;color:var(--text)}
 .ld-kpi::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--k)}
 .ld-kpi.bad{--k:var(--red)}.ld-kpi.warn{--k:var(--warn)}.ld-kpi.ok{--k:var(--ok)}
+.ld-kpi.clk{cursor:pointer}.ld-kpi.clk:hover{box-shadow:0 2px 8px rgba(6,106,56,.25)}.ld-kpi.on{outline:2px solid var(--navy);outline-offset:1px}
 .ld-kpi .kl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
 .ld-kpi .kv{font-size:28px;font-weight:700;line-height:1.1}
 .ld-kpi.bad .kv{color:var(--bad)}.ld-kpi.warn .kv{color:var(--warn)}.ld-kpi.ok .kv{color:var(--ok)}
@@ -165,6 +166,7 @@ body{margin:0;background:#d9f3d0}
 <label class='fs'><span>Jefe</span><select class='dash-select' data-draw='jefe' aria-label='Jefe'></select></label>
 <label class='fs'><span>Coordinador</span><select class='dash-select' data-draw='coord' aria-label='Coordinador'></select></label>
 <label class='fs'><span>Nivel de atención</span><select class='dash-select' id='f-nivel' aria-label='Nivel de atención'><option value=''>Todos</option><option value='Alto'>Atención alta</option><option value='Medio'>Atención media</option><option value='Bajo'>Atención baja</option></select></label>
+<label class='fs'><span>Incidentes y cabina</span><select class='dash-select' id='f-inc' aria-label='Incidentes y cabina'><option value=''>Todos</option><option value='r'>Incidente responsable reciente</option><option value='n'>Con incidente no responsable</option><option value='c'>Con fallas de cabina (8 sem)</option></select></label>
 </aside>
 <main class='ld-main'>
 <section class='ld-kpis' data-draw='kpis' id='s-kpis'>—</section>
@@ -229,6 +231,7 @@ var s4=false;
 if(sg.length>=3){var l=sg[sg.length-1],pr=sg.slice(0,-1),sh=0,sp=0;pr.forEach(function(w){sh+=w[1];sp+=w[2];});var av=sh>0?sp/sh:0;var lp=l[1]>0?l[2]/l[1]:0;s4=l[2]>=25&&l[1]>=4&&lp>2*av;}
 var na=0,nt=0;cr.slice(-4).forEach(function(w){nt+=w[1];na+=w[2];});var s6=na>=2&&nt>0&&na*100/nt>7;
 var rs=(iN[o.nomina]||[]).filter(function(r){return r.det==='RESPONSABLE';});
+var nrs=(iN[o.nomina]||[]).filter(function(r){return r.det!=='RESPONSABLE';});
 var rec=rs.filter(function(r){return new Date(r.f+'T00:00:00').getTime()>=c28;}).length;
 var s8=rec>=1||rs.length>=2;
 var cb=(cN[o.nomina]||[]).length;var s9=cb>=3;
@@ -247,7 +250,7 @@ if(s10){mo.push('10 · Nuevo ingreso: '+am+' meses de antigüedad ('+(am<6?'meno
 var fu=[];if(am===null){fu.push('antigüedad');}if(!sg.length){fu.push('seguridad');}if(!so.length){fu.push('score operativo');}if(!ad.length){fu.push('ADAS');}if(!o.dn&&!o.ds){fu.push('descansos');}if(!cr.length){fu.push('cruces');}
 if(!INC_OK){fu.push('incidentes y cabina (pendiente de migrar)');}
 var ult=vS.length?vS[vS.length-1]:null;
-return {nomina:o.nomina,nombre:o.nombre,grupo:G(o.nombre),en_nom:o.enn===true,ant:String(o.ant||'').replace(/^1 años/,'1 año').replace(/ 1 meses$/,' 1 mes'),planta:o.planta||'Sin planta',coordinador:o.coordinador||'',jefe:o.jefe||'',puntos:pts,nivel:pts>=4?'Alto':(pts>=2?'Medio':'Bajo'),s8:s8?1:0,motivos:mo.join('||'),sc_seg:ult===null?null:Math.round(ult*10)/10,sin_datos:fu.join(', '),cab8:cb,cabw:JSON.stringify((cN[o.nomina]||[]).map(function(r){return [r.f,r.m];})),seg:o.seg||'',so:o.so||'',adas:o.adas||'',cru:o.cru||'',dn:o.dn||'',de:o.de||'',dr:dr,dc:dc,ds:ds,inc:JSON.stringify(rs.map(function(r){return [r.f,r.tipo,r.forma];}))};
+return {nomina:o.nomina,nombre:o.nombre,grupo:G(o.nombre),en_nom:o.enn===true,ant:String(o.ant||'').replace(/^1 años/,'1 año').replace(/ 1 meses$/,' 1 mes'),planta:o.planta||'Sin planta',coordinador:o.coordinador||'',jefe:o.jefe||'',puntos:pts,nivel:pts>=4?'Alto':(pts>=2?'Medio':'Bajo'),s8:s8?1:0,motivos:mo.join('||'),sc_seg:ult===null?null:Math.round(ult*10)/10,sin_datos:fu.join(', '),cab8:cb,cabw:JSON.stringify((cN[o.nomina]||[]).map(function(r){return [r.f,r.m];})),seg:o.seg||'',so:o.so||'',adas:o.adas||'',cru:o.cru||'',dn:o.dn||'',de:o.de||'',dr:dr,dc:dc,ds:ds,inc:JSON.stringify(rs.map(function(r){return [r.f,r.tipo,r.forma];})),nr:JSON.stringify(nrs.map(function(r){return [r.f,r.tipo,r.forma];})),ir:rs.length,inr:nrs.length};
 });}});
 
 dash.calc('plantas',{inputs:['exp','incseg','inccab'],fn:function(exp,iseg,icab){
@@ -277,14 +280,15 @@ var VALID=null,OTR='OTROS (no son clientes)';
 function ck(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().toUpperCase();}
 function inv(p){return !!VALID&&p!=='Sin planta'&&!VALID[ck(p)];}
 function pm(o,p){return !p.planta||o.planta===p.planta||(p.planta===OTR&&inv(o.planta));}
-function view(rows){var p=dash.params(),q=String(p.q||'').toLowerCase();return rows.filter(function(r){return(!p.grupo||r.grupo===p.grupo)&&NM(r,p)&&(!p.coord||r.coordinador===p.coord)&&pm(r,p)&&(!p.jefe||r.jefe===p.jefe)&&(!p.nivel||r.nivel===p.nivel)&&(!q||String(r.nombre||'').toLowerCase().indexOf(q)>=0||String(r.nomina).indexOf(q)>=0);}).sort(function(a,b){return b.puntos-a.puntos||String(a.nombre).localeCompare(String(b.nombre));});}
+function view(rows,skip){var p=dash.params(),q=String(p.q||'').toLowerCase();return rows.filter(function(r){return(!p.grupo||r.grupo===p.grupo)&&NM(r,p)&&(!p.coord||r.coordinador===p.coord)&&pm(r,p)&&(!p.jefe||r.jefe===p.jefe)&&(skip||!p.nivel||r.nivel===p.nivel)&&(skip||!p.inc||(p.inc==='r'?r.s8===1:(p.inc==='n'?r.inr>=1:r.cab8>=1)))&&(!q||String(r.nombre||'').toLowerCase().indexOf(q)>=0||String(r.nomina).indexOf(q)>=0);}).sort(function(a,b){return b.puntos-a.puntos||String(a.nombre).localeCompare(String(b.nombre));});}
 function nv(t){return E('span','niv '+t,t);}
 var TABS=['prio','ficha','plantas','acc','cal','usr','ses'];
 function show(t){document.querySelectorAll('[data-tab]').forEach(function(b){b.className=b.dataset.tab===t?'on':'';});TABS.forEach(function(k){var s=$('t-'+k);if(s){s.hidden=(k!==t);}});var lay=$('lay');var fil=(t==='prio'||t==='ficha'||t==='plantas'||t==='cal');lay.style.gridTemplateColumns=fil&&!lay.classList.contains('collapsed')?'':'minmax(0,1fr)';$('side').style.display=fil?'':'none';if(t==='acc'){loadAcc();}if(t==='usr'){loadUsr();}if(t==='ses'){loadSes();}}
-var fq=$('f-q'),fn=$('f-nivel');
+var fq=$('f-q'),fn=$('f-nivel'),fi=$('f-inc');
 fq.addEventListener('input',function(){dash.setParams({q:fq.value});});
 fn.addEventListener('change',function(){dash.setParams({nivel:fn.value});});
-$('f-clear').addEventListener('click',function(){dash.resetParams();dash.setParams({nom:'si'});fq.value='';fn.value='';});
+fi.addEventListener('change',function(){dash.setParams({inc:fi.value});});
+$('f-clear').addEventListener('click',function(){dash.resetParams();dash.setParams({nom:'si'});fq.value='';fn.value='';fi.value='';});
 
 dash.draw('corte',function(el){var d=okd('corte');if(!d||!d.length){el.textContent='—';return;}var m=String(d[0].corte).match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/);if(!m){el.textContent='Datos al corte: S/D';return;}var age=(Date.now()-new Date(m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':00').getTime())/864e5;el.className='ld-badge corte'+(age>3?' rojo':(age>1?' amb':''));el.textContent='Datos al corte: '+m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5];});
 
@@ -294,7 +298,10 @@ dash.draw('nom',function(sel){var x=okd('exp');if(!x){return;}var si=x.filter(fu
 dash.draw('grupo',function(sel){var x=okd('exp');if(!x){return;}var c={};x.forEach(function(o){c[o.grupo]=(c[o.grupo]||0)+1;});var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a];});sel.replaceChildren.apply(sel,[new Option('Todos los grupos','')].concat(ks.map(function(k){return new Option(k+' ('+nf.format(c[k])+')',k);})));sel.value=dash.params().grupo||'';sel.onchange=function(){dash.setParams({grupo:sel.value,planta:'',jefe:'',coord:''});};});
 dash.draw('jefe',function(sel){var x=okd('exp');if(!x){return;}var p=dash.params();var v=Array.from(new Set(x.filter(function(o){return(!p.grupo||o.grupo===p.grupo)&&NM(o,p)&&pm(o,p);}).map(function(o){return o.jefe;}).filter(Boolean))).sort();opts(sel,'Todos los jefes',v,p.jefe);sel.onchange=function(){dash.setParams({jefe:sel.value});};});
 dash.draw('coord',function(sel){var x=okd('exp');if(!x){return;}var p=dash.params();var v=Array.from(new Set(x.filter(function(o){return(!p.grupo||o.grupo===p.grupo)&&NM(o,p)&&pm(o,p)&&(!p.jefe||o.jefe===p.jefe);}).map(function(o){return o.coordinador;}).filter(Boolean))).sort();opts(sel,'Todos los coordinadores',v,p.coord);sel.onchange=function(){dash.setParams({coord:sel.value});};});
-dash.draw('kpis',function(el){var x=okd('exp');if(!x){el.textContent='—';return;}var v=view(x);function c(f){return v.filter(f).length;}var k=[['Operadores en vista',v.length],['Atención alta',c(function(o){return o.nivel==='Alto';})],['Atención media',c(function(o){return o.nivel==='Medio';})],['Atención baja',c(function(o){return o.nivel==='Bajo';})]];if(INC_OK){k.push(['Incidente responsable reciente',c(function(o){return o.s8===1;})]);}el.replaceChildren.apply(el,k.map(function(a){var cls=a[0]==='Atención alta'?' bad':(a[0]==='Atención media'||a[0].indexOf('Incidente')===0?' warn':(a[0]==='Atención baja'?' ok':''));var d=E('div','ld-kpi'+cls);d.appendChild(E('span','kl',a[0]));d.appendChild(E('b','kv',nf.format(a[1])));return d;}));});
+dash.draw('kpis',function(el){var x=okd('exp');if(!x){el.textContent='—';return;}var v=view(x,true),p=dash.params();fn.value=p.nivel||'';fi.value=p.inc||'';function c(f){return v.filter(f).length;}
+var k=[['Operadores en vista',v.length,'all'],['Atención alta',c(function(o){return o.nivel==='Alto';}),'nivel:Alto'],['Atención media',c(function(o){return o.nivel==='Medio';}),'nivel:Medio'],['Atención baja',c(function(o){return o.nivel==='Bajo';}),'nivel:Bajo']];
+if(INC_OK){k.push(['Incidente responsable reciente',c(function(o){return o.s8===1;}),'inc:r']);k.push(['Incidente no responsable',c(function(o){return o.inr>=1;}),'inc:n']);k.push(['Fallas de cabina (8 sem)',c(function(o){return o.cab8>=1;}),'inc:c']);}
+el.replaceChildren.apply(el,k.map(function(a){var f=a[2],on=f==='all'?(!p.nivel&&!p.inc):(f.split(':')[0]==='nivel'?p.nivel===f.split(':')[1]:p.inc===f.split(':')[1]);var cls=a[0]==='Atención alta'?' bad':(a[0]==='Atención media'||a[0].indexOf('Incidente')===0||a[0].indexOf('Fallas')===0?' warn':(a[0]==='Atención baja'?' ok':''));var d=E('div','ld-kpi clk'+cls+(on&&f!=='all'?' on':''));d.title='Clic para filtrar';d.appendChild(E('span','kl',a[0]));d.appendChild(E('b','kv',nf.format(a[1])));d.addEventListener('click',function(){if(f==='all'){dash.setParams({nivel:'',inc:''});}else if(f.split(':')[0]==='nivel'){dash.setParams({nivel:p.nivel===f.split(':')[1]?'':f.split(':')[1]});}else{dash.setParams({inc:p.inc===f.split(':')[1]?'':f.split(':')[1]});}});return d;}));});
 
 function ini(n){return String(n||'?').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g,' ').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join('')||'?';}
 var NC={Alto:'al',Medio:'me',Bajo:'ba'},NT={Alto:'Atención alta',Medio:'Atención media',Bajo:'Atención baja'};
@@ -309,7 +316,7 @@ var top=E('div','pl-top');var lg=E('div','pl-logo av');lg.appendChild(E('b',null
 var kp=E('div','pl-kp');var a=E('div');a.appendChild(E('small',null,'Puntos'));a.appendChild(E('b',null,String(o.puntos)));a.appendChild(E('span',null,'de atención'));var b=E('div');b.appendChild(E('small',null,'Antigüedad'));var bb=E('b',null,o.ant||'S/D');bb.style.fontSize='15px';b.appendChild(bb);kp.appendChild(a);kp.appendChild(b);
 var inc=JSON.parse(o.inc||'[]').length;function R(l,val){var r=E('div','pl-r');r.appendChild(E('span',null,l));r.appendChild(E('b',null,val));r.appendChild(E('small',null,''));return r;}
 var k2=[top,kp,R('Jefe',o.jefe||'–'),R('Coordinador',o.coordinador||'–'),R('Score de seguridad (última semana)',o.sc_seg===null?'S/D':nf.format(o.sc_seg))];
-if(INC_OK){k2.push(R('Incidentes responsables (Excel)',nf.format(inc)),R('Fallas de cabina atribuibles (8 sem)',nf.format(o.cab8)));}
+if(INC_OK){k2.push(R('Incidentes responsables (Excel)',nf.format(inc)),R('Incidentes no responsables (Excel)',nf.format(o.inr||0)),R('Fallas de cabina atribuibles (8 sem)',nf.format(o.cab8)));}
 var h3=E('p','pl-ft');h3.appendChild(E('b',null,'Señales activas'));k2.push(h3);
 if(o.motivos){o.motivos.split('||').forEach(function(m){k2.push(E('div','pl-sg',m));});}else{k2.push(E('p','note','Sin señales activas.'));}
 if(o.sin_datos){k2.push(E('p','warn','Sin datos de: '+o.sin_datos+'.'));}
@@ -382,7 +389,7 @@ var vA=ad.filter(function(w){return w[3]===1;}).map(function(w){return w[2];});r
 dash.draw('ficha',function(el){var x=okd('exp');if(!x){el.textContent='—';return;}var op=dash.params().op;var o=x.filter(function(r){return String(r.nomina)===String(op);})[0];
 function back(){var b=E('button','btn sec','← Volver a Resumen por operador');b.type='button';b.addEventListener('click',function(){show('prio');});return b;}
 if(!o){var m=E('div','pd');m.appendChild(E('p','note','Selecciona un operador en Resumen por operador y pulsa "Abrir ficha completa".'));m.appendChild(back());el.replaceChildren(m);return;}
-var L=lastSc(o),sg=PP(o.seg),cr=PP(o.cru),inc=JSON.parse(o.inc||'[]');var ls=L.s.length?L.s[L.s.length-1]:null,lo=L.o.length?L.o[L.o.length-1]:null,la=L.a.length?L.a[L.a.length-1]:null;
+var L=lastSc(o),sg=PP(o.seg),cr=PP(o.cru),inc=JSON.parse(o.inc||'[]'),nr=JSON.parse(o.nr||'[]');var ls=L.s.length?L.s[L.s.length-1]:null,lo=L.o.length?L.o[L.o.length-1]:null,la=L.a.length?L.a[L.a.length-1]:null;
 var na=0,nt=0;cr.slice(-4).forEach(function(w){nt+=w[1];na+=w[2];});
 var lay=E('div','pl-lay');var f=E('div','pl-feat '+NC[o.nivel]);
 var top=E('div','pl-top');var lg=E('div','pl-logo av');lg.appendChild(E('b',null,ini(o.nombre)));top.appendChild(lg);var tt=E('div');tt.appendChild(E('span','pl-tag',NT[o.nivel]));tt.appendChild(E('h3',null,o.nombre));tt.appendChild(E('div','pl-sub','Nómina '+o.nomina+' · '+o.planta+' · '+o.grupo));top.appendChild(tt);f.appendChild(top);
@@ -396,6 +403,7 @@ SC('Racha sin descanso (días)',o.dn||o.ds?nf.format(o.dr):null,o.dr<10,'límite
 SC('Noches cortas',o.dn||o.ds?nf.format(o.dc):null,o.dc<2,'límite 2');
 SC('Cruces sin alto (4 sem)',nt>0?na+' de '+nt:null,!(na>=2&&nt>0&&na*100/nt>7),'límite 7%');
 SC('Incidentes responsables',INC_OK?nf.format(inc.length):null,inc.length===0,'Excel');
+SC('Incidentes no responsables',INC_OK?nf.format(nr.length):null,true,'contexto');
 SC('Fallas de cabina (8 sem)',INC_OK?nf.format(o.cab8):null,o.cab8<3,'límite 3');
 f.appendChild(E('h3',null,'Lectura'));var ul=E('ul','pl-vd');
 ul.appendChild(E('li',null,'Nivel de atención '+o.nivel.toLowerCase()+' con '+o.puntos+' punto(s) de atención (estimación).'));
@@ -403,6 +411,8 @@ if(ls!==null){var tr='';if(L.s.length>=3){var d3=L.s[L.s.length-1]-L.s[L.s.lengt
 if(o.dr>=10||o.dc>=2||o.ds>=55){ul.appendChild(E('li',null,'Fatiga: racha de '+o.dr+' días, '+o.dc+' noche(s) corta(s), somnolencia '+o.ds+'.'));}
 if(na>0){ul.appendChild(E('li',null,'Cruces de ferrocarril: '+na+' sin alto total de '+nt+' en 4 semanas.'));}
 if(inc.length){ul.appendChild(E('li',null,inc.length+' incidente(s) responsable(s) registrados en el Excel de seguridad.'));}
+if(nr.length){ul.appendChild(E('li',null,nr.length+' incidente(s) no responsable(s) registrados en el Excel de seguridad.'));}
+if(inc.length+nr.length>0){var tt2=inc.length+nr.length;ul.appendChild(E('li',null,'Contexto de accidentes: '+tt2+' en total ('+inc.length+' responsable(s) y '+nr.length+' no responsable(s)). '+(tt2>=2?(nr.length>inc.length?'Predominan los no responsables: revisar si la ruta o el entorno son críticos antes de atribuirlo al conductor.':(inc.length>nr.length?'Predominan los responsables: apunta a pericia o hábitos de conducción.':'Mitad y mitad: revisar caso por caso.')):'Pocos eventos para sacar una conclusión.')));}
 if(o.cab8>0){ul.appendChild(E('li',null,o.cab8+' falla(s) de cabina atribuible(s) en 8 semanas.'));}
 f.appendChild(ul);
 if(o.sin_datos){f.appendChild(E('p','warn','Sin datos de: '+o.sin_datos+'. Esas señales no se pudieron evaluar.'));}
@@ -434,6 +444,8 @@ tile2(bx,[['Fallas en 8 semanas',String(cb.length),act?'#b42318':'#d97706','30px
 lst(bx,'Detalle de fallas',rs.map(function(r){return [fd(r[0]),r[1]||'S/D','#d97706'];}));
 lst(bx,'Por modo de falla',km.map(function(k){return [nf.format(cm[k])+' ×',k,'#066a38'];}));
 bx.appendChild(E('p','note','Fallas atribuibles al operador (inasistencia, movimiento tardío, no programado, etc.). Fuente: Excel de incidencias de cabina.'));}
+function openNR(){var bx=openG('Incidentes no responsables · '+o.nombre);if(!nr.length){bx.appendChild(E('p','note','Sin incidentes no responsables ligados a su nómina en el periodo del Excel de seguridad.'));return;}var rn=nr.slice().sort(function(a,b){return String(b[0]).localeCompare(String(a[0]));});tile2(bx,[['Incidentes no responsables',String(nr.length),'#d97706','30px','en el periodo del Excel'],['Total de accidentes',String(nr.length+inc.length),'#0d2219','30px',inc.length+' responsable(s)']]);lst(bx,'Detalle de incidentes no responsables',rn.map(function(r){return [fd(r[0])+' · '+(r[1]||'S/D'),r[2]||'S/D','#d97706'];}));bx.appendChild(E('p','note','Sirve de contexto: si predominan los no responsables, el riesgo puede estar en la ruta o el entorno y no en la pericia del conductor. Fuente: Excel de seguridad, ligado por nómina.'));}
+card('Incidentes no responsables','8n',false,!INC_OK?'Pendiente de migrar a la base.':(nr.length?nr.length+' registrado(s) · último: '+fd(nr.map(function(r){return r[0];}).sort().pop())+'. ▸ Clic para ver el detalle':'Sin incidentes no responsables ligados a su nómina. ▸ Clic para ver el detalle'),openNR);
 card('Incidentes responsables','8',false,!INC_OK?'Pendiente de migrar a la base. ▸ Clic para ver el detalle':(inc.length?inc.length+' registrado(s) · último: '+fd(inc.map(function(r){return r[0];}).sort().pop())+'. ▸ Clic para ver el detalle':'Sin incidentes responsables ligados a su nómina. ▸ Clic para ver el detalle'),openInc);
 card('Fallas de cabina atribuibles','9',false,!INC_OK?'Pendiente de migrar a la base. ▸ Clic para ver el detalle':(o.cab8?o.cab8+' en 8 semanas'+(o.cab8>=3?' (señal activa)':'')+'. ▸ Clic para ver el detalle':'Sin fallas de cabina atribuibles en 8 semanas. ▸ Clic para ver el detalle'),openCab);
 card('Score semanal contra meta','2',true);
