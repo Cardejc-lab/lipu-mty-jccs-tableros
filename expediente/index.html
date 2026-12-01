@@ -159,7 +159,7 @@ body{margin:0;background:#d9f3d0}
 <aside class='ld-side' id='side' aria-label='Filtros'>
 <h2>Filtros</h2>
 <button class='ld-clr' id='f-clear' type='button'>↺ Limpiar filtros</button>
-<label class='fs'><span>Búsqueda libre</span><input class='dash-input' id='f-q' type='search' placeholder='Operador o nómina' aria-label='Buscar'></label>
+<label class='fs'><span>Búsqueda libre</span><input class='dash-input' id='f-q' type='search' placeholder='Operador, nómina o unidad' aria-label='Buscar'></label>
 <label class='fs'><span>Grupo de conductor</span><select class='dash-select' data-draw='grupo' aria-label='Grupo de conductor'></select></label>
 <label class='fs'><span>En nómina vigente</span><select class='dash-select' data-draw='nom' aria-label='En nómina vigente'></select></label>
 <label class='fs'><span>Planta</span><select class='dash-select' data-draw='planta' aria-label='Planta'></select></label>
@@ -250,7 +250,7 @@ if(s10){mo.push('10 · Nuevo ingreso: '+am+' meses de antigüedad ('+(am<6?'meno
 var fu=[];if(am===null){fu.push('antigüedad');}if(!sg.length){fu.push('seguridad');}if(!so.length){fu.push('score operativo');}if(!ad.length){fu.push('ADAS');}if(!o.dn&&!o.ds){fu.push('descansos');}if(!cr.length){fu.push('cruces');}
 if(!INC_OK){fu.push('incidentes y cabina (pendiente de migrar)');}
 var ult=vS.length?vS[vS.length-1]:null;
-return {nomina:o.nomina,nombre:o.nombre,grupo:G(o.nombre),en_nom:o.enn===true,ant:String(o.ant||'').replace(/^1 años/,'1 año').replace(/ 1 meses$/,' 1 mes'),planta:o.planta||'Sin planta',coordinador:o.coordinador||'',jefe:o.jefe||'',puntos:pts,nivel:pts>=4?'Alto':(pts>=2?'Medio':'Bajo'),s8:s8?1:0,motivos:mo.join('||'),sc_seg:ult===null?null:Math.round(ult*10)/10,sin_datos:fu.join(', '),cab8:cb,cabw:JSON.stringify((cN[o.nomina]||[]).map(function(r){return [r.f,r.m];})),seg:o.seg||'',so:o.so||'',adas:o.adas||'',cru:o.cru||'',dn:o.dn||'',de:o.de||'',dr:dr,dc:dc,ds:ds,inc:JSON.stringify(rs.map(function(r){return [r.f,r.tipo,r.forma];})),nr:JSON.stringify(nrs.map(function(r){return [r.f,r.tipo,r.forma];})),ir:rs.length,inr:nrs.length};
+return {nomina:o.nomina,nombre:o.nombre,grupo:G(o.nombre),en_nom:o.enn===true,ant:String(o.ant||'').replace(/^1 años/,'1 año').replace(/ 1 meses$/,' 1 mes'),planta:o.planta||'Sin planta',coordinador:o.coordinador||'',jefe:o.jefe||'',puntos:pts,nivel:pts>=4?'Alto':(pts>=2?'Medio':'Bajo'),s8:s8?1:0,motivos:mo.join('||'),sc_seg:ult===null?null:Math.round(ult*10)/10,sin_datos:fu.join(', '),cab8:cb,cabw:JSON.stringify((cN[o.nomina]||[]).map(function(r){return [r.f,r.m];})),seg:o.seg||'',so:o.so||'',adas:o.adas||'',cru:o.cru||'',dn:o.dn||'',de:o.de||'',dr:dr,dc:dc,ds:ds,inc:JSON.stringify(rs.map(function(r){return [r.f,r.tipo,r.forma];})),nr:JSON.stringify(nrs.map(function(r){return [r.f,r.tipo,r.forma];})),ir:rs.length,inr:nrs.length,unids:String(o.unids||'')};
 });}});
 
 dash.calc('plantas',{inputs:['exp','incseg','inccab'],fn:function(exp,iseg,icab){
@@ -280,7 +280,7 @@ var VALID=null,OTR='OTROS (no son clientes)';
 function ck(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().toUpperCase();}
 function inv(p){return !!VALID&&p!=='Sin planta'&&!VALID[ck(p)];}
 function pm(o,p){return !p.planta||o.planta===p.planta||(p.planta===OTR&&inv(o.planta));}
-function view(rows,skip){var p=dash.params(),q=String(p.q||'').toLowerCase();return rows.filter(function(r){return(!p.grupo||r.grupo===p.grupo)&&NM(r,p)&&(!p.coord||r.coordinador===p.coord)&&pm(r,p)&&(!p.jefe||r.jefe===p.jefe)&&(skip||!p.nivel||r.nivel===p.nivel)&&(skip||!p.inc||(p.inc==='r'?r.s8===1:(p.inc==='n'?r.inr>=1:r.cab8>=1)))&&(!q||String(r.nombre||'').toLowerCase().indexOf(q)>=0||String(r.nomina).indexOf(q)>=0);}).sort(function(a,b){return b.puntos-a.puntos||String(a.nombre).localeCompare(String(b.nombre));});}
+function view(rows,skip){var p=dash.params(),q=String(p.q||'').toLowerCase();return rows.filter(function(r){return(!p.grupo||r.grupo===p.grupo)&&NM(r,p)&&(!p.coord||r.coordinador===p.coord)&&pm(r,p)&&(!p.jefe||r.jefe===p.jefe)&&(skip||!p.nivel||r.nivel===p.nivel)&&(skip||!p.inc||(p.inc==='r'?r.s8===1:(p.inc==='n'?r.inr>=1:r.cab8>=1)))&&(!q||String(r.nombre||'').toLowerCase().indexOf(q)>=0||String(r.nomina).indexOf(q)>=0||(r.unids&&(','+r.unids).indexOf(','+q.trim())>=0));}).sort(function(a,b){return b.puntos-a.puntos||String(a.nombre).localeCompare(String(b.nombre));});}
 function nv(t){return E('span','niv '+t,t);}
 var TABS=['prio','ficha','plantas','acc','cal','usr','ses'];
 function show(t){document.querySelectorAll('[data-tab]').forEach(function(b){b.className=b.dataset.tab===t?'on':'';});TABS.forEach(function(k){var s=$('t-'+k);if(s){s.hidden=(k!==t);}});var lay=$('lay');var fil=(t==='prio'||t==='ficha'||t==='plantas'||t==='cal');lay.style.gridTemplateColumns=fil&&!lay.classList.contains('collapsed')?'':'minmax(0,1fr)';$('side').style.display=fil?'':'none';if(t==='acc'){loadAcc();}if(t==='usr'){loadUsr();}if(t==='ses'){loadSes();}}
@@ -316,7 +316,7 @@ var top=E('div','pl-top');var lg=E('div','pl-logo av');lg.appendChild(E('b',null
 var kp=E('div','pl-kp');var a=E('div');a.appendChild(E('small',null,'Puntos'));a.appendChild(E('b',null,String(o.puntos)));a.appendChild(E('span',null,'de atención'));var b=E('div');b.appendChild(E('small',null,'Antigüedad'));var bb=E('b',null,o.ant||'S/D');bb.style.fontSize='15px';b.appendChild(bb);kp.appendChild(a);kp.appendChild(b);
 var inc=JSON.parse(o.inc||'[]').length;function R(l,val){var r=E('div','pl-r');r.appendChild(E('span',null,l));r.appendChild(E('b',null,val));r.appendChild(E('small',null,''));return r;}
 var k2=[top,kp,R('Jefe',o.jefe||'–'),R('Coordinador',o.coordinador||'–'),R('Score de seguridad (última semana)',o.sc_seg===null?'S/D':nf.format(o.sc_seg))];
-if(INC_OK){k2.push(R('Incidentes responsables (Excel)',nf.format(inc)),R('Incidentes no responsables (Excel)',nf.format(o.inr||0)),R('Fallas de cabina atribuibles (8 sem)',nf.format(o.cab8)));}
+if(INC_OK){k2.push(R('Unidades (últimas 8 sem)',o.unids?o.unids.split(',').slice(0,6).join(', ')+(o.unids.split(',').length>6?' …':''):'S/D'),R('Incidentes responsables (Excel)',nf.format(inc)),R('Incidentes no responsables (Excel)',nf.format(o.inr||0)),R('Fallas de cabina atribuibles (8 sem)',nf.format(o.cab8)));}
 var h3=E('p','pl-ft');h3.appendChild(E('b',null,'Señales activas'));k2.push(h3);
 if(o.motivos){o.motivos.split('||').forEach(function(m){k2.push(E('div','pl-sg',m));});}else{k2.push(E('p','note','Sin señales activas.'));}
 if(o.sin_datos){k2.push(E('p','warn','Sin datos de: '+o.sin_datos+'.'));}
@@ -395,7 +395,7 @@ var lay=E('div','pl-lay');var f=E('div','pl-feat '+NC[o.nivel]);
 var top=E('div','pl-top');var lg=E('div','pl-logo av');lg.appendChild(E('b',null,ini(o.nombre)));top.appendChild(lg);var tt=E('div');tt.appendChild(E('span','pl-tag',NT[o.nivel]));tt.appendChild(E('h3',null,o.nombre));tt.appendChild(E('div','pl-sub','Nómina '+o.nomina+' · '+o.planta+' · '+o.grupo));top.appendChild(tt);f.appendChild(top);
 var kp=E('div','pl-kp');var a1=E('div');a1.appendChild(E('small',null,'Puntos'));a1.appendChild(E('b',null,String(o.puntos)));a1.appendChild(E('span',null,'de atención'));var b1=E('div');b1.appendChild(E('small',null,'Antigüedad'));var bb=E('b',null,o.ant||'S/D');bb.style.fontSize='15px';b1.appendChild(bb);kp.appendChild(a1);kp.appendChild(b1);f.appendChild(kp);
 function SC(l,v,ok,ref){var r=E('div','pl-sc');r.appendChild(E('span',null,l));r.appendChild(E('b',v===null?'':(ok?'good':'bad'),v===null?'S/D':v));r.appendChild(E('small',null,ref||''));f.appendChild(r);}
-SC('Jefe',o.jefe||'–',true);SC('Coordinador',o.coordinador||'–',true);
+SC('Unidades (últimas 8 sem)',o.unids?o.unids.split(',').join(', '):null,true);SC('Jefe',o.jefe||'–',true);SC('Coordinador',o.coordinador||'–',true);
 SC('Score de seguridad',ls===null?null:nf.format(Math.round(ls*10)/10),ls!==null&&ls>=85,'meta 85');
 SC('Score operativo',lo===null?null:nf.format(Math.round(lo*10)/10),lo!==null&&lo>=70,'meta 70');
 SC('ADAS (staging)',la===null?null:nf.format(la),la!==null&&la>=70,'meta 70');
