@@ -216,9 +216,30 @@ var D=86400000,c28=ref.getTime()-28*D,c56=ref.getTime()-56*D;
 var iN={},cN={};
 iseg.forEach(function(r){if(r.n){(iN[r.n]=iN[r.n]||[]).push(r);}});
 icab.forEach(function(r){if(r.n&&r.a&&new Date(r.f+'T00:00:00').getTime()>=c56){(cN[r.n]=cN[r.n]||[]).push(r);}});
+var cA={};icab.forEach(function(r){if(r.n&&r.a){(cA[r.n]=cA[r.n]||[]).push(r);}});
+var WKS={};ops.forEach(function(o){['seg','so','adas','cru'].forEach(function(f){if(o[f]){String(o[f]).split(';').forEach(function(x){WKS[x.split(',')[0]]=1;});}});});
+var WK=Object.keys(WKS).map(Number).sort(function(a,b){return a-b;}).slice(-8);
+function wkEnd(k){var y=Math.floor(k/100),w=k%100,j4=new Date(Date.UTC(y,0,4)),dw=(j4.getUTCDay()+6)%7,u=new Date(j4.getTime()+(-dw+(w-1)*7+6)*D);return Math.min(new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()).getTime(),ref.getTime());}
+function ymd(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function P(s){return s?String(s).split(';').map(function(x){return x.split(',').map(Number);}):[];}
 function caida(v){if(v.length<3){return false;}var a=v.slice(-3);return a[0]>a[1]&&a[1]>a[2]&&(a[0]-a[2])>=8;}
 function bajo(v,t){var a=v.slice(-4);if(a.length<3){return false;}return a.filter(function(x){return x<t;}).length>=3;}
+/* Reconstrucción semanal de los puntos: mismas señales con la información disponible hasta la semana W. Descansos (señal 3) se toma del corte actual. */
+function ptsAt(o,W){var end=wkEnd(W),es=ymd(end);var sg=P(o.seg).filter(function(w){return w[0]<=W;}),so=P(o.so).filter(function(w){return w[0]<=W;}),ad=P(o.adas).filter(function(w){return w[0]<=W;}),cr=P(o.cru).filter(function(w){return w[0]<=W;});
+if(!(sg.length||so.length||ad.length||cr.length||o.dn||o.ds)){return null;}
+var am=AM(o.ant);if(am!==null){am=am-Math.round((ref.getTime()-end)/(30.44*D));if(am<0){return null;}}
+var vS=sg.filter(function(w){return w[1]>=20;}).map(function(w){return Math.max(5,Math.min(95,95-0.3*w[2]/w[1]));});
+var vO=so.filter(function(w){return w[1]>=20;}).map(function(w){return Math.max(5,95-90/80000*(w[2]*100/w[1]));});
+var vA=ad.filter(function(w){return w[3]===1;}).map(function(w){return w[2];});
+var s1=caida(vS)||caida(vO)||caida(vA),s2=bajo(vS,85)||bajo(vO,70)||bajo(vA,70);
+var dr=Number(o.dr)||0,dc=Number(o.dc)||0,ds=Number(o.ds)||0,s3=dr>=10||dc>=2||ds>=55;
+var s4=false;if(sg.length>=3){var l=sg[sg.length-1],pr=sg.slice(0,-1),sh=0,sp=0;pr.forEach(function(w){sh+=w[1];sp+=w[2];});var av=sh>0?sp/sh:0;var lp=l[1]>0?l[2]/l[1]:0;s4=l[2]>=25&&l[1]>=4&&lp>2*av;}
+var na=0,nt=0;cr.slice(-4).forEach(function(w){nt+=w[1];na+=w[2];});var s6=na>=2&&nt>0&&na*100/nt>7;
+var rs=(iN[o.nomina]||[]).filter(function(r){return r.det==='RESPONSABLE'&&r.f<=es;});
+var rec=rs.filter(function(r){return new Date(r.f+'T00:00:00').getTime()>=end-28*D;}).length;var s8=rec>=1||rs.length>=2;
+var lo=ymd(end-56*D);var cb=(cA[o.nomina]||[]).filter(function(r){return r.f>=lo&&r.f<=es;}).length;var s9=cb>=3;
+var s10=am!==null&&am<12,w10=am===null?0:(am<6?2:(am<12?1:0));var base=[s1,s2,s3,s4,s6,s10].filter(Boolean).length;var s5=base>=2;
+return [s1,s2,s3,s4].filter(Boolean).length+(s6?2:0)+w10+(s5?1:0)+(s8?1:0)+(s9?1:0);}
 return ops.map(function(o){
 var sg=P(o.seg),so=P(o.so),ad=P(o.adas),cr=P(o.cru);
 var vS=sg.filter(function(w){return w[1]>=20;}).map(function(w){return Math.max(5,Math.min(95,95-0.3*w[2]/w[1]));});
@@ -238,6 +259,7 @@ var s8=rec>=1||rs.length>=2;
 var cb=(cN[o.nomina]||[]).length;var s9=cb>=3;
 var am=AM(o.ant),s10=am!==null&&am<12,w10=am===null?0:(am<6?2:(am<12?1:0));var base=[s1,s2,s3,s4,s6,s10].filter(Boolean).length;var s5=base>=2;
 var pts=[s1,s2,s3,s4].filter(Boolean).length+(s6?2:0)+w10+(s5?1:0)+(s8?1:0)+(s9?1:0);
+var ph=WK.map(function(k,i){if(i===WK.length-1){return k+':'+pts;}var h=ptsAt(o,k);return k+':'+(h===null?'x':h);}).join(';');
 var mo=[];
 if(s1){mo.push('1 · Caída sostenida del score en las últimas 3 semanas (≥8 puntos)');}
 if(s2){mo.push('2 · Score bajo en 3 de las últimas 4 semanas (seguridad <85, operativo o ADAS <70; mínimo 20 h)');}
@@ -251,7 +273,7 @@ if(s10){mo.push('10 · Nuevo ingreso: '+am+' meses de antigüedad ('+(am<6?'meno
 var fu=[];if(am===null){fu.push('antigüedad');}if(!sg.length){fu.push('seguridad');}if(!so.length){fu.push('score operativo');}if(!ad.length){fu.push('ADAS');}if(!o.dn&&!o.ds){fu.push('descansos');}if(!cr.length){fu.push('cruces');}
 if(!INC_OK){fu.push('incidentes y cabina (pendiente de migrar)');}
 var ult=vS.length?vS[vS.length-1]:null;
-return {nomina:o.nomina,nombre:o.nombre,grupo:G(o.nombre),en_nom:o.enn===true,ant:String(o.ant||'').replace(/^1 años/,'1 año').replace(/ 1 meses$/,' 1 mes'),planta:o.planta||'Sin planta',coordinador:o.coordinador||'',jefe:o.jefe||'',puntos:pts,nivel:pts>=4?'Alto':(pts>=2?'Medio':'Bajo'),s8:s8?1:0,motivos:mo.join('||'),sc_seg:ult===null?null:Math.round(ult*10)/10,sin_datos:fu.join(', '),cab8:cb,cabw:JSON.stringify((cN[o.nomina]||[]).map(function(r){return [r.f,r.m];})),seg:o.seg||'',so:o.so||'',adas:o.adas||'',cru:o.cru||'',dn:o.dn||'',de:o.de||'',dr:dr,dc:dc,ds:ds,inc:JSON.stringify(rs.map(function(r){return [r.f,r.tipo,r.forma];})),nr:JSON.stringify(nrs.map(function(r){return [r.f,r.tipo,r.forma];})),ir:rs.length,inr:nrs.length,unids:String(o.unids||''),pls:String(o.pls||'')};
+return {nomina:o.nomina,nombre:o.nombre,grupo:G(o.nombre),en_nom:o.enn===true,ant:String(o.ant||'').replace(/^1 años/,'1 año').replace(/ 1 meses$/,' 1 mes'),planta:o.planta||'Sin planta',coordinador:o.coordinador||'',jefe:o.jefe||'',puntos:pts,nivel:pts>=4?'Alto':(pts>=2?'Medio':'Bajo'),s8:s8?1:0,motivos:mo.join('||'),sc_seg:ult===null?null:Math.round(ult*10)/10,sin_datos:fu.join(', '),cab8:cb,cabw:JSON.stringify((cN[o.nomina]||[]).map(function(r){return [r.f,r.m];})),seg:o.seg||'',so:o.so||'',adas:o.adas||'',cru:o.cru||'',dn:o.dn||'',de:o.de||'',dr:dr,dc:dc,ds:ds,inc:JSON.stringify(rs.map(function(r){return [r.f,r.tipo,r.forma];})),nr:JSON.stringify(nrs.map(function(r){return [r.f,r.tipo,r.forma];})),ir:rs.length,inr:nrs.length,unids:String(o.unids||''),pls:String(o.pls||''),ph:ph};
 });}});
 
 dash.calc('plantas',{inputs:['exp','incseg','inccab'],fn:function(exp,iseg,icab){
@@ -470,6 +492,20 @@ if(inr.length){var m={planta:OTR,ops:0,alto:0,medio:0,inc:0,cab:0};inr.forEach(f
 var sp=rows.filter(function(r){return r.planta==='Sin planta';});rows=rows.filter(function(r){return r.planta!=='Sin planta';});var T={ops:0,alto:0,medio:0,inc:0,cab:0};rows.forEach(function(r){T.ops+=r.ops;T.alto+=r.alto;T.medio+=r.medio;T.inc+=r.inc;T.cab+=r.cab;});
 var ref={pa:T.ops?T.alto*100/T.ops:0,pm:T.ops?T.medio*100/T.ops:0,pi:T.ops?T.inc*100/T.ops:0,pc:T.ops?T.cab*100/T.ops:0,idx:T.ops?Math.max(0,Math.round((100-(T.alto*100+T.medio*40)/T.ops)*10)/10):null};
 rows.sort(function(a,b){return b.idx-a.idx||b.ops-a.ops;});var n=rows.length;rows.forEach(function(r,i){r.lugar=i+1;r.liga=i<Math.ceil(n/3)?'oro':(i<Math.ceil(2*n/3)?'plata':'bronce');});sp.forEach(function(r){r.lugar=null;r.liga='sr';});var br=rows.filter(function(r){return r.liga==='bronce';}).sort(function(a,b){return b.alto-a.alto||b.pa-a.pa||b.ops-a.ops;});var def=br.length?br[0].planta:(rows.length?rows[0].planta:'');return {rows:rows.concat(sp,oth?[oth]:[]),ref:ref,n:n,def:def};}
+function plHist(){var e=okd('exp');if(!e){return null;}var p=dash.params(),pg=p.grupo,keys={};
+e.forEach(function(o){if(!o.phA){o.phA=String(o.ph||'').split(';').filter(Boolean).map(function(x){var q=x.split(':');return [Number(q[0]),q[1]==='x'?null:Number(q[1])];});}});
+var rows=e.filter(function(o){return !((pg&&o.grupo!==pg)||!NM(o,p));});
+rows.forEach(function(o){o.phA.forEach(function(w){keys[w[0]]=1;});});var WK=Object.keys(keys).map(Number).sort(function(a,b){return a-b;});
+var out=WK.map(function(k){var g={};rows.forEach(function(o){var v=null;o.phA.forEach(function(w){if(w[0]===k){v=w[1];}});if(v===null||inv(o.planta)||o.planta==='Sin planta'){return;}var a=g[o.planta]=g[o.planta]||{planta:o.planta,ops:0,alto:0,medio:0};a.ops++;if(v>=4){a.alto++;}else if(v>=2){a.medio++;}});
+var L=Object.keys(g).map(function(n){var a=g[n];a.idx=Math.max(0,Math.round((100-(a.alto*100+a.medio*40)/a.ops)*10)/10);return a;}).sort(function(a,b){return b.idx-a.idx||b.ops-a.ops;});var m={};L.forEach(function(a,i){m[a.planta]={lugar:i+1,idx:a.idx,ops:a.ops};});return {k:k,n:L.length,m:m};});
+return out;}
+function histChart(box,H,pl,cur){var pts=H.map(function(w){return {k:w.k,n:w.n,r:w.m[pl]||null};});var nmax=0;pts.forEach(function(q){if(q.n>nmax){nmax=q.n;}});if(!nmax||!pts.some(function(q){return q.r;})){box.appendChild(E('p','note','Sin historial suficiente para esta planta.'));return;}
+var c=mk(box,230),svg=c.svg,W=c.W,Hh=c.H,m={l:34,r:14,t:16,b:30},iw=W-m.l-m.r,ih=Hh-m.t-m.b;
+function X(i){return m.l+(pts.length<2?iw/2:i*iw/(pts.length-1));}function Y(l){return m.t+(l-1)*ih/Math.max(1,nmax-1);}
+var n1=Math.ceil(nmax/3),n2=Math.ceil(2*nmax/3);[[1,n1,'#fbf1cf','Oro'],[n1+1,n2,'#edf0f2','Plata'],[n2+1,nmax,'#f5e6d8','Bronce']].forEach(function(b){svg.appendChild(S('rect',{x:m.l,y:Y(b[0])-ih/Math.max(1,nmax-1)/2,width:iw,height:(b[1]-b[0]+1)*ih/Math.max(1,nmax-1),fill:b[2]}));TX(svg,m.l+4,Y(b[0])+3,b[3],'start','#5f7a68',9);});
+[1,Math.round(nmax/2),nmax].forEach(function(l){TX(svg,m.l-6,Y(l)+3,l+'°','end');});
+var d='',pen=false;pts.forEach(function(q,i){if(q.r){d+=(pen?'L':'M')+X(i)+' '+Y(q.r.lugar);pen=true;}else{pen=false;}});svg.appendChild(S('path',{d:d,fill:'none',stroke:'#066a38','stroke-width':2.5}));
+pts.forEach(function(q,i){TX(svg,X(i),Hh-10,wk(q.k),'middle');if(q.r){var last=i===pts.length-1;svg.appendChild(S('circle',{cx:X(i),cy:Y(q.r.lugar),r:last?6:4.5,fill:last?'#e8f20a':'#066a38',stroke:'#066a38','stroke-width':2}));TX(svg,X(i),Y(q.r.lugar)-9,q.r.lugar+'°','middle','#0d2219',11);}});}
 var LIGA={oro:'Liga Oro',plata:'Liga Plata',bronce:'Liga Bronce',sr:'Sin asignar · fuera de ranking'};
 dash.draw('pgrid',function(box){var d=plRows();if(!d){box.textContent='—';return;}var cur=dash.params().pl||d.def,k=[];['oro','plata','bronce','sr'].forEach(function(l){var rs=d.rows.filter(function(r){return r.liga===l;});if(!rs.length){return;}var h=E('div','pl-gh '+l);h.style.setProperty('--tc',l==='oro'?'#b8860b':(l==='plata'?'#6b7d88':(l==='sr'?'#8aa093':'#a9672a')));h.appendChild(E('b',null,LIGA[l]));h.appendChild(E('span',null,rs.length+' cliente(s)'));k.push(h);rs.forEach(function(r){var t=E('button','pl-tile '+l+(cur===r.planta?' sel':''));t.type='button';t.title=r.planta;t.appendChild(E('span','rk',r.lugar===null?'':r.lugar+'°'));t.appendChild(logoEl(r.planta,'pl-lg'));t.appendChild(E('span','nm',r.planta));t.appendChild(E('span','ix',r.liga==='sr'?'Sin ranking':'Índice '+(r.idx===null?'N/A':r.idx.toFixed(1))));t.appendChild(E('span','pl-n',nf.format(r.ops)+(r.ops===1?' Operador':' Operadores')));t.appendChild(E('span','pl-a'+(r.alto===0?' z':''),nf.format(r.alto)+' operador(es) alta'));t.addEventListener('click',function(){dash.setParams({pl:r.planta});});k.push(t);});});box.replaceChildren.apply(box,k);});
 dash.draw('pfeat',function(box){var d=plRows();if(!d||!d.rows.length){box.textContent='—';return;}var cur=dash.params().pl||d.def,r=d.rows.filter(function(x){return x.planta===cur;})[0]||d.rows.filter(function(x){return x.planta===d.def;})[0]||d.rows[0],ref=d.ref;box.className='pl-feat '+r.liga;
@@ -482,7 +518,9 @@ var st=E('div','pl-st');var dot=E('i');dot.style.background=r.alto===0?'#15803d'
 var k=[top,st,kp].concat(rowsE.map(function(x){return x.el;}));
 var ft=E('p','pl-ft');ft.appendChild(E('b',null,'Fortaleza: '));ft.appendChild(document.createTextNode(fo.d<0?fo.key:'Sin indicador mejor que el promedio LIPU'));var po=E('p','pl-op');po.appendChild(E('b',null,'Oportunidad: '));po.appendChild(document.createTextNode(op.d>0?op.key:'Sin indicador peor que el promedio LIPU'));k.push(ft,po);
 var bt=E('button','btn','Ver operadores de esta planta');bt.type='button';bt.style.marginTop='10px';bt.addEventListener('click',function(){dash.setParams({planta:r.planta==='Sin planta'?'':r.planta,jefe:'',coord:''});show('prio');});k.push(bt);
-k.push(E('p','note','Índice = 100 − (atención alta × 100 + atención media × 40) / operadores. Ligas por tercios del ranking. Es una estimación de apoyo a la prevención.'));box.replaceChildren.apply(box,k);});
+k.push(E('p','note','Índice = 100 − (atención alta × 100 + atención media × 40) / operadores. Ligas por tercios del ranking. Es una estimación de apoyo a la prevención.'));
+if(r.liga!=='sr'){var hb=E('div','pl-hist');hb.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid var(--line)';hb.appendChild(E('h4',null,'Evolución del lugar · últimas semanas (1° = mejor)'));var HH=plHist();if(HH&&HH.length){histChart(hb,HH,r.planta);var first=null,lastp=null;HH.forEach(function(w){if(w.m[r.planta]){if(!first){first=w;}lastp=w;}});if(first&&lastp&&first!==lastp){var dl=first.m[r.planta].lugar-lastp.m[r.planta].lugar;hb.appendChild(E('p','note',(dl>0?'Subió '+dl+' lugar(es)':(dl<0?'Bajó '+(-dl)+' lugar(es)':'Sin cambio de lugar'))+' entre '+wk(first.k)+' y '+wk(lastp.k)+'.'));}}hb.appendChild(E('p','note','Reconstrucción semanal con las señales que tienen historia (seguridad, score operativo, ADAS, cruces, incidentes, cabina y antigüedad). Fatiga y descansos se toman del corte actual, y cada operador cuenta en su planta actual. La última semana es el ranking real de hoy.'));k.push(hb);}
+box.replaceChildren.apply(box,k);});
 
 dash.draw('calidad',function(el){var x=okd('calidad');if(!x||!x.length){el.textContent='—';return;}var r=x[0];var L=[];function ln(t,v){L.push(E('p',null,t+': '+v));}
 function pc(a,b){return b>0?nf.format(a/b*100)+'%':'N/A';}
