@@ -6,6 +6,7 @@
 <title>Descansos y horas laboradas · Lipu Monterrey</title>
 <style>
 body{margin:0;background:#d9f3d0}
+.nodet tr[data-op]{cursor:default!important}
 body{margin:0;background:#d9f3d0}
 .ld,.ld-modal{--bg:#d9f3d0;--card:rgba(255,255,255,.88);--border:#c3dfb9;--line:#e3efdd;--navy:#066a38;--navy2:#05592f;--navy3:#0f7a44;--text:#0d2219;--ink2:#3d5446;--muted:#5f7a68;--brand:#e8f20a;--brand3:#e8f20a;--ok:#15803d;--ok-bg:#ecfdf3;--warn:#d97706;--warn-bg:#fffbeb;--bad:#b42318;--bad-bg:#fef3f2;--red:#e53e3e;--r:10px;--shadow:0 1px 3px rgba(13,34,25,.08),0 1px 2px rgba(13,34,25,.04);font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.45;color:var(--text);font-variant-numeric:tabular-nums}
 .ld{background:var(--bg);display:flex;flex-direction:column;gap:16px;padding-bottom:16px;min-height:100vh}
@@ -258,8 +259,8 @@ body{margin:0;background:#d9f3d0}
 <button type='button' data-tab='alerta'>Operadores en alerta</button>
 <button type='button' data-tab='descansos'>Descansos</button>
 <button type='button' data-tab='horas'>Horas laboradas</button>
-<button type='button' data-tab='riesgo' data-sens='1'>Riesgo de somnolencia</button>
-<button type='button' data-tab='relevos' data-sens='1'>Sugerencias de relevo</button>
+<button type='button' data-tab='riesgo'>Riesgo de somnolencia</button>
+<button type='button' data-tab='relevos'>Sugerencias de relevo</button>
 <button type='button' data-tab='carnet'>Carnet del operador</button>
 <button type='button' data-tab='coordinador'>Por coordinador</button>
 <button type='button' data-tab='calidad'>Calidad de datos</button>
@@ -269,7 +270,7 @@ body{margin:0;background:#d9f3d0}
 <div class='ld-grid'>
 <div class='ld-chart c-nivel'><h3>Top operadores en ALTO (10 o más días sin descanso)</h3><div class='ld-scroll rk-sc'><table class='ld-tb rk-mini'><thead><tr><th>Operador</th><th class='ctr' title='Días seguidos sin descanso a día vencido'>Días sin desc.</th><th class='ctr'>Hrs hoy</th><th class='ctr' title='Hoy ya cumple MANEJO y sumaría un día'>Más un día</th></tr></thead><tbody data-draw='tb_topalto'></tbody></table></div><h3 class='sub'>Operadores que manejaron por día de la semana</h3><div class='ld-ch' data-draw='ch_dow'>—</div></div>
 <div class='ld-chart c-dias'><h3>Días sin descanso (a ayer)</h3><div class='ld-ch' data-draw='ch_dias'>—</div></div>
-<div class='ld-chart rk-top c-top' data-sens='1'><h3>Top operadores en riesgo de somnolencia</h3><div class='ld-scroll rk-sc'><table class='ld-tb rk-mini'><thead><tr><th>Operador</th><th class='ctr'>Riesgo</th><th class='num' title='Conducción por cada 24 h'>Cond. 24 h</th><th class='num' title='Horas sin una pausa de 6 h'>Sin desc.</th><th class='num' title='Manejo 00:00 a 06:00, últimos 7 días'>Madr. 7 d</th><th class='num'>Déficit</th></tr></thead><tbody data-draw='tb_top'></tbody></table></div><button type='button' class='ld-btn rk-all' id='btn_rk_all'>Ver todos →</button></div>
+<div class='ld-chart rk-top c-top' data-need='riesgo'><h3>Top operadores en riesgo de somnolencia</h3><div class='ld-scroll rk-sc'><table class='ld-tb rk-mini'><thead><tr><th>Operador</th><th class='ctr'>Riesgo</th><th class='num' title='Conducción por cada 24 h'>Cond. 24 h</th><th class='num' title='Horas sin una pausa de 6 h'>Sin desc.</th><th class='num' title='Manejo 00:00 a 06:00, últimos 7 días'>Madr. 7 d</th><th class='num'>Déficit</th></tr></thead><tbody data-draw='tb_top'></tbody></table></div><button type='button' class='ld-btn rk-all' id='btn_rk_all'>Ver todos →</button></div>
 <div class='ld-chart c-planta'><h3>Plantas con más operadores en alerta</h3><div class='ld-ch' data-draw='ch_planta'>—</div></div>
 <div class='ld-chart c-coord'><h3>Coordinadores con más operadores en alerta</h3><div class='ld-ch' data-draw='ch_coord'>—</div></div>
 <div class='ld-chart c-horas'><h3>Operadores con más de 12 h en el día (35 días, todos los operadores)</h3><div class='ld-ch' data-draw='ch_horas'>—</div></div>
@@ -350,7 +351,7 @@ body{margin:0;background:#d9f3d0}
 (function(){
 'use strict';
 /* ===== Mini-motor: reproduce la interfaz del motor del artefacto (dash) ===== */
-var sb=null,ME=null,SENS=false;
+var sb=null,ME=null,ALLOW={},CANDET=false;
 var ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coordinador',jefe:'Jefe',direccion:'Dirección',consulta:'Consulta'};
 function $(i){return document.getElementById(i);}
 function E(t,c,x){var e=document.createElement(t);if(c){e.className=c;}if(x!==undefined&&x!==null){e.textContent=x;}return e;}
@@ -370,7 +371,7 @@ function fetchSet(name,rpc,args,still){
  }).catch(function(e){if(still&&!still())return;ST[name]={status:'error',data:[],msg:String(e&&e.message||e)};}).then(sched);
 }
 function ensureOp(){
- var op=P.op;if(!op||op==='0')return;
+ var op=P.op;if(!CANDET||!op||op==='0')return;
  if(P.det==='1'&&KEY.det!==op){KEY.det=op;fetchSet('detalle','desc_detalle',{p_op:op},function(){return KEY.det===op;});}
  if(P.tab==='carnet'&&KEY.car!==op){KEY.car=op;fetchSet('carnet','desc_carnet',{p_op:op},function(){return KEY.car===op;});}
 }
@@ -398,6 +399,7 @@ return {
  sched:sched
 };
 })();
+function dataNames(){var n=['alerta','matriz','fechas','corte','tendencia'];if(ALLOW.calidad){n.push('carga','sin_id_dia','sin_id_unidad','traslapes');}if(ALLOW.riesgo){n.push('riesgo');}if(ALLOW.relevos){n.push('relevos');}return n;}
 var SRCS={alerta:'desc_alerta',matriz:'desc_matriz',fechas:'desc_fechas',corte:'desc_corte',tendencia:'desc_tendencia',carga:'desc_carga',sin_id_dia:'desc_sin_id_dia',sin_id_unidad:'desc_sin_id_unidad',traslapes:'desc_traslapes',riesgo:'desc_riesgo',relevos:'desc_relevos',detalle:1,carnet:1};
 
 /* ===== Lógica portada del artefacto (sin cambios de cálculo) ===== */
@@ -485,7 +487,7 @@ const dClose=byId('d_close');if(dClose)dClose.addEventListener('click',()=>dash.
 const mdEl=byId('md');if(mdEl)mdEl.addEventListener('click',(e)=>{if(e.target===mdEl)dash.setParams({det:'0'});});
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape')dash.setParams({det:'0'});});
 document.querySelectorAll('[data-tab]').forEach((b)=>b.addEventListener('click',()=>{dash.setParams({tab:b.dataset.tab});dash.setLink(b.dataset.tab);}));
-document.querySelectorAll('[data-nivel]').forEach((b)=>b.addEventListener('click',()=>{dash.setParams({nivel:b.dataset.nivel,tab:'alerta'});dash.setLink('alerta');}));
+document.querySelectorAll('[data-nivel]').forEach((b)=>b.addEventListener('click',()=>{if(ALLOW.alerta){dash.setParams({nivel:b.dataset.nivel,tab:'alerta'});dash.setLink('alerta');}else{dash.setParams({nivel:b.dataset.nivel});}}));
 document.querySelectorAll('th[data-sort]').forEach((th)=>th.addEventListener('click',()=>{const p=dash.params();const k=th.dataset.sort;dash.setParams({sort:k,dir:p.sort===k&&p.dir==='desc'?'asc':'desc'});}));
 const fN=byId('f_nivel');if(fN)fN.addEventListener('change',()=>dash.setParams({nivel:fN.value}));
 const fHm=byId('f_hmodo');if(fHm)fHm.addEventListener('change',()=>dash.setParams({hmodo:fHm.value}));
@@ -493,7 +495,7 @@ const fS=byId('f_sem');if(fS)fS.addEventListener('change',()=>dash.setParams({se
 const fQ=byId('f_q');let tQ=null;if(fQ)fQ.addEventListener('input',()=>{clearTimeout(tQ);tQ=setTimeout(()=>dash.setParams({q:fQ.value.trim()}),300);});
 const bSide=byId('btn_side');if(bSide)bSide.addEventListener('click',()=>dash.setParams({side:dash.params().side===false}));
 const fR=byId('f_reset');if(fR)fR.addEventListener('click',()=>dash.resetParams());
-const bR=byId('btn_reload');if(bR)bR.addEventListener('click',()=>{['alerta','matriz','fechas','corte','traslapes','sin_id_dia','sin_id_unidad','tendencia','carga'].concat(SENS?['riesgo','relevos']:[]).forEach((id)=>dash.refresh(id));['detalle','carnet'].forEach((id)=>dash.refresh(id));});
+const bR=byId('btn_reload');if(bR)bR.addEventListener('click',()=>{dataNames().forEach((id)=>dash.refresh(id));if(CANDET){['detalle','carnet'].forEach((id)=>dash.refresh(id));}});
 
 const NC={ALTO:'#b42318',MEDIO:'#d97706',NORMAL:'#15803d'};
 function mkSvg(el,w,h){el.replaceChildren();return d3.select(el).append('svg').attr('viewBox','0 0 '+w+' '+h).attr('width','100%').attr('role','img').style('display','block').style('max-width',w+'px').style('font-family',"'Segoe UI',Arial,sans-serif");}
@@ -602,7 +604,7 @@ dash.draw('c_relevos',(el)=>{const ts=rlModel();if(!ts)return;el.textContent=NF.
 dash.draw('rl_chips',(el)=>{const ts=rlModel();if(!ts)return;el.replaceChildren();const v=rlVis(ts);const s=d3.select(el);const nMp=v.filter((t)=>t.c.some((c)=>!c.otra_planta)).length;const nOp=v.filter((t)=>t.c.length&&t.c.every((c)=>c.otra_planta)).length;const nNo=v.filter((t)=>!t.c.length).length;const cands=new Set();v.forEach((t)=>t.c.forEach((c)=>{if(c.asig)cands.add(c.c_nomina);}));[['Por relevar',v.length,'Con 10 o más días','#b42318'],['Con candidato en su planta',nMp,'Misma planta','#15803d'],['Solo de otra planta',nOp,'Sin candidatos en su planta','#d97706'],['Sin candidato',nNo,'Ninguno cumple los criterios','#b42318'],['Relevos distintos sugeridos',cands.size,'Uno por operador, sin repetir','#0f7a44']].forEach(([k,n,sub,col])=>{const c=s.append('div').attr('class','ld-chip').attr('style','--k:'+col);c.append('span').attr('class','cl').text(k);c.append('b').attr('class','cv').text(NF.format(n));c.append('span').attr('class','cs').text(sub);});});
 dash.draw('rl_list',(el)=>{const ts=rlModel();if(!ts)return;el.replaceChildren();const v=rlVis(ts);const s=d3.select(el);const go=(n)=>{dash.setParams({op:n,dia:'',tab:'carnet',det:'0'});dash.setLink('carnet');};if(!v.length){s.append('p').attr('class','empty').text('Sin operadores con estos filtros');return;}v.forEach((t)=>{const a=t.a;const card=s.append('div').attr('class','rl-card');const h=card.append('div').attr('class','rl-h');const l=h.append('div');l.append('a').attr('class','rl-n').attr('href','#').text((a.operador||'–')+' · '+a.id_colaborador).on('click',(e)=>{e.preventDefault();go(a.id_colaborador);});l.append('div').attr('class','muted rl-m').text(norm(a.planta)+' · '+norm(a.coordinador)+(a.jefe?' · '+a.jefe:''));const r=h.append('div').attr('class','rl-pills');r.append('span').attr('class','pill alto').text(a.dias_sin_descanso+' días sin descanso');if(t.score!=null){const L=lvl(t.score);r.append('span').attr('class','pill').attr('style','background:'+L[2]).text('Somnolencia '+t.score+' · '+L[1]);}const tb=card.append('table').attr('class','ld-tb rl-tb');const th=tb.append('thead').append('tr');['#','Candidato','Planta','Días sin descanso','Somnolencia','Descanso','Compat.','Carta operativa','Por qué'].forEach((x,i)=>th.append('th').attr('class',i>=3&&i<=7?'ctr':null).text(x));const body=tb.append('tbody');if(!t.c.length){body.append('tr').append('td').attr('colspan',9).attr('class','empty').text('Sin candidatos disponibles que cumplan los criterios');}t.c.forEach((c)=>{const tr=body.append('tr').attr('class',c.asig?'sug':null).on('click',()=>go(c.c_nomina));tr.append('td').attr('class','num muted').text(c.rk);const n=tr.append('td');n.append('span').attr('class','strong').text((c.c_nombre||'SIN DATO'));n.append('span').attr('class','muted rl-nom').text(' · '+c.c_nomina);if(c.asig)n.append('span').attr('class','tag sg').text('Sugerido');const pl=tr.append('td');pl.append('span').text(norm(c.c_planta));if(c.otra_planta)pl.append('span').attr('class','tag op').text('Otra planta');const dn=tr.append('td').attr('class','ctr');dn.append('span').attr('class','pill '+(c.c_nivel==='MEDIO'?'medio':'normal')).text(c.c_dias+' · '+c.c_nivel);const Ls=c.c_score!=null?lvl(c.c_score):null;tr.append('td').attr('class','ctr').text(Ls?c.c_score+' · '+Ls[1]:'N/A');tr.append('td').attr('class','ctr').text(c.c_desc_h==null?'Sin viajes':F1.format(c.c_desc_h)+' h');tr.append('td').attr('class','ctr strong').text(c.compat);const ce=tr.append('td').attr('class','ctr');if(c.estado_carta==='SIN TRASLAPE')ce.append('span').attr('class','pill normal').text('Sin traslape');else if(c.estado_carta==='TRASLAPA')ce.append('span').attr('class','pill medio').text('Traslapa '+hhmm(c.traslape_min/60)+' h');else ce.append('span').attr('class','muted').text('Sin carta');const w=tr.append('td');[[c.c_dias===0,'Descansó'],[c.misma_planta,'Misma planta'],[c.misma_ruta,'Misma ruta'],[c.mismo_coord,'Mismo coordinador'],[c.mismo_tipo,'Mismo tipo de vehículo'],[c.horario,'Horario similar']].forEach(([ok,tx])=>{if(ok)w.append('span').attr('class','tag').text(tx);});});});});
 
-dash.onData(()=>{const p=dash.params();const set=(id,v)=>{const e=byId(id);if(e&&document.activeElement!==e)e.value=v==null?'':String(v);};const md=byId('md');if(md)md.hidden=!(p.op&&p.op!=='0'&&p.det==='1');{const orow=opRow();set('f_op',orow?orow.id_colaborador+' · '+(orow.operador||''):(p.op&&p.op!=='0'?p.op:''));}set('f_nivel',p.nivel);const lay=byId('lay');if(lay)lay.classList.toggle('collapsed',p.side===false);const bs=byId('btn_side');if(bs)bs.setAttribute('aria-expanded',String(p.side!==false));set('f_sem',p.semanas);set('f_hmodo',p.hmodo==='pol'||p.hmodo==='sup'?p.hmodo:'tot');set('f_q',p.q);let tab=TABS.indexOf(p.tab)>=0?p.tab:'resumen';if(!SENS&&(tab==='riesgo'||tab==='relevos'))tab='resumen';TABS.forEach((t)=>{const s=byId('p_'+t);if(s)s.hidden=t!==tab;});document.querySelectorAll('[data-tab]').forEach((b)=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('th[data-sort]').forEach((th)=>{th.classList.remove('asc','desc');if(th.dataset.sort===p.sort)th.classList.add(p.dir==='asc'?'asc':'desc');});document.querySelectorAll('[data-nivel]').forEach((b)=>b.classList.toggle('on',b.dataset.nivel===p.nivel));});
+dash.onData(()=>{const p=dash.params();const set=(id,v)=>{const e=byId(id);if(e&&document.activeElement!==e)e.value=v==null?'':String(v);};const md=byId('md');if(md)md.hidden=!(CANDET&&p.op&&p.op!=='0'&&p.det==='1');{const orow=opRow();set('f_op',orow?orow.id_colaborador+' · '+(orow.operador||''):(p.op&&p.op!=='0'?p.op:''));}set('f_nivel',p.nivel);const lay=byId('lay');if(lay)lay.classList.toggle('collapsed',p.side===false);const bs=byId('btn_side');if(bs)bs.setAttribute('aria-expanded',String(p.side!==false));set('f_sem',p.semanas);set('f_hmodo',p.hmodo==='pol'||p.hmodo==='sup'?p.hmodo:'tot');set('f_q',p.q);let tab=TABS.indexOf(p.tab)>=0?p.tab:'resumen';if(!ALLOW[tab])tab='resumen';TABS.forEach((t)=>{const s=byId('p_'+t);if(s)s.hidden=t!==tab;});document.querySelectorAll('[data-tab]').forEach((b)=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('th[data-sort]').forEach((th)=>{th.classList.remove('asc','desc');if(th.dataset.sort===p.sort)th.classList.add(p.dir==='asc'?'asc':'desc');});document.querySelectorAll('[data-nivel]').forEach((b)=>b.classList.toggle('on',b.dataset.nivel===p.nivel));});
 
 /* ===== Exportar a Excel (sin librerías) ===== */
 (function(){
@@ -662,16 +664,22 @@ sb=LIPU.sb();return sb.auth.getUser().then(function(r){var em=((r.data&&r.data.u
 return sb.from('exp_usuarios').select('*').eq('correo',em).maybeSingle().then(function(u){
 if(u.error||!u.data||!u.data.activo){msg('Tu correo no tiene acceso a este reporte. Pide al administrador que te dé de alta.',true);return;}
 ME=u.data;
-if(['admin','area','direccion','coordinador','jefe'].indexOf(ME.rol)<0){msg('Tu rol ('+(ROLES_ES[ME.rol]||ME.rol)+') no tiene acceso a este reporte por ahora.',true);return;}
-SENS=['admin','area','direccion'].indexOf(ME.rol)>=0;
+var T9=['resumen','alerta','descansos','horas','riesgo','relevos','carnet','coordinador','calidad'];
+var sin=function(x){return T9.filter(function(t){return x.indexOf(t)<0;});};
+var MAP={admin:T9,area:sin(['calidad']),direccion:sin(['relevos','calidad']),coordinador:sin(['calidad']),jefe:sin(['calidad']),consulta:['resumen','descansos','horas','coordinador']};
+if(!MAP[ME.rol]){msg('Tu rol ('+(ROLES_ES[ME.rol]||ME.rol)+') no tiene acceso a este reporte.',true);return;}
+MAP[ME.rol].forEach(function(t){ALLOW[t]=true;});
+CANDET=ME.rol!=='consulta';
 $('who').textContent=(ME.nombre&&ME.nombre!==ROLES_ES[ME.rol]?ME.nombre+' · ':'')+(ROLES_ES[ME.rol]||ME.rol);
+document.querySelectorAll('[data-tab]').forEach(function(b){if(!ALLOW[b.dataset.tab]){b.hidden=true;}});
+document.querySelectorAll('[data-need]').forEach(function(e){if(!ALLOW[e.dataset.need]){e.hidden=true;}});
 if(ME.rol==='admin'){document.querySelectorAll('[data-admin]').forEach(function(e){e.hidden=false;});}
-if(!SENS){document.querySelectorAll('[data-sens]').forEach(function(e){e.hidden=true;});}
+if(!CANDET){document.body.classList.add('nodet');}
 return (ME.aviso_aceptado_en?Promise.resolve():aviso()).then(function(){
 sb.from('exp_sesiones').insert({}).then(function(){});
 $('boot').hidden=true;$('lay').hidden=false;
-var h0=location.hash.slice(1);if(TABS.indexOf(h0)>=0&&(SENS||(h0!=='riesgo'&&h0!=='relevos')))dash.setParams({tab:h0});
-var names=['alerta','matriz','fechas','corte','tendencia','carga','sin_id_dia','sin_id_unidad','traslapes'];if(SENS){names.push('riesgo','relevos');}
+var h0=location.hash.slice(1);if(ALLOW[h0])dash.setParams({tab:h0});
+var names=dataNames();
 names.forEach(function(n){dash.load(n,SRCS[n]);});
 dash.sched();});});});}).catch(function(e){msg('Error al iniciar: '+(e&&e.message?e.message:e));});}
 boot();
