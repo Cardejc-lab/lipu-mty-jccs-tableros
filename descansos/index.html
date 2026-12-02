@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descansos y horas laboradas · Lipu Monterrey</title>
+<style>
+body{margin:0;background:#d9f3d0}
+body{margin:0;background:#d9f3d0}
+.ld,.ld-modal{--bg:#d9f3d0;--card:rgba(255,255,255,.88);--border:#c3dfb9;--line:#e3efdd;--navy:#066a38;--navy2:#05592f;--navy3:#0f7a44;--text:#0d2219;--ink2:#3d5446;--muted:#5f7a68;--brand:#e8f20a;--brand3:#e8f20a;--ok:#15803d;--ok-bg:#ecfdf3;--warn:#d97706;--warn-bg:#fffbeb;--bad:#b42318;--bad-bg:#fef3f2;--red:#e53e3e;--r:10px;--shadow:0 1px 3px rgba(13,34,25,.08),0 1px 2px rgba(13,34,25,.04);font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.45;color:var(--text);font-variant-numeric:tabular-nums}
+.ld{background:var(--bg);display:flex;flex-direction:column;gap:16px;padding-bottom:16px;min-height:100vh}
+.ld *,.ld-modal *,.ov *{box-sizing:border-box}
+.ld>*:not(.ld-top){margin-inline:16px}
+.ld-top{background:var(--navy);color:#fff;border-bottom:3px solid var(--brand);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:flex-start}
+.ld-top h1{margin:0;font-size:17px;font-weight:700;line-height:1.2;color:#fff}
+.ld-sub{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--brand3)}
+.ld-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ld-top .ld-ttl{flex:1;min-width:150px}
+.ld-top .ld-right{margin-left:auto}
+.ld-who{font-size:12px;color:#e3f3e3}
+.ld-badge{display:inline-flex;align-items:center;gap:7px;background:var(--navy2);border:1px solid var(--navy3);border-radius:999px;padding:5px 11px;font-size:12px;color:#e3f3e3;min-height:0}
+.ld-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--brand)}
+.ld-dot.ok{background:var(--brand)}.ld-dot.warn{background:#e9a23b}.ld-dot.bad{background:var(--red)}
+.ld-btn{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg);color:var(--ink2);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.ld-top .ld-btn{background:var(--brand);border-color:var(--brand);color:#13200a;font-weight:600}
+.ld-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+.ld-kpi{--k:var(--navy3);font:inherit;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 12px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;min-width:0;color:var(--text)}
+.ld-kpi::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--k)}
+.ld-kpi:hover{border-color:var(--muted)}
+.ld-kpi.static{cursor:default}
+.ld-kpi.on{outline:2px solid var(--navy);outline-offset:1px}
+.ld-kpi.bad{--k:var(--red)}.ld-kpi.warn{--k:var(--warn)}.ld-kpi.ok{--k:var(--ok)}
+.ld-kpi .kl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.ld-kpi .kv{font-size:28px;font-weight:700;line-height:1.1;text-align:left}
+.ld-kpi.bad .kv{color:var(--bad)}.ld-kpi.warn .kv{color:var(--warn)}.ld-kpi.ok .kv{color:var(--ok)}
+.ld-tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:3px 4px;box-shadow:0 2px 6px rgba(0,0,0,.10)}
+.ld-tabs button{border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--ink2);font:inherit;font-weight:700;font-size:13.5px;line-height:1.2;border-radius:6px;border-bottom:2px solid transparent;white-space:nowrap}
+.ld-tabs button:hover{background:#eef7ea}
+.ld-tabs button.on{background:var(--navy);color:#fff;border-bottom-color:var(--brand)}
+.ld-pane{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.ld-pane[hidden]{display:none}
+.ld-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ld-h h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px}
+.ld-h h2::before{content:'';width:28px;height:28px;border-radius:8px;background:var(--navy) linear-gradient(var(--brand),var(--brand)) center/10px 10px no-repeat;flex:none}
+.ld-count{margin-left:auto;background:var(--line);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.ld-note{margin:0;padding:10px 14px;color:var(--ink2);font-size:12.5px;border-bottom:1px solid var(--line)}
+.ld-scroll{overflow:auto;max-height:620px}
+.ld-tb,.ld-mx{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+.ld-tb th,.ld-mx th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;font-size:11.5px;padding:9px 10px;text-align:left;white-space:nowrap;z-index:2}
+.ld-tb th.num,.ld-tb td.num{text-align:right}
+.ld-tb th.ctr,.ld-tb td.ctr{text-align:center}
+.ld-tb th[data-sort]{cursor:pointer}
+.ld-tb th.asc::after{content:' ▲';color:var(--brand3)}
+.ld-tb th.desc::after{content:' ▼';color:var(--brand3)}
+.ld-tb td,.ld-mx td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.ld-tb tbody tr[data-op],.ld-mx tbody tr[data-op]{cursor:pointer}
+.ld-tb tbody tr[data-op]:hover td,.ld-mx tbody tr[data-op]:hover td.sticky{background:#f1faee}
+.muted{color:var(--muted)}
+.strong{font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:28px 14px}
+.pill{display:inline-block;min-width:62px;text-align:center;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;color:#fff}
+.pill.alto{background:var(--red)}
+.pill.medio{background:var(--warn)}
+.pill.normal{background:var(--ok)}
+.pill.exc{background:var(--navy);color:var(--brand);margin-left:8px;min-width:0}
+.ld-mx td{text-align:center;min-width:36px;padding:6px 4px;font-weight:600}
+.ld-mx th{text-align:center;padding:9px 4px;min-width:36px}
+.ld-mx .sticky{position:sticky;background:#fff;z-index:1;text-align:left;font-weight:400}
+.ld-mx th.sticky{background:var(--navy);z-index:3}
+.ld-mx .c1{left:0;min-width:82px}
+.ld-mx .c2{left:82px;min-width:250px}
+.ld-mx td.exc{box-shadow:inset 0 0 0 2px var(--navy)}
+.ld-mx td.pend{color:var(--muted);font-weight:400}
+.ld-mx th.hoy,.ld-mx td.hoy{border-left:2px solid var(--brand);border-right:2px solid var(--brand)}
+.ld-mx td.mon,.ld-mx th.mon{border-right:2px solid var(--navy)}
+.ld-mx tr.has-exc td.sticky.c2{box-shadow:inset 4px 0 0 var(--navy)}
+.ld-tb th.g-alto{background:var(--bad)}
+.ld-tb th.g-medio{background:var(--warn)}
+.ld-tb th.g-normal{background:var(--ok)}
+.ld-tb th.left,.ld-tb td.left{text-align:left}
+.ld-tb tbody td.g-alto{background:var(--bad-bg)}
+.ld-tb tbody td.g-medio{background:var(--warn-bg)}
+.ld-tb tbody td.g-normal{background:var(--ok-bg)}
+.ld-tb td.tot{font-weight:700}
+.ld-tb tr.grand td{font-weight:700;background:#e6f4e0;color:var(--navy);border-top:2px solid var(--navy)}
+.ld-coord th,.ld-coord td{text-align:center}
+.ld-coord th.left,.ld-coord td.left{text-align:left}
+.ld-coord thead tr:nth-child(2) th{top:35px}
+.ld-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;padding:12px}
+.ld-pane>.ld-scroll{border:0}
+.ld-foot{background:#3b7d25;color:var(--brand);text-align:center;font-weight:700;font-size:12.5px;letter-spacing:.04em;border-top:2px solid var(--text);padding:6px 16px;margin:0!important}
+.ld-modal{position:fixed;inset:0;background:rgba(13,34,25,.62);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.ld-modal[hidden]{display:none}
+.ld-card{background:var(--bg);border-radius:var(--r);width:100%;max-width:1040px;border-top:4px solid var(--navy);box-shadow:0 12px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;padding:16px}
+.ld-card header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ld-card h2{margin:0;font-size:18px;font-weight:700}
+.ld-card .ld-sub{color:var(--ink2)}
+.ld-card .ld-scroll{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.ld-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ld-chip{--k:var(--navy3);background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 12px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;min-width:0}
+.ld-chip::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--k)}
+.ld-chip .cl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.ld-chip .cv{font-size:26px;font-weight:700;line-height:1.1}
+.ld-chip .cs{font-size:12px;color:var(--ink2)}
+.ld-det td.hr{font-weight:700}
+.ld-det td.dia{font-weight:700}
+.ld-det td.desc{background:#7fd08f;font-weight:700}
+.ld-det td.pend{color:var(--muted)}
+.ld-det tr.rest td:not(.desc){background:#f1faee}
+.ld-det tr.curso td{font-style:italic;background:#fffdf0}
+.logoL{height:46px;width:auto;display:block}
+.logoR{height:34px;width:auto;display:block;margin-left:4px}
+.ld-burger{font:inherit;font-size:20px;line-height:1;background:var(--navy2);color:#fff;border:1px solid var(--navy3);border-radius:8px;padding:6px 11px;cursor:pointer}
+.ld-burger:hover{background:var(--navy3)}
+.ld>.ld-layout{margin-inline:16px;display:grid;grid-template-columns:272px minmax(0,1fr);gap:16px;align-items:start}
+.ld-layout[hidden]{display:none}
+.ld-layout.collapsed{grid-template-columns:minmax(0,1fr)}
+.ld-layout.collapsed .ld-side{display:none}
+.ld-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ld-side{background:var(--navy2);border:1px solid var(--navy3);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px;color:#e3f3e3;position:sticky;top:8px}
+.ld-side h2{margin:0;font-size:14px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.ld-side .fs{display:flex;flex-direction:column;gap:4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--brand3);font-weight:600}
+.ld-side .dash-select,.ld-side .dash-input{font:inherit;font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;width:100%;border:1px solid var(--navy3);background:var(--navy);color:#fff;border-radius:8px;padding:7px 9px}
+.ld-side .dash-input::placeholder{color:#a9d3ae}
+.ld-side option{color:#111;background:#fff}
+.ld-clr{font:inherit;font-size:13px;font-weight:600;background:transparent;border:1px dashed #3f8f5e;color:#e3f3e3;border-radius:8px;padding:7px 10px;cursor:pointer}
+.ld-clr:hover{background:var(--navy3)}
+.ld-chart{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;min-width:0}
+.ld-chart h3{margin:0 0 8px;font-size:13.5px;font-weight:700;color:var(--navy)}
+.ld-ch{position:relative;min-height:60px;overflow-x:auto}
+.cn-pick{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink2);margin-left:auto}
+.cn-pick .dash-input,.cn-pick .dash-select{font:inherit;font-size:13px;min-width:280px;border:1px solid var(--border);border-radius:8px;padding:6px 9px;background:#fff;color:var(--text)}
+#p_horas>.cn-pick{margin:10px 14px 0 auto}
+#p_carnet>.cn,#p_carnet>.cn-chips,#p_carnet>.cn-box{margin:12px 14px 0}
+#p_carnet>.ld-note{margin-top:12px;border-bottom:0}
+.cn-card{display:grid;grid-template-columns:150px minmax(240px,1fr) minmax(300px,1.2fr);gap:16px;background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;align-items:start}
+.cn-score{--k:var(--ok);border-radius:var(--r);border:2px solid var(--k);text-align:center;padding:12px 6px;display:flex;flex-direction:column;gap:2px}
+.cn-score b{font-size:44px;line-height:1;color:var(--k)}
+.cn-score span{font-size:11px;color:var(--muted)}
+.cn-score em{font-style:normal;font-weight:700;font-size:13px;color:#fff;background:var(--k);border-radius:999px;padding:2px 8px;align-self:center;margin-top:4px}
+.cn-mid h3{margin:0;font-size:16px}
+.cn-conc{margin:8px 0;font-size:13px;color:var(--text);font-weight:600}
+.cn-sm{font-size:12px;color:var(--muted)}
+.cn-fx h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.cn-f{display:grid;grid-template-columns:minmax(120px,1.1fr) 90px 34px;gap:2px 8px;align-items:center;margin-bottom:6px;font-size:12.5px}
+.cn-fl{font-weight:600}
+.cn-fb{background:#e3efdd;border-radius:6px;height:8px;overflow:hidden}
+.cn-fb i{display:block;height:100%}
+.cn-fp{font-weight:700;text-align:right}
+.cn-ft{grid-column:1/-1;color:var(--muted);font-size:11.5px;margin-top:-2px}
+.cn-box{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
+.cn-box h3{margin:0 0 6px;font-size:13.5px;font-weight:700;color:var(--navy)}
+.cn-leg{font-size:12px;color:var(--ink2);margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.cn-leg .lg{display:inline-block;width:14px;height:10px;border-radius:2px}
+.lg-own{background:#2563eb}.lg-asu{background:#8b5cf6}.lg-nit{background:#dbe4f3;border:1px solid #b9c7e2}
+.ld-trips tr.asu td{background:#f5f0ff}
+.ld-trips tr.gap td{text-align:center;color:#fff;font-weight:600;font-size:12px}
+.ld-trips tr.gr td{background:#d9453d}
+.ld-trips tr.go td{background:#e8873a}
+.ld-trips tr.gy td{background:#f0c23b;color:#3a2e00}
+.ld-trips tr.gg td{background:#3f9d5b}
+.ld-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;padding:12px}
+.ld-grid>.ld-chart{grid-column:span 12}
+.c-nivel{order:1;grid-column:span 5!important}.c-top{order:2;grid-column:span 7!important}
+.c-coord{order:3;grid-column:span 6!important}.c-planta{order:4;grid-column:span 6!important}
+.c-horas{order:5;grid-column:span 7!important}.c-dias{order:6;grid-column:span 5!important}
+.c-nivel .ld-ch{display:flex;justify-content:center}
+.c-nivel h3.sub{margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+@media (max-width:1100px){.ld-grid>.ld-chart{grid-column:span 12!important}}
+.rk-top{display:flex;flex-direction:column;gap:6px}
+.rk-top .rk-sc{max-height:470px}
+.c-nivel .rk-sc{max-height:330px}
+.rk-mini th{padding:6px 8px;font-size:11px}
+.rk-mini td{padding:5px 8px;font-size:12px}
+.rk-mini tbody tr{cursor:pointer}
+.rk-mini tbody tr:hover td{background:#f1faee}
+.rk-mini .rk-pl{font-size:11px}
+.rk-mini td:first-child{white-space:normal;min-width:130px}
+.rk-all{align-self:flex-end}
+#p_relevos>.rl-chips{margin:12px 14px 0}
+.rl-list{display:flex;flex-direction:column;gap:12px;padding:12px 14px 0}
+.rl-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.rl-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px 12px;background:#f1faee;border-bottom:1px solid var(--line)}
+.rl-n{display:inline-block;font-weight:800!important;font-size:18px;line-height:1.25;letter-spacing:.01em;color:#e8590c;text-decoration:none}
+.rl-n:hover{text-decoration:underline}
+.rl-m{font-size:12px}
+.rl-pills{display:flex;flex-wrap:wrap;gap:6px}
+.rl-tb td,.rl-tb th{white-space:normal}
+.rl-tb th{position:static}
+.rl-tb tbody tr{cursor:pointer}
+.rl-tb tbody tr:hover td{background:#f1faee}
+.rl-tb tr.sug td{background:#f0fbe9}
+.rl-nom{font-size:11.5px}
+.tag{display:inline-block;margin:1px 4px 1px 0;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#e3efdd;color:#3d5446;white-space:nowrap}
+.tag.sg{background:#066a38;color:#e8f20a;margin-left:6px}
+.tag.op{background:#fde8c8;color:#8a4b00;margin-left:6px}
+#p_riesgo>.rk-chips{margin:12px 14px 0}
+.rk-chip{cursor:pointer}
+.rk-chip.on{outline:2px solid var(--navy);outline-offset:1px}
+#p_riesgo .ld-tb tbody tr{cursor:pointer}
+#p_riesgo .ld-tb tbody tr:hover td{background:#f1faee}
+.pill.own{background:#2563eb}.pill.asu{background:#8b5cf6}
+@media (max-width:900px){.cn-card{grid-template-columns:1fr}.cn-pick .dash-input{min-width:0;width:100%}}
+@media (max-width:900px){.ld>.ld-layout{grid-template-columns:minmax(0,1fr)}.ld-side{position:static}}
+@media (max-width:520px){.ld-top h1{font-size:15px}.ld-kpi .kv{font-size:24px}.logoL{height:36px}.logoR{display:none}}
+/* ===== Acceso, aviso y mensajes (mismo patrón de Expediente) ===== */
+.warn{background:var(--warn-bg);border:1px solid #f3d38b;border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+.btn{font:inherit;font-size:13px;font-weight:600;background:var(--navy);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.btn:disabled{opacity:.6;cursor:default}
+.center{max-width:560px;margin:60px auto;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:24px}
+.center a{color:var(--navy);font-weight:700}
+.center[hidden]{display:none}
+.act{margin:6px 0;padding:8px 10px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:0 8px 8px 0;font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(13,34,25,.62);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.ov[hidden]{display:none}
+.dlg{background:#e9f8e3;color:#0d2219;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.45;border-radius:var(--r);width:100%;max-width:820px;border-top:4px solid var(--navy);box-shadow:0 12px 40px rgba(0,0,0,.35);padding:16px}
+.dh{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dh h3{margin:0;font-size:14px;color:var(--navy);font-weight:800}
+.ld-pane .ld-note.sec-note{border-bottom:0}
+
+</style>
+</head>
+<body>
+<div class='ld'>
+<header class='ld-top'>
+<button type='button' class='ld-burger' id='btn_side' aria-label='Mostrar u ocultar filtros' aria-expanded='true'>☰</button>
+<img class='logoL' alt='LiPU by Traxión' src='../assets/tema-lipu/logo-lipu.png'>
+<div class='ld-ttl'><h1>Descansos y horas laboradas</h1><div class='ld-sub'>Lipu Monterrey · Acceso privado</div></div>
+<div class='ld-right'><span class='ld-who' id='who'></span><div class='ld-badge' data-draw='badge'>—</div><button class='ld-btn' id='btn_reload' type='button'>↻ Recargar</button>
+<img class='logoR' alt='LiPU' src='../assets/tema-lipu/logo-derecho.png'></div>
+</header>
+<div id='boot' class='center'>Cargando…</div>
+<div class='ld-layout' id='lay' hidden>
+<aside class='ld-side' id='side' aria-label='Filtros'>
+<h2>Filtros</h2>
+<button class='ld-clr' id='f_reset' type='button'>↺ Limpiar filtros</button>
+<label class='fs'><span>Búsqueda libre</span><input class='dash-input' id='f_q' type='search' placeholder='Operador, nómina o unidad' aria-label='Buscar'></label>
+<label class='fs'><span>Nivel</span><select class='dash-select' id='f_nivel' aria-label='Nivel de riesgo'><option value='TODOS'>Todos</option><option value='ALTO'>ALTO</option><option value='MEDIO'>MEDIO</option><option value='NORMAL'>NORMAL</option></select></label>
+<label class='fs'><span>Jefe</span><select class='dash-select' data-draw='f_jefe' aria-label='Jefe'></select></label>
+<label class='fs'><span>Coordinador</span><select class='dash-select' data-draw='f_coord' aria-label='Coordinador'></select></label>
+<label class='fs'><span>Planta</span><select class='dash-select' data-draw='f_planta' aria-label='Planta'></select></label>
+<label class='fs'><span>Grupo de conductor</span><select class='dash-select' data-draw='f_grupo' aria-label='Grupo de conductor'></select></label>
+<label class='fs'><span>Unidad</span><select class='dash-select' data-draw='f_unidad' aria-label='Unidad'></select></label>
+<label class='fs'><span>Hrs prom (semanas)</span><select class='dash-select' id='f_sem' aria-label='Semanas para el promedio de horas'><option value='1'>1 semana</option><option value='2'>2 semanas</option><option value='3'>3 semanas</option><option value='4'>4 semanas</option><option value='5'>5 semanas</option></select></label>
+</aside>
+<main class='ld-main'>
+<section class='ld-kpis' aria-label='Resumen'>
+<button type='button' class='ld-kpi' data-nivel='TODOS'><span class='kl'>Con días sin descanso</span><b class='kv' data-draw='k_total'>—</b></button>
+<button type='button' class='ld-kpi bad' data-nivel='ALTO'><span class='kl'>ALTO · 10 o más días</span><b class='kv' data-draw='k_alto'>—</b></button>
+<button type='button' class='ld-kpi warn' data-nivel='MEDIO'><span class='kl'>MEDIO · 7 a 9 días</span><b class='kv' data-draw='k_medio'>—</b></button>
+<button type='button' class='ld-kpi ok' data-nivel='NORMAL'><span class='kl'>NORMAL · 1 a 6 días</span><b class='kv' data-draw='k_normal'>—</b></button>
+<div class='ld-kpi static bad'><span class='kl'>Llegan a ALTO al cierre de hoy</span><b class='kv' data-draw='k_nuevos'>—</b></div>
+<div class='ld-kpi static warn'><span class='kl'>Más de 12 h hoy</span><b class='kv' data-draw='k_mas12'>—</b></div>
+</section>
+<nav class='ld-tabs' id='tabs' aria-label='Vistas'>
+<button type='button' data-tab='resumen' class='on'>Resumen</button>
+<button type='button' data-tab='alerta'>Operadores en alerta</button>
+<button type='button' data-tab='descansos'>Descansos</button>
+<button type='button' data-tab='horas'>Horas laboradas</button>
+<button type='button' data-tab='riesgo' data-sens='1'>Riesgo de somnolencia</button>
+<button type='button' data-tab='relevos' data-sens='1'>Sugerencias de relevo</button>
+<button type='button' data-tab='carnet'>Carnet del operador</button>
+<button type='button' data-tab='coordinador'>Por coordinador</button>
+<button type='button' data-tab='calidad'>Calidad de datos</button>
+</nav>
+<section id='p_resumen' class='ld-pane'>
+<div class='ld-h'><h2>Resumen</h2><span class='ld-count' data-draw='c_resumen'>—</span></div>
+<div class='ld-grid'>
+<div class='ld-chart c-nivel'><h3>Top operadores en ALTO (10 o más días sin descanso)</h3><div class='ld-scroll rk-sc'><table class='ld-tb rk-mini'><thead><tr><th>Operador</th><th class='ctr' title='Días seguidos sin descanso a día vencido'>Días sin desc.</th><th class='ctr'>Hrs hoy</th><th class='ctr' title='Hoy ya cumple MANEJO y sumaría un día'>Más un día</th></tr></thead><tbody data-draw='tb_topalto'></tbody></table></div><h3 class='sub'>Operadores que manejaron por día de la semana</h3><div class='ld-ch' data-draw='ch_dow'>—</div></div>
+<div class='ld-chart c-dias'><h3>Días sin descanso (a ayer)</h3><div class='ld-ch' data-draw='ch_dias'>—</div></div>
+<div class='ld-chart rk-top c-top' data-sens='1'><h3>Top operadores en riesgo de somnolencia</h3><div class='ld-scroll rk-sc'><table class='ld-tb rk-mini'><thead><tr><th>Operador</th><th class='ctr'>Riesgo</th><th class='num' title='Conducción por cada 24 h'>Cond. 24 h</th><th class='num' title='Horas sin una pausa de 6 h'>Sin desc.</th><th class='num' title='Manejo 00:00 a 06:00, últimos 7 días'>Madr. 7 d</th><th class='num'>Déficit</th></tr></thead><tbody data-draw='tb_top'></tbody></table></div><button type='button' class='ld-btn rk-all' id='btn_rk_all'>Ver todos →</button></div>
+<div class='ld-chart c-planta'><h3>Plantas con más operadores en alerta</h3><div class='ld-ch' data-draw='ch_planta'>—</div></div>
+<div class='ld-chart c-coord'><h3>Coordinadores con más operadores en alerta</h3><div class='ld-ch' data-draw='ch_coord'>—</div></div>
+<div class='ld-chart c-horas'><h3>Operadores con más de 12 h en el día (35 días, todos los operadores)</h3><div class='ld-ch' data-draw='ch_horas'>—</div></div>
+</div>
+</section>
+<section id='p_alerta' class='ld-pane' hidden>
+<div class='ld-h'><h2>Operadores en alerta</h2><span class='ld-count' data-draw='c_alerta'>—</span></div>
+<p class='ld-note'>“Días sin descanso” se mide a día vencido: cuenta hasta ayer y el nivel usa solo esos días. “Más un día” indica que hoy ya cumple MANEJO (3 h o más y más de 3 km) y se sumaría al cierre. Haz clic en un encabezado para ordenar y en un operador para ver su detalle.</p>
+<div class='ld-scroll'><table class='ld-tb'><thead><tr><th class='num'>#</th><th data-sort='operador'>Operador</th><th>Nómina</th><th data-sort='planta'>Planta</th><th data-sort='coordinador'>Coordinador</th><th class='num' data-sort='horas_hoy_pol' title='Horas de hoy con la regla (solo viajes de más de 3 km)'>Hrs hoy</th><th class='num' data-sort='dias_sin_descanso'>Días sin descanso</th><th class='num' data-sort='mas_un_dia'>Más un día</th><th class='ctr' data-sort='racha_vigente'>Nivel</th><th class='num' data-sort='prom'>Hrs prom</th></tr></thead><tbody data-draw='tb_alerta'></tbody></table></div>
+</section>
+<section id='p_descansos' class='ld-pane' hidden>
+<div class='ld-h'><h2>Descansos: días seguidos sin descansar</h2><button type='button' class='ld-btn' id='btn_xl_desc' title='Descargar esta matriz en Excel, con los filtros actuales'>⬇ Excel</button><span class='ld-count' data-draw='c_desc'>—</span></div>
+<p class='ld-note'>Cada celda es el número de días seguidos trabajados al cierre de ese día; en blanco es descanso. Los días se miden a día vencido: la columna de hoy queda en curso (·), no suma y muestra las horas de hoy con la regla (solo viajes de más de 3 km). El color sube de verde a rojo con los días seguidos. El recuadro negro y el * marcan un día con km ponderados (excepción).</p>
+<div data-draw='mx_desc'>—</div>
+</section>
+<section id='p_horas' class='ld-pane' hidden>
+<div class='ld-h'><h2>Horas laboradas por día</h2><button type='button' class='ld-btn' id='btn_xl_horas' title='Descargar esta matriz en Excel, con los filtros y el tipo de horas actuales'>⬇ Excel</button><span class='ld-count' data-draw='c_horas'>—</span></div>
+<label class='cn-pick'><span>Tipo de horas</span><select class='dash-select' id='f_hmodo' aria-label='Tipo de horas'><option value='tot'>Horas totales (sin aplicar regla)</option><option value='pol'>Horas política (regla)</option><option value='sup'>Horas supuestas (totales + asumido)</option></select></label>
+<p class='ld-note'><b>Horas política (regla)</b>: solo viajes de más de 3 km, igual que el cálculo corporativo. <b>Horas totales</b>: todos los viajes del operador, sin aplicar la regla. <b>Horas supuestas</b>: las totales más los viajes asumidos de unidades sin operador. Incluyen los minutos que llegan del día anterior. El color sube de verde suave a rojo suave de 0 a 12 h. Un * marca un día con km ponderados (excepción).</p>
+<div data-draw='mx_horas'>—</div>
+</section>
+<section id='p_coordinador' class='ld-pane' hidden>
+<div class='ld-h'><h2>Operadores por coordinador y días sin descanso</h2></div>
+<p class='ld-note'>Conteo de operadores según sus días sin descanso a día vencido (hasta ayer). Respeta los filtros, excepto Nivel. 13+ junta a quienes llevan 13 días o más.</p>
+<div class='ld-scroll'><table class='ld-tb ld-coord'><thead><tr><th rowspan='2' class='left'>Coordinador</th><th colspan='5' class='g-alto'>ALTO</th><th colspan='4' class='g-medio'>MEDIO</th><th colspan='7' class='g-normal'>NORMAL</th><th rowspan='2'>Total</th></tr><tr><th>13+</th><th>12</th><th>11</th><th>10</th><th>Total</th><th>9</th><th>8</th><th>7</th><th>Total</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>Total</th></tr></thead><tbody data-draw='tb_coord'></tbody></table></div>
+</section>
+<section id='p_riesgo' class='ld-pane' hidden>
+<div class='ld-h'><h2>Operadores con riesgo de somnolencia</h2><span class='ld-count' data-draw='c_riesgo'>—</span></div>
+<div class='ld-chips rk-chips' data-draw='rk_chips'></div>
+<p class='ld-note'>Solo se evalúan los operadores que ya salieron hoy (con viajes desde las 00:00 del día de corte); su jornada incluye lo manejado a día vencido más lo que va de hoy. Riesgo de somnolencia ACTUAL, medido al corte de datos (la hora de la etiqueta de arriba) y no a la hora de tu consulta, para que no se infle el descanso si la carga va atrasada: el puntaje de la última jornada (0 a 100) se mantiene mientras el operador sigue en jornada o con menos de 6 h de descanso, baja de forma lineal y llega a cero a las 10 h de descanso; el déficit de sueño y los días seguidos se suman aparte. Un operador que ya descansó no aparece como riesgo actual; su jornada crítica queda en la tarjeta "Jornadas críticas 7 d" y en la columna Pico 7 d. Ordenado de mayor a menor riesgo. Muestra desde nivel MEDIO; usa las tarjetas para filtrar por nivel. Haz clic en un operador para abrir su carnet. Respeta Jefe, Coordinador, Planta y la búsqueda.</p>
+<div class='ld-scroll'><table class='ld-tb'><thead><tr><th class='num'>#</th><th>Operador</th><th>Nómina</th><th>Planta</th><th>Coordinador</th><th class='ctr'>Riesgo</th><th class='num'>Cond. por 24 h</th><th class='num'>Sin descanso (h)</th><th class='num'>Madrugada 7 d</th><th class='num'>Descanso mín.</th><th class='num'>Déficit sueño</th><th class='num'>Días sin desc.</th><th>Principal factor</th><th>Estado actual</th><th class='ctr' title='Mayor puntaje de una jornada en los últimos 7 días'>Pico 7 d</th></tr></thead><tbody data-draw='tb_riesgo'></tbody></table></div>
+</section>
+<section id='p_relevos' class='ld-pane' hidden>
+<div class='ld-h'><h2>Sugerencias de relevo para operadores con 10 o más días sin descanso</h2><span class='ld-count' data-draw='c_relevos'>—</span></div>
+<div class='ld-chips rl-chips' data-draw='rl_chips'></div>
+<div class='rl-list' data-draw='rl_list'>—</div>
+<p class='ld-note'>Los operadores se ordenan por urgencia (riesgo de somnolencia y días sin descanso). Cada uno trae hasta 3 candidatos de su misma planta con 9 días o menos sin descanso y riesgo de somnolencia menor a 55; si su planta no tiene candidatos, se proponen de otra planta y se marcan. El puntaje de compatibilidad suma: nivel NORMAL (20), misma ruta (30), mismo coordinador (20), mismo tipo de vehículo (15), horario de inicio similar a ±2 h (10) y mismo jefe (5). “Sugerido” indica el mejor candidato aún no asignado a otro operador más urgente. Es una propuesta de apoyo: confirma disponibilidad, licencia y ruta con el coordinador.</p>
+</section>
+<section id='p_carnet' class='ld-pane' hidden>
+<div class='ld-h'><h2>Carnet del operador</h2><label class='cn-pick'><span>Operador</span><input class='dash-input' id='f_op' list='dl_ops' placeholder='Escribe nómina o nombre y elige' aria-label='Buscar operador'></label><datalist id='dl_ops' data-draw='dl_ops'></datalist><button class='ld-btn' id='btn_detdias' type='button'>Detalle de días de descanso</button><button class='ld-btn' id='btn_cncerrar' type='button'>Cerrar ✕</button></div>
+<div class='cn' data-draw='cn_head'>—</div>
+<div class='ld-chips cn-chips' data-draw='cn_chips'></div>
+<div class='cn-box'><h3>Línea de tiempo por día (24 h)</h3><div class='cn-leg'><span class='lg lg-own'></span>Logueado <span class='lg lg-asu' style='background:#ea580c'></span>Asumido (unidad sin operador) <span class='lg' style='background:#93b4f5'></span>Ralentí (tono más claro al final de la barra, es parte del viaje) <span class='lg lg-nit'></span>00:00–06:00 mayor riesgo de sueño. Entre paréntesis, la mayor inactividad que inicia ese día. Haz clic en un día para ver sus viajes.</div><div class='ld-ch' data-draw='cn_gantt'>—</div></div>
+<div class='cn-box'><h3 data-draw='cn_dia'>—</h3><div class='ld-scroll'><table class='ld-tb ld-trips'><thead><tr><th>Inicio</th><th>Fin</th><th class='num'>Duración</th><th>Unidad</th><th class='num'>Km</th><th class='num' title='Tiempo de ralentí dentro del viaje'>Ralentí</th><th class='ctr'>Tipo</th></tr></thead><tbody data-draw='cn_tabla'></tbody></table></div></div>
+<p class='ld-note'>El puntaje 0 a 100 es una estimación de apoyo, no un dictamen. Combina referencias de horas de servicio para transporte de pasajeros (FMCSA y NOM-087-SCT-2: conducción continua, conducción diaria y ventana de servicio), la ventana circadiana de menor alerta (00:00 a 06:00) y el descanso previo y acumulado. Los viajes de la unidad sin operador, entre o pegados a los suyos, se le asumen como traslado. Los umbrales están en CFG.carnet y conviene validarlos con Seguridad Vial.</p>
+</section>
+<section id='p_calidad' class='ld-pane' hidden>
+<div class='ld-h'><h2>Continuidad de cargas de viajes</h2><span class='ld-count' data-draw='c_carga'>—</span></div>
+<p class='ld-note'>Registros de viajes por día de viaje (35 días), con la fecha y hora de su última carga. “Prom. 4 sem.” es el promedio de ese mismo día de la semana en las 4 semanas anteriores. Revisa que no falte ningún día, que cada día se haya cargado al día siguiente y que los registros sean razonables; si algo no cuadra, borra y vuelve a cargar. No depende de los filtros.</p>
+<div class='ld-scroll'><table class='ld-tb'><thead><tr><th>Fecha de viaje</th><th>Día</th><th>Fecha de carga</th><th class='num'>Registros</th><th class='num'>Prom. 4 sem.</th><th class='num'>vs. prom.</th><th>Estado</th></tr></thead><tbody data-draw='tb_carga'></tbody></table></div>
+<div class='ld-h'><h2>Traslapes entre unidades distintas</h2><span class='ld-count' data-draw='c_tras'>—</span></div>
+<p class='ld-note'>Viajes del mismo operador que se empalman en el tiempo en unidades distintas. Por ahora cuentan en el cálculo como vienen; este reporte solo los muestra (últimas 6 semanas). Respeta Grupo de conductor, Planta, Coordinador y Jefe.</p>
+<div class='ld-scroll'><table class='ld-tb'><thead><tr><th>Fecha</th><th>Operador</th><th>Planta</th><th>Unidad A</th><th>Horario A</th><th>Unidad B</th><th>Horario B</th><th class='num'>Empalme (min)</th></tr></thead><tbody data-draw='tb_tras'></tbody></table></div>
+<div class='ld-h'><h2>Viajes sin operador identificado</h2><span class='ld-count' data-draw='c_sinid'>—</span></div>
+<p class='ld-note'>No entran en ningún cálculo de descansos u horas. Últimas 5 semanas.</p>
+<div class='ld-two'>
+<div class='ld-scroll'><table class='ld-tb'><thead><tr><th>Unidad</th><th class='num'>Viajes</th><th class='num'>Km</th><th class='num'>Horas</th><th class='num'>Días</th><th class='ctr'>Último día</th></tr></thead><tbody data-draw='tb_sinu'></tbody></table></div>
+<div class='ld-scroll'><table class='ld-tb'><thead><tr><th class='ctr'>Fecha</th><th class='num'>Viajes</th><th class='num'>Km</th><th class='num'>Horas</th><th class='num'>Unidades</th></tr></thead><tbody data-draw='tb_sind'></tbody></table></div>
+</div>
+</section>
+</main>
+</div>
+<div class='ld-foot'>LIPU MONTERREY CONFIDENCIAL</div>
+</div>
+<div class='ld-modal' id='md' hidden>
+<div class='ld-card' role='dialog' aria-label='Detalle del operador'>
+<header><div><h2 data-draw='d_titulo'>—</h2><div class='ld-sub' data-draw='d_sub'>—</div></div><div class='ld-right'><button class='ld-btn' id='d_carnet' type='button'>Abrir carnet</button><button class='ld-btn' id='d_close' type='button'>Cerrar ✕</button></div></header>
+<div class='ld-chips' data-draw='d_chips'></div>
+<div class='ld-scroll'><table class='ld-tb ld-det'><thead><tr><th class='ctr'>Fecha</th><th class='num'>Viajes</th><th>Unidades</th><th class='num'>Km</th><th class='num'>Minutos totales</th><th class='num'>Solo minutos del día</th><th class='num'>Minutos para día sig.</th><th class='num'>Horas manejadas</th><th class='ctr'>Días</th><th class='ctr'>Nota</th></tr></thead><tbody data-draw='tb_det'></tbody></table></div>
+</div>
+</div>
+<div class='ov' id='g-ov' hidden><div class='dlg'><div class='dh'><h3 id='g-t'></h3><button class='btn sec' id='g-x' type='button'>Cerrar</button></div><div id='g-b'></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="../assets/lipu-auth.js"></script>
+<script>
+(function(){
+'use strict';
+/* ===== Mini-motor: reproduce la interfaz del motor del artefacto (dash) ===== */
+var sb=null,ME=null,SENS=false;
+var ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coordinador',jefe:'Jefe',direccion:'Dirección',consulta:'Consulta'};
+function $(i){return document.getElementById(i);}
+function E(t,c,x){var e=document.createElement(t);if(c){e.className=c;}if(x!==undefined&&x!==null){e.textContent=x;}return e;}
+var dash=(function(){
+var LD={},DR={},ST={},OND=[],KEY={det:null,car:null};
+var DEF={nivel:'ALTO',grupo:'OPERADORES',semanas:5};
+var P=Object.assign({},DEF),pend=false;
+var FILTROS=['nivel','jefe','coordinador','planta','grupo','unidad','q','semanas','hmodo','rn','sort','dir'];
+function sched(){if(pend)return;pend=true;Promise.resolve().then(function(){pend=false;render();});}
+function fetchSet(name,rpc,args,still){
+ ST[name]={status:'loading',data:[]};
+ return sb.rpc(rpc,args||{}).then(function(r){
+  if(r.error)throw r.error;
+  var a=Array.isArray(r.data)?r.data:[];
+  if(still&&!still())return;
+  ST[name]={status:'ok',data:LD[name]?LD[name](a):a};
+ }).catch(function(e){if(still&&!still())return;ST[name]={status:'error',data:[],msg:String(e&&e.message||e)};}).then(sched);
+}
+function ensureOp(){
+ var op=P.op;if(!op||op==='0')return;
+ if(P.det==='1'&&KEY.det!==op){KEY.det=op;fetchSet('detalle','desc_detalle',{p_op:op},function(){return KEY.det===op;});}
+ if(P.tab==='carnet'&&KEY.car!==op){KEY.car=op;fetchSet('carnet','desc_carnet',{p_op:op},function(){return KEY.car===op;});}
+}
+function render(){
+ ensureOp();
+ OND.forEach(function(f){try{f();}catch(e){console.error('onData',e);}});
+ Object.keys(DR).forEach(function(n){
+  document.querySelectorAll('[data-draw="'+n+'"]').forEach(function(el){
+   if(el.closest('.ld-pane[hidden]')||el.closest('.ld-modal[hidden]'))return;
+   try{DR[n](el);}catch(e){console.error('draw '+n,e);}
+  });
+ });
+}
+return {
+ loader:function(n,o){LD[n]=o.fn;},
+ draw:function(n,f){DR[n]=f;},
+ data:function(n){return ST[n]||null;},
+ params:function(){return P;},
+ setParams:function(o){Object.keys(o).forEach(function(k){P[k]=o[k];});sched();},
+ resetParams:function(){FILTROS.forEach(function(k){delete P[k];});Object.assign(P,DEF);sched();},
+ setLink:function(t){try{history.replaceState(null,'','#'+t);}catch(e){}},
+ refresh:function(n){var m=SRCS[n];if(m){if(n==='detalle'){KEY.det=null;}else if(n==='carnet'){KEY.car=null;}else{fetchSet(n,m);}}sched();},
+ onData:function(f){OND.push(f);},
+ load:function(n,rpc){return fetchSet(n,rpc);},
+ sched:sched
+};
+})();
+var SRCS={alerta:'desc_alerta',matriz:'desc_matriz',fechas:'desc_fechas',corte:'desc_corte',tendencia:'desc_tendencia',carga:'desc_carga',sin_id_dia:'desc_sin_id_dia',sin_id_unidad:'desc_sin_id_unidad',traslapes:'desc_traslapes',riesgo:'desc_riesgo',relevos:'desc_relevos',detalle:1,carnet:1};
+
+/* ===== Lógica portada del artefacto (sin cambios de cálculo) ===== */
+const CFG={alto:10,medio:7,naranjaDesde:11,hNaranja:12,hFuerte:15,maxFilas:400};
+const NF=new Intl.NumberFormat('es-MX');
+const F1=new Intl.NumberFormat('es-MX',{minimumFractionDigits:1,maximumFractionDigits:1});
+const TABS=['resumen','alerta','descansos','horas','riesgo','relevos','carnet','coordinador','calidad'];
+const hhmm=(h)=>{if(h==null||!isFinite(h))return '–';const m=Math.round(h*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+const dmy=(s)=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'–';
+const hm=(s)=>s?s.slice(11,16):'–';
+const norm=(v)=>v||'SIN DATO';
+const isOk=(g)=>!!g&&g.status==='ok'&&Array.isArray(g.data);
+const byId=(id)=>document.getElementById(id);
+const GRUPOS={A:'ADMINISTRATIVO',C:'COORDINADOR',M:'TALLER',N:'TALLER',P:'PILOTOS',T:'TRASLADOS'};
+function grupoOf(n){const m=String(n||'').match(/^\s*([A-Za-z])\.\s*/);if(!m)return 'OPERADORES';return GRUPOS[m[1].toUpperCase()]||'OTRO';}
+const nn=(v)=>v==null||v===''?null:Number(v);
+
+dash.loader('alerta',{fn:(r)=>{
+const _o=r.map((x)=>({...x,dias_sin_descanso:nn(x.dias_sin_descanso),mas_un_dia:nn(x.mas_un_dia),racha_vigente:nn(x.racha_vigente),horas_hoy:nn(x.horas_hoy),km_hoy:nn(x.km_hoy),hrs_prom_1s:nn(x.hrs_prom_1s),hrs_prom_2s:nn(x.hrs_prom_2s),hrs_prom_3s:nn(x.hrs_prom_3s),hrs_prom_4s:nn(x.hrs_prom_4s),hrs_prom_5s:nn(x.hrs_prom_5s),horas_hoy_pol:nn(x.horas_hoy_pol),horas_hoy_sup:nn(x.horas_hoy_sup),hrs_prom_pol_1s:nn(x.hrs_prom_pol_1s),hrs_prom_pol_2s:nn(x.hrs_prom_pol_2s),hrs_prom_pol_3s:nn(x.hrs_prom_pol_3s),hrs_prom_pol_4s:nn(x.hrs_prom_pol_4s),hrs_prom_pol_5s:nn(x.hrs_prom_pol_5s)}));
+if(!_o.some((x)=>x.horas_hoy_pol!=null)){_o.forEach((x)=>{x.horas_hoy_pol=x.horas_hoy;x.horas_hoy_sup=x.horas_hoy;for(let i=1;i<=5;i++)x['hrs_prom_pol_'+i+'s']=x['hrs_prom_'+i+'s'];});}
+return _o;}});
+dash.loader('fechas',{fn:(r)=>r.map((x)=>({...x,dow:Number(x.dow)}))});
+dash.loader('traslapes',{fn:(r)=>r.map((x)=>({...x,min_empalme:x.min_empalme==null?null:Number(x.min_empalme)}))});
+dash.loader('sin_id_dia',{fn:(r)=>r.map((x)=>({...x,viajes:Number(x.viajes),km:Number(x.km),horas:Number(x.horas),unidades:Number(x.unidades)}))});
+dash.loader('sin_id_unidad',{fn:(r)=>r.map((x)=>({...x,viajes:Number(x.viajes),km:Number(x.km),horas:Number(x.horas),dias:Number(x.dias)}))});
+dash.loader('detalle',{fn:(r)=>r.map((x)=>({...x,viajes:Number(x.viajes),km:Number(x.km),km_ponderados:Number(x.km_ponderados),min_tot:Number(x.min_tot),min_hoy:Number(x.min_hoy),min_sig:Number(x.min_sig),min_prev:Number(x.min_prev),min_dia:Number(x.min_dia),racha:Number(x.racha)}))});
+dash.loader('tendencia',{fn:(r)=>r.map((x)=>({...x,alto:Number(x.alto),medio:Number(x.medio),normal:Number(x.normal),manejando:Number(x.manejando),mas12:Number(x.mas12)}))});
+dash.loader('riesgo',{fn:(r)=>r.map((x)=>{const o={...x};['score','score_ult','p_cond','p_span','p_cont','p_noct','p_desc','p_corta','n_cortas','p_sueno','p_racha','ult_cond','ult_span','ult_cont','ult_noct','ult_desc','pico7','max_cond','max_cont','min_desc','noct7','deficit','racha','asumidos','rest_h'].forEach((k)=>{o[k]=nn(x[k]);});return o;})});
+dash.loader('relevos',{fn:(r)=>r.map((x)=>{const o={...x};['t_dias','t_score','c_dias','c_score','c_horas_hoy','c_desc_h','tier','compat','rk','traslape_min'].forEach((k)=>{o[k]=nn(x[k]);});return o;})});
+dash.loader('carga',{fn:(r)=>r.map((x)=>({...x,dow:Number(x.dow),n:Number(x.n),prom:x.prom==null?null:Number(x.prom)}))});
+
+function filt(rows,p,skip){const q=(p.q||'').trim().toLowerCase();return rows.filter((r)=>{
+if(skip!=='nivel'&&p.nivel&&p.nivel!=='TODOS'&&r.nivel_riesgo!==p.nivel)return false;
+if(skip!=='jefe'&&p.jefe&&norm(r.jefe)!==p.jefe)return false;
+if(skip!=='coordinador'&&p.coordinador&&norm(r.coordinador)!==p.coordinador)return false;
+if(skip!=='planta'&&p.planta&&norm(r.planta)!==p.planta)return false;
+if(skip!=='grupo'&&p.grupo&&grupoOf(r.operador)!==p.grupo)return false;
+if(skip!=='unidad'&&p.unidad&&(','+(r.unidades||'')+',').indexOf(','+p.unidad+',')<0)return false;
+if(q&&((r.operador||'')+' '+r.id_colaborador+' '+(r.unidades||'')).toLowerCase().indexOf(q)<0)return false;
+return true;});}
+function sortRows(rows,key,dir){const k=dir==='asc'?1:-1;return rows.slice().sort((a,b)=>{const x=a[key],y=b[key];if(typeof x==='string'||typeof y==='string')return k*String(x||'').localeCompare(String(y||''),'es');return k*((x==null?-1:x)-(y==null?-1:y))||(b.racha_vigente-a.racha_vigente);});}
+
+function facet(name,field){dash.draw(name,(sel)=>{const g=dash.data('alerta');if(!isOk(g))return;const p=dash.params();const rows=filt(g.data,p,field);const cnt=new Map();rows.forEach((r)=>{const vals=field==='unidad'?(r.unidades?r.unidades.split(','):[]):(field==='grupo'?[grupoOf(r.operador)]:[norm(r[field])]);vals.forEach((v)=>cnt.set(v,(cnt.get(v)||0)+1));});const keys=Array.from(cnt.keys()).sort((a,b)=>String(a).localeCompare(String(b),'es'));const cur=p[field]||'';const opts=[new Option('Todos','')].concat(keys.map((k)=>new Option(k+' ('+cnt.get(k)+')',k)));if(cur&&!cnt.has(cur))opts.push(new Option(cur+' (0)',cur));sel.replaceChildren(...opts);sel.value=cur;sel.onchange=()=>dash.setParams({[field]:sel.value});});}
+facet('f_jefe','jefe');facet('f_coord','coordinador');facet('f_planta','planta');facet('f_unidad','unidad');facet('f_grupo','grupo');
+
+[['k_total','total'],['k_alto','alto'],['k_medio','medio'],['k_normal','normal'],['k_nuevos','nuevos_alto'],['k_mas12','mas12']].forEach(([name,f])=>dash.draw(name,(el)=>{const g=dash.data('alerta');if(!isOk(g))return;const rs=filt(g.data,dash.params(),'nivel');const c=(fn)=>rs.filter(fn).length;const v={total:rs.length,alto:c((x)=>x.nivel_riesgo==='ALTO'),medio:c((x)=>x.nivel_riesgo==='MEDIO'),normal:c((x)=>x.nivel_riesgo==='NORMAL'),nuevos_alto:c((x)=>x.dias_sin_descanso===9&&x.mas_un_dia===1),mas12:c((x)=>x.horas_hoy_pol>12)};el.textContent=NF.format(v[f]);}));
+
+['c_resumen','c_alerta','c_desc','c_horas'].forEach((n)=>dash.draw(n,(el)=>{const g=dash.data('alerta');if(isOk(g))el.textContent=NF.format(filt(g.data,dash.params()).length)+' operadores';}));
+
+dash.draw('badge',(el)=>{const g=dash.data('corte');if(!isOk(g)||!g.data[0]||!g.data[0].corte)return;const r=g.data[0];const c=new Date(r.corte.slice(0,16).replace(' ','T'));const a=new Date(r.ahora.slice(0,16).replace(' ','T'));const dias=(a-c)/86400000;const cls=dias<1?'ok':(dias<=3?'warn':'bad');el.replaceChildren();const root=d3.select(el);root.append('span').attr('class','ld-dot '+cls);root.append('span').text('Actualizado '+dmy(r.corte)+' '+hm(r.corte)+' · Supabase');});
+
+dash.draw('tb_alerta',(tb)=>{const g=dash.data('alerta');if(!isOk(g))return;const p=dash.params();const sem=Number(p.semanas)||5;const col='hrs_prom_pol_'+sem+'s';const key=p.sort||'racha_vigente';const rows=sortRows(filt(g.data,p).map((r)=>({...r,prom:r[col]})),key,p.dir);tb.replaceChildren();const s=d3.select(tb);rows.slice(0,CFG.maxFilas).forEach((r,i)=>{const tr=s.append('tr').attr('data-op',r.id_colaborador).on('click',()=>dash.setParams({op:r.id_colaborador,det:'1'}));tr.append('td').attr('class','num muted').text(i+1);tr.append('td').attr('class','strong').text(r.operador||'–');tr.append('td').attr('class','muted').text(r.id_colaborador);tr.append('td').attr('class',r.planta?null:'muted').text(norm(r.planta));tr.append('td').attr('class',r.coordinador?null:'muted').text(norm(r.coordinador));tr.append('td').attr('class','num').text(hhmm(r.horas_hoy_pol));tr.append('td').attr('class','num strong').text(r.dias_sin_descanso);tr.append('td').attr('class','num').text(r.mas_un_dia?'+1':'0');tr.append('td').attr('class','ctr').append('span').attr('class','pill '+String(r.nivel_riesgo).toLowerCase()).text(r.nivel_riesgo);tr.append('td').attr('class','num').text(r.prom==null?'N/A':F1.format(r.prom));});if(!rows.length)s.append('tr').append('td').attr('colspan',10).attr('class','empty').text('Sin operadores con estos filtros');});
+
+const diaScale=d3.scaleLinear().domain([0,4,8,11,14]).range(['#22a04b','#9bd23c','#ffd21f','#ff8a1f','#d91e18']).clamp(true);
+function diaStyle(v){return 'background:'+diaScale(v)+';color:'+(v>=13?'#fff':'#000')+';font-weight:600';}
+
+function drawMx(el,kind){const A=dash.data('alerta'),M=dash.data('matriz'),F=dash.data('fechas');if(!isOk(A)||!isOk(M)||!isOk(F))return;const p=dash.params();const rows=sortRows(filt(A.data,p),'racha_vigente','desc');const mm=new Map(M.data.map((r)=>[r.id_colaborador,r]));const dias=F.data;el.replaceChildren();const wrap=d3.select(el).append('div').attr('class','ld-scroll');const t=wrap.append('table').attr('class','ld-mx');const hr=t.append('thead').append('tr');hr.append('th').attr('class','sticky c1').text('Nómina');hr.append('th').attr('class','sticky c2').text('Operador');const ord=dias.map((d,i)=>i).reverse();ord.forEach((i)=>{const d=dias[i];hr.append('th').attr('class',((d.dow===1?'mon ':'')+(i===dias.length-1?'hoy':'')).trim()||null).text(d.etiqueta);});const tb=t.append('tbody');let n=0;rows.slice(0,CFG.maxFilas).forEach((r)=>{const m=mm.get(r.id_colaborador);if(!m)return;n++;const rs=(m.racha_s||'').split(',').map(Number);const hmo=p.hmodo==='pol'||p.hmodo==='sup'?p.hmodo:'tot';const hsrc=hmo==='tot'?m.horas_s:(hmo==='sup'?(m.horas_sup_s||m.horas_s):(m.horas_pol_s||m.horas_s));const hs=(hsrc||'').split(',').map(Number);const ex=m.exc_s||'';const tr=tb.append('tr').attr('class',ex.indexOf('1')>=0?'has-exc':null).attr('data-op',r.id_colaborador).on('click',()=>dash.setParams({op:r.id_colaborador,det:'1'}));tr.append('td').attr('class','sticky c1 muted').text(r.id_colaborador);const c2=tr.append('td').attr('class','sticky c2');c2.append('span').text(r.operador||'–');if(ex.indexOf('1')>=0)c2.append('span').attr('class','pill exc').text('EXC');ord.forEach((i)=>{const d=dias[i];const last=i===dias.length-1;let txt='',cls='',sty=null;if(kind==='racha'){const v=rs[i]||0;if(last){const hx=r.horas_hoy_pol;txt=(hx!=null&&hx>0)?hhmm(hx):'·';cls='pend';if(hx!=null&&hx>0&&(r.dias_sin_descanso||0)>=10)sty=diaStyle(Math.min(14,hx/3*14));}else if(v>0){txt=String(v);sty=diaStyle(v);}}else{const h=hs[i]||0;if(h>0){txt=F1.format(h);sty='background:'+d3.interpolateRgb(diaScale(Math.min(14,h/12*14)),'#ffffff')(0.5)+';color:#14281c;font-weight:600';}}if(ex.charAt(i)==='1'){cls+=' exc';txt+='*';}if(d.dow===1)cls+=' mon';if(last)cls+=' hoy';tr.append('td').attr('class',cls.trim()||null).attr('style',sty).text(txt);});});if(!n){d3.select(el).select('.ld-scroll').remove();d3.select(el).append('p').attr('class','empty').text('Sin operadores con estos filtros');}}
+dash.draw('mx_desc',(el)=>drawMx(el,'racha'));
+dash.draw('mx_horas',(el)=>drawMx(el,'horas'));
+
+dash.draw('tb_coord',(tb)=>{const g=dash.data('alerta');if(!isOk(g))return;const p=dash.params();const rows=filt(g.data,p,'nivel');const by=d3.group(rows,(r)=>norm(r.coordinador));const bk=(v)=>Math.min(v,13);const rng=(rs,a,b)=>rs.filter((r)=>r.racha_vigente>=a&&r.racha_vigente<=b).length;const cnts=(rs)=>{const m=new Map();rs.forEach((r)=>{const b=bk(r.racha_vigente);m.set(b,(m.get(b)||0)+1);});return m;};const list=Array.from(by,([c,rs])=>({c,cnt:cnts(rs),alto:rng(rs,CFG.alto,999),medio:rng(rs,CFG.medio,CFG.alto-1),normal:rng(rs,1,CFG.medio-1),total:rs.length})).sort((a,b)=>b.alto-a.alto||b.medio-a.medio||b.total-a.total);const groups=[[13,12,11,10,'alto'],[9,8,7,'medio'],[6,5,4,3,2,1,'normal']];tb.replaceChildren();const s=d3.select(tb);const line=(label,cnt,t,cls)=>{const tr=s.append('tr').attr('class',cls||null);tr.append('td').attr('class','left strong').text(label);groups.forEach((gr)=>{const key=gr[gr.length-1];gr.slice(0,-1).forEach((d)=>{const v=cnt.get(d)||0;tr.append('td').attr('class','g-'+key).text(v?v:'');});tr.append('td').attr('class','g-'+key+' tot').text(t[key]||'');});tr.append('td').attr('class','tot').text(t.total);};list.forEach((x)=>line(x.c,x.cnt,x,null));if(list.length)line('Total',cnts(rows),{alto:rng(rows,CFG.alto,999),medio:rng(rows,CFG.medio,CFG.alto-1),normal:rng(rows,1,CFG.medio-1),total:rows.length},'grand');else s.append('tr').append('td').attr('colspan',18).attr('class','empty').text('Sin operadores con estos filtros');});
+
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function cargaRows(){const g=dash.data('carga');if(!isOk(g))return null;const dd=(s)=>Math.round((new Date(s.slice(0,10)+'T00:00:00')-new Date('2000-01-01T00:00:00'))/86400000);return g.data.map((r)=>{let est='OK',cl='normal';const ratio=r.prom?r.n/r.prom:null;const lag=r.carga?dd(r.carga)-dd(r.fecha):null;if(r.n===0){est='SIN DATOS';cl='alto';}else if(r.es_hoy){est='HOY EN CURSO';cl='normal';}else{const m=[];if(lag!=null&&lag>=2){m.push('Cargado '+lag+' días después');}if(lag!=null&&lag<=0){m.push('Carga el mismo día');}if(ratio!=null&&ratio<0.75)m.push('Registros bajos');else if(ratio!=null&&ratio>1.3)m.push('Registros altos');if(m.length){est=m.join(' · ');cl=(ratio!=null&&ratio<0.75)?'alto':'medio';}}return {...r,ratio,est,cl};});}
+dash.draw('c_carga',(el)=>{const rs=cargaRows();if(!rs)return;const n=rs.filter((r)=>r.cl==='alto'||r.cl==='medio').length;el.textContent=n?NF.format(n)+' días por revisar':'Sin alertas';});
+dash.draw('tb_carga',(tb)=>{const rs=cargaRows();if(!rs)return;tb.replaceChildren();const s=d3.select(tb);const mx=d3.max(rs,(r)=>r.n)||1;rs.forEach((r)=>{const tr=s.append('tr');tr.append('td').attr('class','strong').text(dmy(r.fecha));tr.append('td').attr('class','muted').text(DIAS[r.dow]);tr.append('td').text(r.carga?dmy(r.carga)+' '+r.carga.slice(11,19):'–');const c=tr.append('td').attr('class','num');c.append('span').attr('style','display:inline-block;height:8px;border-radius:4px;margin-right:8px;vertical-align:middle;background:'+(r.cl==='alto'?'#b42318':(r.cl==='medio'?'#d97706':'#22a04b'))+';width:'+Math.max(2,Math.round(r.n/mx*90))+'px');c.append('span').text(NF.format(r.n));tr.append('td').attr('class','num muted').text(r.prom==null?'–':NF.format(r.prom));tr.append('td').attr('class','num').text(r.ratio==null||r.es_hoy?'–':Math.round(r.ratio*100)+'%');tr.append('td').append('span').attr('class','pill '+r.cl).text(r.est);});});
+const trasF=(rows)=>{const p=dash.params();return rows.filter((r)=>(!p.grupo||grupoOf(r.operador)===p.grupo)&&(!p.planta||norm(r.planta)===p.planta)&&(!p.coordinador||norm(r.coordinador)===p.coordinador)&&(!p.jefe||norm(r.jefe)===p.jefe));};
+dash.draw('c_tras',(el)=>{const g=dash.data('traslapes');if(isOk(g)){const n=trasF(g.data).length;el.textContent=NF.format(n)+(g.data.length>=1500&&!dash.params().grupo?' o más':'')+' pares';}});
+dash.draw('c_sinid',(el)=>{const g=dash.data('sin_id_dia');if(isOk(g))el.textContent=NF.format(g.data.reduce((a,r)=>a+r.viajes,0))+' viajes';});
+dash.draw('tb_tras',(tb)=>{const g=dash.data('traslapes');if(!isOk(g))return;tb.replaceChildren();const s=d3.select(tb);const trs=trasF(g.data);trs.forEach((r)=>{const tr=s.append('tr').attr('data-op',r.id_colaborador).on('click',()=>dash.setParams({op:r.id_colaborador,det:'1'}));tr.append('td').text(dmy(r.fecha));tr.append('td').attr('class','strong').text(r.operador||r.id_colaborador);tr.append('td').attr('class',r.planta?null:'muted').text(norm(r.planta));tr.append('td').text(r.unidad_a);tr.append('td').attr('class','muted').text(hm(r.ini_a)+'–'+hm(r.fin_a));tr.append('td').text(r.unidad_b);tr.append('td').attr('class','muted').text(hm(r.ini_b)+'–'+hm(r.fin_b));tr.append('td').attr('class','num strong').text(r.min_empalme==null?'–':F1.format(r.min_empalme));});if(!trs.length)s.append('tr').append('td').attr('colspan',8).attr('class','empty').text('Sin traslapes con estos filtros');});
+dash.draw('tb_sinu',(tb)=>{const g=dash.data('sin_id_unidad');if(!isOk(g))return;tb.replaceChildren();const s=d3.select(tb);g.data.forEach((r)=>{const tr=s.append('tr');tr.append('td').attr('class','strong').text(r.num_economico);tr.append('td').attr('class','num').text(NF.format(r.viajes));tr.append('td').attr('class','num').text(F1.format(r.km));tr.append('td').attr('class','num').text(F1.format(r.horas));tr.append('td').attr('class','num').text(r.dias);tr.append('td').attr('class','ctr').text(dmy(r.ultima));});if(!g.data.length)s.append('tr').append('td').attr('colspan',6).attr('class','empty').text('Sin viajes sin operador');});
+dash.draw('tb_sind',(tb)=>{const g=dash.data('sin_id_dia');if(!isOk(g))return;tb.replaceChildren();const s=d3.select(tb);g.data.forEach((r)=>{const tr=s.append('tr');tr.append('td').attr('class','ctr').text(dmy(r.fecha));tr.append('td').attr('class','num').text(NF.format(r.viajes));tr.append('td').attr('class','num').text(F1.format(r.km));tr.append('td').attr('class','num').text(F1.format(r.horas));tr.append('td').attr('class','num').text(r.unidades);});if(!g.data.length)s.append('tr').append('td').attr('colspan',5).attr('class','empty').text('Sin viajes sin operador');});
+
+const F2=new Intl.NumberFormat('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hms=(m)=>{if(m==null||!isFinite(m))return '–';const s=Math.round(m*60);return String(Math.floor(s/3600))+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function detOk(){const p=dash.params();const g=dash.data('detalle');return !!p.op&&p.op!=='0'&&isOk(g)&&g.data.length>0&&g.data[0].op===p.op;}
+function opRow(){const p=dash.params();const g=dash.data('alerta');return isOk(g)?g.data.find((x)=>x.id_colaborador===p.op):null;}
+
+dash.draw('d_titulo',(el)=>{const p=dash.params();if(!p.op||p.op==='0')return;const r=opRow();el.textContent=(r&&r.operador?r.operador:'Operador')+' · Nómina '+p.op;});
+dash.draw('d_sub',(el)=>{const r=opRow();el.textContent=r?norm(r.planta)+' · '+norm(r.coordinador)+' · Unidades: '+(r.unidades||'–'):'';});
+dash.draw('d_chips',(el)=>{el.replaceChildren();if(!detOk())return;const g=dash.data('detalle').data;const r=opRow();const cer=g.slice(1);const man=cer.filter((x)=>x.nota==='MANEJO');const prom=man.length?man.reduce((a,x)=>a+x.min_dia,0)/man.length/60:null;const mx=cer.length?Math.max(...cer.map((x)=>x.min_dia))/60:0;const dias=r?r.dias_sin_descanso:(g[1]?g[1].racha:0);const niv=r?r.nivel_riesgo:'N/A';const hoy=g[0];const suma=hoy.nota==='MANEJO';const cNiv=niv==='ALTO'?'#e53e3e':(niv==='MEDIO'?'#d97706':'#15803d');const items=[['Días seguidos (a ayer)',dias,'Sin contar hoy',cNiv],['Nivel',niv,'ALTO desde 10 · MEDIO 7 a 9',cNiv],['¿Hoy ya sumó un día?',suma?'Sí, +1':'Aún no',suma?'Quedaría en '+(dias+1)+' al cierre':'Hoy: '+hhmm(hoy.min_dia/60)+' h · '+F1.format(hoy.km)+' km',suma?'#d97706':'#15803d'],['Días de manejo',man.length+' de '+cer.length,'Últimos '+cer.length+' días','#0f7a44'],['Hrs prom. en manejo',prom==null?'N/A':F1.format(prom),'Por día de manejo','#0f7a44'],['Máx. horas en un día',hhmm(mx),'Sin contar hoy','#0f7a44']];const s=d3.select(el);items.forEach(([k,v,sub,col])=>{const c=s.append('div').attr('class','ld-chip').attr('style','--k:'+col);c.append('span').attr('class','cl').text(k);c.append('b').attr('class','cv').text(v);c.append('span').attr('class','cs').text(sub);});});
+dash.draw('tb_det',(tb)=>{tb.replaceChildren();const s=d3.select(tb);const p=dash.params();if(!p.op||p.op==='0')return;const g=dash.data('detalle');if(g&&g.status==='ok'&&Array.isArray(g.data)&&!g.data.length){s.append('tr').append('td').attr('colspan',10).attr('class','empty').text('Sin registros');return;}if(!detOk()){s.append('tr').append('td').attr('colspan',10).attr('class','empty').text(g&&g.status==='error'?'No se pudo cargar el detalle':'Cargando…');return;}g.data.forEach((r,ix)=>{const hoy=ix===0;const rest=r.nota!=='MANEJO';const tr=s.append('tr').attr('class',hoy?'curso':(rest?'rest':null));tr.append('td').attr('class','ctr').text(dmy(r.fecha));tr.append('td').attr('class','num').text(r.viajes);tr.append('td').attr('class','muted').text(r.unidades||'–');tr.append('td').attr('class','num').text(F2.format(r.km));tr.append('td').attr('class','num').text(F2.format(r.min_tot));tr.append('td').attr('class','num').text(F2.format(r.min_hoy));tr.append('td').attr('class','num').text(r.min_sig?F2.format(r.min_sig):'–');tr.append('td').attr('class','num hr').text(hms(r.min_dia));const dc=tr.append('td').attr('class',hoy?'ctr pend':(rest?'ctr desc':'ctr dia')).text(hoy?'·':r.racha);if(!hoy&&!rest)dc.attr('style',diaStyle(r.racha));tr.append('td').attr('class','ctr strong').text(hoy?'En curso':(rest?'Descanso':'Manejo'+(r.excepcion?' (km pond.)':'')));});});
+
+const dClose=byId('d_close');if(dClose)dClose.addEventListener('click',()=>dash.setParams({det:'0'}));
+const mdEl=byId('md');if(mdEl)mdEl.addEventListener('click',(e)=>{if(e.target===mdEl)dash.setParams({det:'0'});});
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')dash.setParams({det:'0'});});
+document.querySelectorAll('[data-tab]').forEach((b)=>b.addEventListener('click',()=>{dash.setParams({tab:b.dataset.tab});dash.setLink(b.dataset.tab);}));
+document.querySelectorAll('[data-nivel]').forEach((b)=>b.addEventListener('click',()=>{dash.setParams({nivel:b.dataset.nivel,tab:'alerta'});dash.setLink('alerta');}));
+document.querySelectorAll('th[data-sort]').forEach((th)=>th.addEventListener('click',()=>{const p=dash.params();const k=th.dataset.sort;dash.setParams({sort:k,dir:p.sort===k&&p.dir==='desc'?'asc':'desc'});}));
+const fN=byId('f_nivel');if(fN)fN.addEventListener('change',()=>dash.setParams({nivel:fN.value}));
+const fHm=byId('f_hmodo');if(fHm)fHm.addEventListener('change',()=>dash.setParams({hmodo:fHm.value}));
+const fS=byId('f_sem');if(fS)fS.addEventListener('change',()=>dash.setParams({semanas:Number(fS.value)}));
+const fQ=byId('f_q');let tQ=null;if(fQ)fQ.addEventListener('input',()=>{clearTimeout(tQ);tQ=setTimeout(()=>dash.setParams({q:fQ.value.trim()}),300);});
+const bSide=byId('btn_side');if(bSide)bSide.addEventListener('click',()=>dash.setParams({side:dash.params().side===false}));
+const fR=byId('f_reset');if(fR)fR.addEventListener('click',()=>dash.resetParams());
+const bR=byId('btn_reload');if(bR)bR.addEventListener('click',()=>{['alerta','matriz','fechas','corte','traslapes','sin_id_dia','sin_id_unidad','tendencia','carga'].concat(SENS?['riesgo','relevos']:[]).forEach((id)=>dash.refresh(id));['detalle','carnet'].forEach((id)=>dash.refresh(id));});
+
+const NC={ALTO:'#b42318',MEDIO:'#d97706',NORMAL:'#15803d'};
+function mkSvg(el,w,h){el.replaceChildren();return d3.select(el).append('svg').attr('viewBox','0 0 '+w+' '+h).attr('width','100%').attr('role','img').style('display','block').style('max-width',w+'px').style('font-family',"'Segoe UI',Arial,sans-serif");}
+function emptyMsg(el,t){el.replaceChildren();d3.select(el).append('p').attr('class','empty').text(t||'Sin datos con estos filtros');}
+function axT(s){s.selectAll('text').attr('font-size',11);}
+
+dash.draw('tb_topalto',(tb)=>{const g=dash.data('alerta');if(!isOk(g))return;const p=Object.assign({},dash.params(),{nivel:'ALTO'});const rs=filt(g.data,p).slice().sort((a,b)=>(b.dias_sin_descanso-a.dias_sin_descanso)||((b.horas_hoy||0)-(a.horas_hoy||0))).slice(0,10);tb.replaceChildren();const s=d3.select(tb);rs.forEach((r)=>{const tr=s.append('tr').attr('data-op',r.id_colaborador).on('click',()=>dash.setParams({op:r.id_colaborador,det:'1'}));const c=tr.append('td');c.append('div').attr('class','strong').text(r.operador||'–');c.append('div').attr('class','muted rk-pl').text(norm(r.planta));tr.append('td').attr('class','ctr').append('span').attr('class','pill alto').text(r.dias_sin_descanso);const hx=r.horas_hoy_pol;const hc=tr.append('td').attr('class','ctr');if(hx!=null&&hx>0)hc.append('span').attr('class','pill').attr('style',diaStyle(Math.min(14,hx/3*14))).text(hhmm(hx));else hc.text(hhmm(hx));tr.append('td').attr('class','ctr').text(r.mas_un_dia?'+1':'0');});if(!rs.length)s.append('tr').append('td').attr('colspan',4).attr('class','empty').text('Sin operadores en ALTO con estos filtros');});
+
+dash.draw('ch_dias',(el)=>{const g=dash.data('alerta');if(!isOk(g))return;const rows=filt(g.data,dash.params());if(!rows.length)return emptyMsg(el);const cnt=new Map();rows.forEach((r)=>{const b=Math.min(r.dias_sin_descanso||0,13);cnt.set(b,(cnt.get(b)||0)+1);});const ks=d3.range(0,14);const W=520,H=260,m={l:34,r:10,t:16,b:34};const svg=mkSvg(el,W,H);const x=d3.scaleBand().domain(ks).range([m.l,W-m.r]).padding(0.15);const mx=d3.max(ks,(k)=>cnt.get(k)||0)||1;const y=d3.scaleLinear().domain([0,mx]).nice().range([H-m.b,m.t]);axT(svg.append('g').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).tickSizeOuter(0).tickFormat((k)=>k===13?'13+':k)));axT(svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('d'))));const used=ks.filter((k)=>cnt.get(k));svg.selectAll('rect.b').data(used).join('rect').attr('x',(k)=>x(k)).attr('y',(k)=>y(cnt.get(k))).attr('width',x.bandwidth()).attr('height',(k)=>y(0)-y(cnt.get(k))).attr('fill',(k)=>diaScale(k)).append('title').text((k)=>(k===13?'13 o más':k)+' días: '+NF.format(cnt.get(k))+' operadores');svg.selectAll('text.lb').data(used).join('text').attr('x',(k)=>x(k)+x.bandwidth()/2).attr('y',(k)=>y(cnt.get(k))-4).attr('text-anchor','middle').attr('font-size',10).attr('fill','#0d2219').text((k)=>cnt.get(k));});
+
+function barsBy(el,fld){const g=dash.data('alerta');if(!isOk(g))return;const rows=filt(g.data,dash.params(),'nivel');if(!rows.length)return emptyMsg(el);const by=d3.group(rows,(r)=>norm(r[fld]));const list=Array.from(by,([c,rs])=>({c,alto:rs.filter((r)=>r.nivel_riesgo==='ALTO').length,medio:rs.filter((r)=>r.nivel_riesgo==='MEDIO').length,normal:rs.filter((r)=>r.nivel_riesgo==='NORMAL').length,t:rs.length})).sort((a,b)=>b.alto-a.alto||b.medio-a.medio||b.t-a.t).slice(0,12);const W=640,rh=26,m={l:185,r:20,t:10,b:28};const H=m.t+m.b+list.length*rh;const svg=mkSvg(el,W,H);const y=d3.scaleBand().domain(list.map((d)=>d.c)).range([m.t,H-m.b]).padding(0.2);const x=d3.scaleLinear().domain([0,d3.max(list,(d)=>d.t)||1]).nice().range([m.l,W-m.r]);axT(svg.append('g').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).ticks(8).tickFormat(d3.format('d'))));svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).tickSize(0)).call((s)=>s.select('.domain').remove()).selectAll('text').attr('font-size',12);list.forEach((d)=>{let acc=0;['alto','medio','normal'].forEach((k)=>{const v=d[k];if(!v)return;svg.append('rect').attr('x',x(acc)).attr('y',y(d.c)).attr('width',x(acc+v)-x(acc)).attr('height',y.bandwidth()).attr('fill',NC[k.toUpperCase()]).append('title').text(d.c+' · '+k.toUpperCase()+': '+v);if(x(acc+v)-x(acc)>18)svg.append('text').attr('x',(x(acc)+x(acc+v))/2).attr('y',y(d.c)+y.bandwidth()/2+4).attr('text-anchor','middle').attr('font-size',11).attr('fill','#fff').attr('font-weight',600).text(v);acc+=v;});});}
+dash.draw('ch_coord',(el)=>barsBy(el,'coordinador'));
+dash.draw('ch_planta',(el)=>barsBy(el,'planta'));
+
+dash.draw('ch_dow',(el)=>{const g=dash.data('tendencia');if(!isOk(g))return;if(!g.data.length)return emptyMsg(el);const nm=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];const acc=d3.range(7).map(()=>[]);g.data.forEach((r)=>{acc[new Date(r.fecha+'T00:00:00').getDay()].push(r.manejando);});const rows=acc.map((a,i)=>({i,n:nm[i],v:a.length?Math.round(d3.mean(a)):null,k:a.length})).filter((r)=>r.v!=null);const W=460,H=210,m={l:46,r:16,t:26,b:46};const svg=mkSvg(el,W,H);const x=d3.scalePoint().domain(rows.map((r)=>r.n)).range([m.l+14,W-m.r-14]);const lo=d3.min(rows,(r)=>r.v),hi=d3.max(rows,(r)=>r.v);const pad=Math.max(5,(hi-lo)*0.5);const y=d3.scaleLinear().domain([Math.max(0,lo-pad),hi+pad]).nice().range([H-m.b,m.t]);[lo,hi].forEach((v)=>{svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','#15803d').attr('stroke-dasharray','2 3').attr('opacity',.6);});axT(svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickFormat(d3.format('d'))));svg.append('text').attr('transform','rotate(-90)').attr('x',-(H-m.b+m.t)/2).attr('y',12).attr('text-anchor','middle').attr('font-size',10).attr('fill','#5f7a68').text('# OPERADORES');svg.append('path').datum(rows).attr('fill','#15803d').attr('opacity',.14).attr('d',d3.area().x((r)=>x(r.n)).y0(H-m.b).y1((r)=>y(r.v)));svg.append('path').datum(rows).attr('fill','none').attr('stroke','#066a38').attr('stroke-width',2.5).attr('d',d3.line().x((r)=>x(r.n)).y((r)=>y(r.v)));svg.selectAll('circle').data(rows).join('circle').attr('cx',(r)=>x(r.n)).attr('cy',(r)=>y(r.v)).attr('r',4).attr('fill','#15803d').attr('stroke','#fff').attr('stroke-width',1.5).append('title').text((r)=>r.n+': '+NF.format(r.v)+' operadores (promedio de '+r.k+' días)');svg.selectAll('text.vl').data(rows).join('text').attr('x',(r)=>x(r.n)).attr('y',(r)=>y(r.v)-9).attr('text-anchor','middle').attr('font-size',11).attr('font-weight',600).attr('fill','#0d2219').text((r)=>NF.format(r.v));svg.selectAll('text.dl').data(rows).join('text').attr('x',(r)=>x(r.n)).attr('y',H-m.b+16).attr('text-anchor','middle').attr('font-size',11).attr('fill','#3d5446').text((r)=>r.n);svg.selectAll('text.dn').data(rows).join('text').attr('x',(r)=>x(r.n)).attr('y',H-m.b+30).attr('text-anchor','middle').attr('font-size',10).attr('fill','#5f7a68').text((r)=>r.i);});
+
+dash.draw('ch_horas',(el)=>{const g=dash.data('tendencia');if(!isOk(g))return;if(!g.data.length)return emptyMsg(el);const rows=g.data;const W=640,H=270,m={l:40,r:20,t:14,b:34};const svg=mkSvg(el,W,H);const x=d3.scaleBand().domain(rows.map((r)=>r.etiqueta)).range([m.l,W-m.r]).padding(0.2);const y=d3.scaleLinear().domain([0,d3.max(rows,(r)=>r.mas12)||1]).nice().range([H-m.b,m.t]);axT(svg.append('g').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).tickValues(rows.map((r)=>r.etiqueta).filter((_,i)=>i%3===0||i===rows.length-1)).tickSizeOuter(0)));axT(svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('d'))));svg.selectAll('rect.b').data(rows).join('rect').attr('x',(r)=>x(r.etiqueta)).attr('y',(r)=>y(r.mas12)).attr('width',x.bandwidth()).attr('height',(r)=>y(0)-y(r.mas12)).attr('fill','#ff8a1f').append('title').text((r)=>r.etiqueta+': '+NF.format(r.mas12)+' operadores con más de 12 h');});
+
+/* ===== Carnet del operador ===== */
+const CC={cont:4.5,contMax:8,cond:8,condMax:12,span:12,spanMax:16,gapJ:6,pausa:0.5,asumirMax:4,asumirCerca:1.5,sueno:7,comuta:3,dias:16};
+const HMS=3600000;
+const DSEM=['dom','lun','mar','mié','jue','vie','sáb'];
+const tsp=(s)=>new Date(s.replace(' ','T')).getTime();
+const pad2=(n)=>String(n).padStart(2,'0');
+const dk=(t)=>{const d=new Date(t);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+const lin=(x,a,b,pts)=>x<=a?0:Math.min(pts,(x-a)/(b-a)*pts);
+const LV=[[30,'BAJO','#15803d'],[55,'MEDIO','#d97706'],[75,'ALTO','#e8590c'],[101,'CRÍTICO','#b42318']];
+const lvl=(s)=>LV.find((x)=>s<x[0]);
+const hh=(h)=>h==null||!isFinite(h)?'–':hhmm(h);
+function nocturno(s,e){const d=new Date(s);d.setHours(0,0,0,0);let t=d.getTime(),h=0;while(t<e){const a=Math.max(s,t),b=Math.min(e,t+6*HMS);if(b>a)h+=(b-a)/HMS;t+=24*HMS;}return h;}
+function splitDays(t){const out=[];const d=new Date(t.s);d.setHours(0,0,0,0);let a=d.getTime();while(a<t.e){const b=a+24*HMS;const s=Math.max(t.s,a),e=Math.min(t.e,b);if(e>s)out.push({k:dk(a),a:(s-a)/HMS,b:(e-a)/HMS});a=b;}return out;}
+function jScore(J){const f=[];const add=(l,p,t)=>{p=Math.round(p);if(p>0)f.push([l,p,t]);};
+add('Conducción por cada 24 h',lin(J.condD,CC.cond,CC.condMax,25)+lin(J.condD,CC.condMax,15,10),hh(J.condD)+' h por 24 h ('+hh(J.cond)+' h en total)');
+add('Ventana de servicio larga',lin(J.span,CC.span,CC.spanMax,15),'De la primera a la última salida: '+hh(J.span)+' h');
+add('Conducción continua',lin(J.cont,CC.cont,CC.contMax,20),hh(J.cont)+' h seguidas (pausas menores a 30 min)');
+add('Manejo de madrugada',Math.min(20,J.noct/Math.max(1,J.span/24)*6),hh(J.noct)+' h entre 00:00 y 06:00');
+if(J.descPrev!=null)add('Descanso previo corto',J.descPrev>=8?0:(8-J.descPrev)/2*15,'Descansó '+hh(J.descPrev)+' h antes de esta jornada');
+if(J.ncor>=2)add('Noches seguidas con descanso corto',Math.min(40,10*(J.ncor-1)),J.ncor+' noches con pausa de 3 a 6 h entre bloques de trabajo (no alcanza para dormir)');
+J.f=f;J.score=Math.min(100,f.reduce((a,x)=>a+x[1],0));}
+function carnetModel(){const p=dash.params(),g=dash.data('carnet');
+if(!p.op||p.op==='0')return {st:'none'};
+if(!isOk(g))return {st:g&&g.status==='error'?'error':'load'};
+if(g.data.length&&g.data[0].op!==p.op)return {st:'load'};
+const op=p.op;
+const all=g.data.map((r)=>({u:r.unidad,nom:r.nom,s:tsp(r.ini),e:tsp(r.fin),km:Number(r.km)||0,ral:Number(r.ral)||0}));
+all.forEach((t)=>{t.own=t.nom===op;t.sin=t.nom==='';});
+d3.group(all,(t)=>t.u).forEach((ts)=>{const logged=ts.filter((t)=>!t.sin);ts.filter((t)=>t.sin).forEach((t)=>{let prev=null,next=null;logged.forEach((l)=>{if(l.e<=t.s+1000){if(!prev||l.e>prev.e)prev=l;}else if(l.s>=t.e-1000){if(!next||l.s<next.s)next=l;}});const gp=prev?(t.s-prev.e)/HMS:Infinity,gn=next?(next.s-t.e)/HMS:Infinity;let ok=false;if(prev&&next&&prev.own&&next.own&&gp<=CC.asumirMax&&gn<=CC.asumirMax)ok=true;else{const nr=gp<=gn?prev:next;if(nr&&nr.own&&Math.min(gp,gn)<=CC.asumirCerca)ok=true;}if(ok)t.asu=true;});});
+const trips=all.filter((t)=>t.own||t.asu).sort((a,b)=>a.s-b.s);
+if(!trips.length)return {st:'vacio'};
+const mg=[];trips.forEach((t)=>{const L=mg[mg.length-1];if(L&&t.s<=L.e){if(t.e>L.e)L.e=t.e;}else mg.push({s:t.s,e:t.e});});
+const jor=[];mg.forEach((m)=>{const J=jor[jor.length-1];if(J&&(m.s-J.e)/HMS<CC.gapJ){J.iv.push(m);J.e=m.e;}else jor.push({s:m.s,e:m.e,iv:[m]});});
+jor.forEach((J,i)=>{J.cond=J.iv.reduce((a,m)=>a+(m.e-m.s),0)/HMS;J.span=(J.e-J.s)/HMS;J.condD=J.cond/Math.max(1,J.span/24);let best=0,cur=0,pv=null;J.iv.forEach((m)=>{const d=(m.e-m.s)/HMS;if(pv&&(m.s-pv.e)/HMS<CC.pausa)cur+=d;else cur=d;pv=m;if(cur>best)best=cur;});J.cont=best;J.noct=J.iv.reduce((a,m)=>a+nocturno(m.s,m.e),0);J.descPrev=i?(J.s-jor[i-1].e)/HMS:null;J.ncor=0;for(let k=1;k<J.iv.length;k++){const a=J.iv[k-1].e,b=J.iv[k].s,gp=(b-a)/HMS;if(gp>=3&&gp<6){const hr=new Date((a+b)/2).getHours();if(hr>=21||hr<7)J.ncor++;}}jScore(J);});
+const cg=dash.data('corte');const now=(isOk(cg)&&cg.data[0]&&cg.data[0].corte)?tsp(cg.data[0].corte.slice(0,19)):Date.now(),w0=now-7*24*HMS;
+const sleepOf=(gap)=>Math.floor(gap/24)*9+Math.min(9,Math.max(0,(gap%24)-CC.comuta));
+let sl=0,prevE=w0;jor.forEach((J)=>{if(J.e<=w0)return;const s=Math.max(J.s,w0);const gap=(s-prevE)/HMS;if(gap>=CC.gapJ)sl+=sleepOf(gap);prevE=Math.max(prevE,J.e);});const tail=(now-prevE)/HMS;if(tail>=CC.gapJ)sl+=sleepOf(tail);
+const debt=Math.max(0,CC.sueno*7-sl);
+const hoyS=(isOk(cg)&&cg.data[0]&&cg.data[0].hoy)?cg.data[0].hoy:null;const today=hoyS?new Date(hoyS+'T00:00:00'):new Date();today.setHours(0,0,0,0);
+const days=[];for(let i=0;i<CC.dias;i++){const t=today.getTime()-i*24*HMS;days.push({k:dk(t),t,segs:[],cond:0,maxGap:0,score:null,trips:[]});}
+const dmap=new Map(days.map((d)=>[d.k,d]));
+trips.forEach((t)=>{splitDays(t).forEach((x)=>{const d=dmap.get(x.k);if(d){const sg={a:x.a,b:x.b,own:t.own};if(t.ral>0){const day0=new Date(x.k+'T00:00:00').getTime();const rs=Math.max(t.s,t.e-t.ral*60000),ra=Math.max(day0+x.a*HMS,rs),rb=Math.min(day0+x.b*HMS,t.e);if(rb>ra){sg.ra=(ra-day0)/HMS;sg.rb=(rb-day0)/HMS;sg.rm=(rb-ra)/60000;}}d.segs.push(sg);}});const d0=dmap.get(dk(t.s));if(d0)d0.trips.push(t);});
+mg.forEach((m,i)=>{splitDays(m).forEach((x)=>{const d=dmap.get(x.k);if(d)d.cond+=x.b-x.a;});const nx=mg[i+1];const gap=((nx?nx.s:now)-m.e)/HMS;const d=dmap.get(dk(m.e));if(d&&gap>d.maxGap)d.maxGap=gap;});
+jor.forEach((J)=>{const d=dmap.get(dk(J.s));if(d)d.score=Math.max(d.score==null?0:d.score,J.score);});
+jor.forEach((J)=>{let t=new Date(J.s);t.setHours(0,0,0,0);t=t.getTime()+24*HMS;while(t<J.e){const d=dmap.get(dk(t));if(d&&d.score==null)d.cont=Math.max(d.cont||0,J.score);t+=24*HMS;}});
+const row=opRow();const racha=row?(row.dias_sin_descanso||0):0;
+const lastJ=jor[jor.length-1];const rest=(now-lastJ.e)/HMS;const fa=Math.max(0,Math.min(1,(10-rest)/4));const fj=lastJ.f.map((x)=>[x[0],Math.round(x[1]*fa),x[2]]).filter((x)=>x[1]>0);let act=fj.reduce((a,x)=>a+x[1],0);const fx=fj.slice();
+if(debt>14){act+=10;fx.push(['Déficit de sueño estimado (7 días)',10,hh(debt)+' h por debajo de '+CC.sueno+' h por noche']);}else if(debt>7){act+=5;fx.push(['Déficit de sueño estimado (7 días)',5,hh(debt)+' h por debajo de '+CC.sueno+' h por noche']);}
+if(racha>=10){act+=10;fx.push(['Días seguidos sin descanso',10,racha+' días']);}else if(racha>=7){act+=5;fx.push(['Días seguidos sin descanso',5,racha+' días']);}
+act=Math.min(100,Math.round(act));fx.sort((a,b)=>b[1]-a[1]);
+const j7=jor.filter((J)=>J.e>=w0);const pico=j7.length?Math.max(...j7.map((J)=>J.score)):0;
+const descs=jor.filter((J)=>J.descPrev!=null).map((J)=>J.descPrev);
+return {st:'ok',op,row,trips,jor,days,lastJ,act,fx,pico,rest,fa,debt,racha,nit7:j7.reduce((a,J)=>a+J.noct,0),maxCond:Math.max(...jor.map((J)=>J.condD)),maxCont:Math.max(...jor.map((J)=>J.cont)),minDesc:descs.length?Math.min(...descs):null,nAsu:trips.filter((t)=>t.asu).length};}
+function cnMsg(el,m){el.replaceChildren();if(m.st==='ok')return false;d3.select(el).append('p').attr('class','empty').text(m.st==='none'?'Elige un operador arriba, o abre uno desde las otras vistas con “Abrir carnet”.':m.st==='load'?'Cargando…':m.st==='vacio'?'Sin viajes del operador en los últimos 16 días.':'No se pudieron cargar los viajes');return true;}
+function cnDia(m){const p=dash.params();if(m.st!=='ok')return null;const d=m.days.find((x)=>x.k===p.dia&&x.trips.length)||m.days.find((x)=>x.trips.length);return d||null;}
+
+dash.draw('dl_ops',(dl)=>{const g=dash.data('alerta');if(!isOk(g))return;dl.replaceChildren(...g.data.slice().sort((a,b)=>String(a.operador||'').localeCompare(String(b.operador||''),'es')).map((r)=>{const o=document.createElement('option');o.value=r.id_colaborador+' · '+(r.operador||'');return o;}));});
+
+dash.draw('cn_head',(el)=>{const m=carnetModel();if(cnMsg(el,m))return;const r=m.row;const L=lvl(m.act);const s=d3.select(el);const card=s.append('div').attr('class','cn-card');const sc=card.append('div').attr('class','cn-score').attr('style','--k:'+L[2]);sc.append('b').text(m.act);sc.append('span').text('de 100');sc.append('em').text(L[1]);const mid=card.append('div').attr('class','cn-mid');mid.append('h3').text((r&&r.operador?r.operador:'Operador')+' · Nómina '+m.op);mid.append('div').attr('class','ld-sub').text(r?norm(r.planta)+' · '+norm(r.coordinador)+' · Unidades: '+(r.unidades||'–'):'');const conc=m.fa===0?'Descansado: lleva '+hh(m.rest)+' h sin operar desde su última jornada, así que hoy no tiene riesgo de somnolencia por jornada. Esa jornada sí fue de nivel '+lvl(m.lastJ.score)[1]+' ('+m.lastJ.score+') y queda en su historial.':m.fa<1?'Recuperándose: lleva '+hh(m.rest)+' h de descanso; el riesgo de su última jornada baja a cero a las 10 h de descanso.':m.act>=75?'Crítico: no debería iniciar otra jornada sin un descanso de 8 a 10 h; conviene relevo o pausa inmediata.':m.act>=55?'Alto: programar descanso o relevo antes de su siguiente jornada y evitar la madrugada.':m.act>=30?'Medio: vigilar, sobre todo manejo nocturno y jornadas largas.':'Bajo: sin señales fuertes de fatiga en su última jornada.';mid.append('p').attr('class','cn-conc').text(conc);mid.append('div').attr('class','cn-sm').text('Última jornada: '+dmy(new Date(m.lastJ.s).getFullYear()+'-'+pad2(new Date(m.lastJ.s).getMonth()+1)+'-'+pad2(new Date(m.lastJ.s).getDate()))+' · '+m.nAsu+' viajes asumidos de la unidad sin operador (16 días) · Puntaje de esa jornada: '+m.lastJ.score+' · Descanso desde su fin: '+hh(m.rest)+' h');const fx=card.append('div').attr('class','cn-fx');fx.append('h4').text('Qué suma al riesgo');if(!m.fx.length)fx.append('p').attr('class','muted').text('Sin factores relevantes.');m.fx.slice(0,6).forEach((f)=>{const li=fx.append('div').attr('class','cn-f');li.append('span').attr('class','cn-fl').text(f[0]);li.append('span').attr('class','cn-fb').append('i').attr('style','width:'+Math.min(100,f[1]*4)+'%;background:'+L[2]);li.append('span').attr('class','cn-fp').text('+'+f[1]);li.append('span').attr('class','cn-ft').text(f[2]);});});
+
+dash.draw('cn_chips',(el)=>{const m=carnetModel();el.replaceChildren();if(m.st!=='ok')return;const s=d3.select(el);const Lp=lvl(m.pico);const items=[['Riesgo pico 7 días',m.pico+' · '+Lp[1],'Mayor puntaje de una jornada',Lp[2]],['Máx. conducción por cada 24 h',hh(m.maxCond)+' h','Últimos 16 días',m.maxCond>12?'#b42318':(m.maxCond>10?'#d97706':'#0f7a44')],['Máx. conducción continua',hh(m.maxCont)+' h','Pausas menores a 30 min no cortan',m.maxCont>8?'#b42318':(m.maxCont>CC.cont?'#d97706':'#0f7a44')],['Menor descanso entre jornadas',m.minDesc==null?'N/A':hh(m.minDesc)+' h','Recomendado 8 h o más',m.minDesc!=null&&m.minDesc<8?'#b42318':'#0f7a44'],['Horas de madrugada (7 d)',hh(m.nit7)+' h','Entre 00:00 y 06:00',m.nit7>6?'#b42318':(m.nit7>2?'#d97706':'#0f7a44')],['Déficit de sueño (7 d)',hh(m.debt)+' h','Estimado, 7 h por noche',m.debt>14?'#b42318':(m.debt>7?'#d97706':'#0f7a44')]];items.forEach(([k,v,sub,col])=>{const c=s.append('div').attr('class','ld-chip').attr('style','--k:'+col);c.append('span').attr('class','cl').text(k);c.append('b').attr('class','cv').text(v);c.append('span').attr('class','cs').text(sub);});});
+
+dash.draw('cn_gantt',(el)=>{const m=carnetModel();if(cnMsg(el,m))return;const sel=cnDia(m);const W=1040,rh=22,mt=22,x0=150,x1=W-190;const H=mt+m.days.length*rh+4;const svg=mkSvg(el,W,H);const x=d3.scaleLinear().domain([0,24]).range([x0,x1]);svg.append('rect').attr('x',x(0)).attr('y',mt).attr('width',x(6)-x(0)).attr('height',m.days.length*rh).attr('fill','#dbe4f3').attr('opacity',.6);d3.range(0,25,3).forEach((h)=>{svg.append('text').attr('x',x(h)).attr('y',14).attr('text-anchor','middle').attr('font-size',10).attr('fill','#5f7a68').text(pad2(h)+':00');svg.append('line').attr('x1',x(h)).attr('x2',x(h)).attr('y1',mt).attr('y2',H-4).attr('stroke','#c3dfb9').attr('stroke-width',.6);});m.days.forEach((d,i)=>{const y=mt+i*rh;const dt=new Date(d.t);const g=svg.append('g').style('cursor',d.trips.length?'pointer':'default').on('click',()=>{if(d.trips.length)dash.setParams({dia:d.k});});g.append('rect').attr('x',x0).attr('y',y+2).attr('width',x1-x0).attr('height',rh-4).attr('fill','#e3efdd').attr('opacity',.55);if(sel&&sel.k===d.k)g.append('rect').attr('x',2).attr('y',y).attr('width',W-4).attr('height',rh).attr('fill','none').attr('stroke','#066a38').attr('stroke-width',1.6).attr('rx',4);g.append('text').attr('x',x0-8).attr('y',y+rh/2+4).attr('text-anchor','end').attr('font-size',11.5).attr('fill','#0d2219').text(DSEM[dt.getDay()]+' '+pad2(dt.getDate())+'/'+pad2(dt.getMonth()+1)+(d.trips.length||d.maxGap?' ('+hh(d.maxGap)+')':''));d.segs.forEach((sg)=>{g.append('rect').attr('x',x(sg.a)).attr('y',y+3).attr('width',Math.max(1.5,x(sg.b)-x(sg.a))).attr('height',rh-6).attr('rx',2).attr('fill',sg.own?'#2563eb':'#ea580c');if(sg.ra!=null)g.append('rect').attr('x',x(sg.ra)).attr('y',y+3).attr('width',Math.max(1.5,x(sg.rb)-x(sg.ra))).attr('height',rh-6).attr('rx',1).attr('fill',sg.own?'#93b4f5':'#fdba74').append('title').text('Ralentí: '+F1.format(sg.rm)+' min');});if(d.trips.length||d.cond){g.append('text').attr('x',x1+8).attr('y',y+rh/2+4).attr('font-size',11).attr('fill','#3d5446').text(hh(d.cond)+' h cond.');}if(d.score!=null){const L=lvl(d.score);g.append('rect').attr('x',W-84).attr('y',y+3).attr('width',76).attr('height',rh-6).attr('rx',9).attr('fill',L[2]);g.append('text').attr('x',W-46).attr('y',y+rh/2+4).attr('text-anchor','middle').attr('font-size',10.5).attr('font-weight',700).attr('fill','#fff').text(d.score+' '+L[1]);}else if(d.cont!=null){const L=lvl(d.cont);g.append('rect').attr('x',W-84).attr('y',y+3).attr('width',76).attr('height',rh-6).attr('rx',9).attr('fill','#fff').attr('stroke',L[2]).attr('stroke-width',1.5);g.append('text').attr('x',W-46).attr('y',y+rh/2+4).attr('text-anchor','middle').attr('font-size',10).attr('font-weight',700).attr('fill',L[2]).text('↳ '+d.cont+' sigue');}});});
+
+dash.draw('cn_dia',(el)=>{const m=carnetModel();const d=cnDia(m);if(!d){el.textContent='Viajes del día';return;}const dd=new Date(d.t);el.textContent='Viajes del '+DSEM[dd.getDay()]+' '+pad2(dd.getDate())+'/'+pad2(dd.getMonth()+1)+'/'+dd.getFullYear()+' · '+d.trips.length+' viajes · '+hh(d.cond)+' h de conducción';});
+
+dash.draw('cn_tabla',(tb)=>{tb.replaceChildren();const m=carnetModel();if(m.st!=='ok')return;const d=cnDia(m);const s=d3.select(tb);if(!d){s.append('tr').append('td').attr('colspan',7).attr('class','empty').text('Sin viajes en el día elegido');return;}const fT=(t)=>{const x=new Date(t);return dk(t).split('-').reverse().join('/')+' '+pad2(x.getHours())+':'+pad2(x.getMinutes());};const fH=(t)=>{const x=new Date(t);return pad2(x.getHours())+':'+pad2(x.getMinutes());};const ts=d.trips.slice().sort((a,b)=>a.s-b.s);ts.forEach((t,i)=>{const tr=s.append('tr').attr('class',t.asu?'asu':null);tr.append('td').text(fT(t.s));tr.append('td').text(fT(t.e));tr.append('td').attr('class','num').text(Math.floor((t.e-t.s)/60000/60)+' h '+Math.round((t.e-t.s)/60000%60)+' min');tr.append('td').text(t.u);tr.append('td').attr('class','num').text(F1.format(t.km));tr.append('td').attr('class','num').text(t.ral>0?F1.format(t.ral)+' min':'–');tr.append('td').attr('class','ctr').append('span').attr('class','pill '+(t.asu?'asu':'own')).text(t.asu?'Asumido':'Logueado');const nx=ts[i+1];if(nx){const gap=(nx.s-t.e)/HMS;if(gap>0.005){const cls=gap<1?'gr':(gap<4?'go':(gap<8?'gy':'gg'));const r=s.append('tr').attr('class','gap '+cls);r.append('td').attr('colspan',7).text('Inactividad '+F2.format(gap)+' h ('+fH(t.e)+' a '+fH(nx.s)+')'+(gap<1?' · descanso insuficiente':(gap>=8?' · descanso de jornada':'')));}}});});
+
+const fOp=byId('f_op');if(fOp)fOp.addEventListener('change',()=>{const g=dash.data('alerta');if(!isOk(g))return;const v=fOp.value.trim();const m=v.match(/^(\d{1,12})/);let id=m?m[1]:null;if(!id){const u=v.toUpperCase();const c=g.data.filter((r)=>String(r.operador||'').toUpperCase().indexOf(u)>=0);if(c.length===1)id=c[0].id_colaborador;}if(id)dash.setParams({op:id,dia:'',tab:'carnet',det:'0'});});
+let tabAct=null,tabAnt='resumen';
+dash.onData(()=>{const t=dash.params().tab||'resumen';if(t!==tabAct){if(tabAct&&tabAct!=='carnet')tabAnt=tabAct;tabAct=t;}});
+const bCerrar=byId('btn_cncerrar');if(bCerrar)bCerrar.addEventListener('click',()=>{const t=tabAnt&&tabAnt!=='carnet'?tabAnt:'resumen';dash.setParams({tab:t,op:'0',dia:'',det:'0'});dash.setLink(t);});
+const bDet=byId('btn_detdias');if(bDet)bDet.addEventListener('click',()=>dash.setParams({tab:'alerta',det:'1'}));
+const dCar=byId('d_carnet');if(dCar)dCar.addEventListener('click',()=>{dash.setParams({tab:'carnet',dia:'',det:'0'});dash.setLink('carnet');});
+
+/* ===== Riesgo de somnolencia ===== */
+function rkF(rows,p){const q=(p.q||'').trim().toLowerCase();return rows.filter((r)=>(!p.jefe||norm(r.jefe)===p.jefe)&&(!p.coordinador||norm(r.coordinador)===p.coordinador)&&(!p.planta||norm(r.planta)===p.planta)&&(!p.grupo||grupoOf(r.nombre)===p.grupo)&&(!q||((r.nombre||'')+' '+r.nomina).toLowerCase().indexOf(q)>=0));}
+dash.draw('c_riesgo',(el)=>{const g=dash.data('riesgo');if(!isOk(g))return;const rs=rkF(g.data,dash.params()).filter((r)=>r.score>=30||r.pico7>=55);el.textContent=NF.format(rs.length)+' operadores';});
+dash.draw('rk_chips',(el)=>{const g=dash.data('riesgo');if(!isOk(g))return;const p=dash.params();const rs=rkF(g.data,p);el.replaceChildren();const s=d3.select(el);[['','Riesgo actual medio+ o pico 7 d alto+',(r)=>r.score>=30||r.pico7>=55,'#066a38'],['CRÍTICO','CRÍTICO · 75 a 100',(r)=>r.nivel==='CRÍTICO','#b42318'],['PICO','Jornadas críticas 7 d (pico 75+)',(r)=>r.pico7>=75,'#7a1517'],['ALTO','ALTO · 55 a 74',(r)=>r.nivel==='ALTO','#e8590c'],['MEDIO','MEDIO · 30 a 54',(r)=>r.nivel==='MEDIO','#d97706'],['BAJO','BAJO · menos de 30',(r)=>r.nivel==='BAJO','#15803d']].forEach(([k,l,fn,col])=>{const c=s.append('div').attr('class','ld-chip rk-chip'+((p.rn||'')===k?' on':'')).attr('style','--k:'+col).on('click',()=>dash.setParams({rn:k}));c.append('span').attr('class','cl').text(l);c.append('b').attr('class','cv').text(NF.format(rs.filter(fn).length));});});
+dash.draw('tb_riesgo',(tb)=>{const g=dash.data('riesgo');if(!isOk(g))return;const p=dash.params();let rs=rkF(g.data,p);rs=p.rn==='PICO'?rs.filter((r)=>r.pico7>=75).sort((a,b)=>b.pico7-a.pico7):(p.rn?rs.filter((r)=>r.nivel===p.rn):rs.filter((r)=>r.score>=30||r.pico7>=55).sort((a,b)=>(b.score-a.score)||((b.pico7||0)-(a.pico7||0))));tb.replaceChildren();const s=d3.select(tb);const FN=[['p_cond','Conducción por 24 h'],['p_span','Ventana sin descanso'],['p_cont','Conducción continua'],['p_noct','Manejo de madrugada'],['p_desc','Descanso previo corto'],['p_corta','Noches seguidas con descanso corto'],['p_sueno','Déficit de sueño'],['p_racha','Días sin descanso']];rs.slice(0,300).forEach((r,i)=>{const tr=s.append('tr').attr('data-op',r.nomina).on('click',()=>{dash.setParams({op:r.nomina,dia:'',tab:'carnet',det:'0'});dash.setLink('carnet');});const L=lvl(r.score);tr.append('td').attr('class','num muted').text(i+1);tr.append('td').attr('class','strong').text(r.nombre||'–');tr.append('td').attr('class','muted').text(r.nomina);tr.append('td').attr('class',r.planta?null:'muted').text(norm(r.planta));tr.append('td').attr('class',r.coordinador?null:'muted').text(norm(r.coordinador));tr.append('td').attr('class','ctr').append('span').attr('class','pill').attr('style','background:'+L[2]).text(r.score+' · '+L[1]);const cd=r.ult_cond==null?null:r.ult_cond/Math.max(1,(r.ult_span||0)/24);tr.append('td').attr('class','num'+(cd>12?' strong':'')).text(cd==null?'–':hhmm(cd));tr.append('td').attr('class','num'+(r.ult_span>16?' strong':'')).text(r.ult_span==null?'–':hhmm(r.ult_span));tr.append('td').attr('class','num').text(r.noct7==null?'–':hhmm(r.noct7));tr.append('td').attr('class','num'+(r.min_desc!=null&&r.min_desc<8?' strong':'')).text(r.min_desc==null?'N/A':hhmm(r.min_desc));tr.append('td').attr('class','num').text(r.deficit==null?'–':hhmm(r.deficit));tr.append('td').attr('class','num').text(r.racha);const top=FN.slice().sort((a,b)=>(r[b[0]]||0)-(r[a[0]]||0))[0];tr.append('td').attr('class','muted').text(top&&r[top[0]]>0?top[1]+' (+'+r[top[0]]+')':'–');tr.append('td').attr('class','muted').text((r.estado||'–')+(r.rest_h!=null?' · '+hhmm(r.rest_h)+' h':''));const Lp=lvl(r.pico7||0);tr.append('td').attr('class','ctr').append('span').attr('class','pill').attr('style','background:'+Lp[2]).text(r.pico7==null?'–':r.pico7);});if(!rs.length)s.append('tr').append('td').attr('colspan',15).attr('class','empty').text('Sin operadores con estos filtros');});
+dash.draw('tb_top',(tb)=>{const g=dash.data('riesgo');if(!isOk(g))return;const rs=rkF(g.data,dash.params()).filter((r)=>r.score>=30).slice(0,10);tb.replaceChildren();const s=d3.select(tb);rs.forEach((r)=>{const L=lvl(r.score);const tr=s.append('tr').attr('data-op',r.nomina).on('click',()=>{dash.setParams({op:r.nomina,dia:'',tab:'carnet',det:'0'});dash.setLink('carnet');});const c=tr.append('td');c.append('div').attr('class','strong').text(r.nombre||'–');c.append('div').attr('class','muted rk-pl').text(norm(r.planta));tr.append('td').attr('class','ctr').append('span').attr('class','pill').attr('style','background:'+L[2]).text(r.score);const cd=r.ult_cond==null?null:r.ult_cond/Math.max(1,(r.ult_span||0)/24);tr.append('td').attr('class','num').text(cd==null?'–':hhmm(cd));tr.append('td').attr('class','num').text(r.ult_span==null?'–':hhmm(r.ult_span));tr.append('td').attr('class','num').text(r.noct7==null?'–':hhmm(r.noct7));tr.append('td').attr('class','num').text(r.deficit==null?'–':hhmm(r.deficit));});if(!rs.length)s.append('tr').append('td').attr('colspan',6).attr('class','empty').text('Sin operadores en riesgo con estos filtros');});
+const bRk=byId('btn_rk_all');if(bRk)bRk.addEventListener('click',()=>{dash.setParams({tab:'riesgo',rn:''});dash.setLink('riesgo');});
+
+/* ===== Sugerencias de relevo ===== */
+function rlModel(){const g=dash.data('relevos'),A=dash.data('alerta');if(!isOk(g)||!isOk(A))return null;const by=d3.group(g.data,(r)=>r.t_nomina);const ts=A.data.filter((a)=>a.dias_sin_descanso>=10).map((a)=>{const c=(by.get(a.id_colaborador)||[]).slice().sort((x,y)=>x.rk-y.rk).map((x)=>({...x}));return {a,c,score:c.length&&c[0].t_score!=null?c[0].t_score:null};});ts.sort((x,y)=>(y.score||0)-(x.score||0)||y.a.dias_sin_descanso-x.a.dias_sin_descanso||String(x.a.operador||'').localeCompare(String(y.a.operador||''),'es'));const taken=new Set();ts.forEach((t)=>{for(const c of t.c){if(!taken.has(c.c_nomina)){c.asig=true;taken.add(c.c_nomina);break;}}});return ts;}
+function rlVis(ts){const p=dash.params();return ts.filter((t)=>filt([t.a],p,'nivel').length>0);}
+dash.draw('c_relevos',(el)=>{const ts=rlModel();if(!ts)return;el.textContent=NF.format(rlVis(ts).length)+' operadores por relevar';});
+dash.draw('rl_chips',(el)=>{const ts=rlModel();if(!ts)return;el.replaceChildren();const v=rlVis(ts);const s=d3.select(el);const nMp=v.filter((t)=>t.c.some((c)=>!c.otra_planta)).length;const nOp=v.filter((t)=>t.c.length&&t.c.every((c)=>c.otra_planta)).length;const nNo=v.filter((t)=>!t.c.length).length;const cands=new Set();v.forEach((t)=>t.c.forEach((c)=>{if(c.asig)cands.add(c.c_nomina);}));[['Por relevar',v.length,'Con 10 o más días','#b42318'],['Con candidato en su planta',nMp,'Misma planta','#15803d'],['Solo de otra planta',nOp,'Sin candidatos en su planta','#d97706'],['Sin candidato',nNo,'Ninguno cumple los criterios','#b42318'],['Relevos distintos sugeridos',cands.size,'Uno por operador, sin repetir','#0f7a44']].forEach(([k,n,sub,col])=>{const c=s.append('div').attr('class','ld-chip').attr('style','--k:'+col);c.append('span').attr('class','cl').text(k);c.append('b').attr('class','cv').text(NF.format(n));c.append('span').attr('class','cs').text(sub);});});
+dash.draw('rl_list',(el)=>{const ts=rlModel();if(!ts)return;el.replaceChildren();const v=rlVis(ts);const s=d3.select(el);const go=(n)=>{dash.setParams({op:n,dia:'',tab:'carnet',det:'0'});dash.setLink('carnet');};if(!v.length){s.append('p').attr('class','empty').text('Sin operadores con estos filtros');return;}v.forEach((t)=>{const a=t.a;const card=s.append('div').attr('class','rl-card');const h=card.append('div').attr('class','rl-h');const l=h.append('div');l.append('a').attr('class','rl-n').attr('href','#').text((a.operador||'–')+' · '+a.id_colaborador).on('click',(e)=>{e.preventDefault();go(a.id_colaborador);});l.append('div').attr('class','muted rl-m').text(norm(a.planta)+' · '+norm(a.coordinador)+(a.jefe?' · '+a.jefe:''));const r=h.append('div').attr('class','rl-pills');r.append('span').attr('class','pill alto').text(a.dias_sin_descanso+' días sin descanso');if(t.score!=null){const L=lvl(t.score);r.append('span').attr('class','pill').attr('style','background:'+L[2]).text('Somnolencia '+t.score+' · '+L[1]);}const tb=card.append('table').attr('class','ld-tb rl-tb');const th=tb.append('thead').append('tr');['#','Candidato','Planta','Días sin descanso','Somnolencia','Descanso','Compat.','Carta operativa','Por qué'].forEach((x,i)=>th.append('th').attr('class',i>=3&&i<=7?'ctr':null).text(x));const body=tb.append('tbody');if(!t.c.length){body.append('tr').append('td').attr('colspan',9).attr('class','empty').text('Sin candidatos disponibles que cumplan los criterios');}t.c.forEach((c)=>{const tr=body.append('tr').attr('class',c.asig?'sug':null).on('click',()=>go(c.c_nomina));tr.append('td').attr('class','num muted').text(c.rk);const n=tr.append('td');n.append('span').attr('class','strong').text((c.c_nombre||'SIN DATO'));n.append('span').attr('class','muted rl-nom').text(' · '+c.c_nomina);if(c.asig)n.append('span').attr('class','tag sg').text('Sugerido');const pl=tr.append('td');pl.append('span').text(norm(c.c_planta));if(c.otra_planta)pl.append('span').attr('class','tag op').text('Otra planta');const dn=tr.append('td').attr('class','ctr');dn.append('span').attr('class','pill '+(c.c_nivel==='MEDIO'?'medio':'normal')).text(c.c_dias+' · '+c.c_nivel);const Ls=c.c_score!=null?lvl(c.c_score):null;tr.append('td').attr('class','ctr').text(Ls?c.c_score+' · '+Ls[1]:'N/A');tr.append('td').attr('class','ctr').text(c.c_desc_h==null?'Sin viajes':F1.format(c.c_desc_h)+' h');tr.append('td').attr('class','ctr strong').text(c.compat);const ce=tr.append('td').attr('class','ctr');if(c.estado_carta==='SIN TRASLAPE')ce.append('span').attr('class','pill normal').text('Sin traslape');else if(c.estado_carta==='TRASLAPA')ce.append('span').attr('class','pill medio').text('Traslapa '+hhmm(c.traslape_min/60)+' h');else ce.append('span').attr('class','muted').text('Sin carta');const w=tr.append('td');[[c.c_dias===0,'Descansó'],[c.misma_planta,'Misma planta'],[c.misma_ruta,'Misma ruta'],[c.mismo_coord,'Mismo coordinador'],[c.mismo_tipo,'Mismo tipo de vehículo'],[c.horario,'Horario similar']].forEach(([ok,tx])=>{if(ok)w.append('span').attr('class','tag').text(tx);});});});});
+
+dash.onData(()=>{const p=dash.params();const set=(id,v)=>{const e=byId(id);if(e&&document.activeElement!==e)e.value=v==null?'':String(v);};const md=byId('md');if(md)md.hidden=!(p.op&&p.op!=='0'&&p.det==='1');{const orow=opRow();set('f_op',orow?orow.id_colaborador+' · '+(orow.operador||''):(p.op&&p.op!=='0'?p.op:''));}set('f_nivel',p.nivel);const lay=byId('lay');if(lay)lay.classList.toggle('collapsed',p.side===false);const bs=byId('btn_side');if(bs)bs.setAttribute('aria-expanded',String(p.side!==false));set('f_sem',p.semanas);set('f_hmodo',p.hmodo==='pol'||p.hmodo==='sup'?p.hmodo:'tot');set('f_q',p.q);let tab=TABS.indexOf(p.tab)>=0?p.tab:'resumen';if(!SENS&&(tab==='riesgo'||tab==='relevos'))tab='resumen';TABS.forEach((t)=>{const s=byId('p_'+t);if(s)s.hidden=t!==tab;});document.querySelectorAll('[data-tab]').forEach((b)=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('th[data-sort]').forEach((th)=>{th.classList.remove('asc','desc');if(th.dataset.sort===p.sort)th.classList.add(p.dir==='asc'?'asc':'desc');});document.querySelectorAll('[data-nivel]').forEach((b)=>b.classList.toggle('on',b.dataset.nivel===p.nivel));});
+
+/* ===== Exportar a Excel (sin librerías) ===== */
+(function(){
+var enc=new TextEncoder(),CT=null;
+function crc(b){if(!CT){CT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CT[n]=c>>>0;}}var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){var parts=[],cd=[],off=0;files.forEach(function(f){var nm=enc.encode(f[0]),d=enc.encode(f[1]),cr=crc(d);var h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,cr,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);parts.push(new Uint8Array(h.buffer),nm,d);var c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,cr,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length;});var cs=0;cd.forEach(function(x){cs+=x.length;});var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');}
+function col(n){var s='';n++;while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s;}
+function hex(css){var m=/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/.exec(css||'');if(!m)return null;if(m[4]!==undefined&&Number(m[4])===0)return null;var h=function(v){return ('0'+Number(v).toString(16)).slice(-2);};return (h(m[1])+h(m[2])+h(m[3])).toUpperCase();}
+function exportar(paneId,nombre,btn){
+var pane=document.getElementById(paneId),tb=pane&&pane.querySelector('table');
+if(!tb||!tb.rows.length){btn.textContent='Sin datos para exportar';setTimeout(function(){btn.textContent='⬇ Excel';},2500);return null;}
+var fills=[],fmap={};
+function fid(c){if(!c)return 0;if(fmap[c]===undefined){fmap[c]=fills.length+1;fills.push(c);}return fmap[c];}
+var hr=tb.tHead&&tb.tHead.rows.length?tb.tHead.rows:[tb.rows[0]];
+var body=tb.tBodies.length?Array.prototype.slice.call(tb.tBodies[0].rows):Array.prototype.slice.call(tb.rows,1);
+var rows=[];
+Array.prototype.forEach.call(hr,function(tr){rows.push({h:1,c:Array.prototype.map.call(tr.cells,function(td){return {t:td.textContent.trim(),f:0};})});});
+body.forEach(function(tr){rows.push({h:0,c:Array.prototype.map.call(tr.cells,function(td){var bg=hex(getComputedStyle(td).backgroundColor);if(bg==='FFFFFF')bg=null;return {t:td.textContent.trim(),f:fid(bg)};})});});
+var pl={};try{var ga=dash.data('alerta');if(ga&&ga.status==='ok'&&ga.data)ga.data.forEach(function(x){pl[String(x.id_colaborador)]=x.planta||'';});}catch(e){}
+rows.forEach(function(r,i){var ins=r.h?{t:i===rows.length-1||!rows.some(function(q,k){return q.h&&k>i;})?'Planta':'',f:0}:{t:pl[r.c[0]?r.c[0].t:'']||'SIN PLANTA',f:0};r.c.splice(2,0,ins);});
+var nc=0;rows.forEach(function(r){if(r.c.length>nc)nc=r.c.length;});
+var sx='';rows.forEach(function(r,i){sx+='<row r="'+(i+1)+'">';r.c.forEach(function(c,j){var ref=col(j)+(i+1),s=r.h?1:(c.f?c.f+1:0);var isn=!r.h&&/^-?\d+(\.\d+)?$/.test(c.t);if(c.t===''){if(s)sx+='<c r="'+ref+'" s="'+s+'"/>';}else if(isn)sx+='<c r="'+ref+'" s="'+s+'"><v>'+c.t+'</v></c>';else sx+='<c r="'+ref+'" t="inlineStr" s="'+s+'"><is><t xml:space="preserve">'+esc(c.t)+'</t></is></c>';});sx+='</row>';});
+var nh=hr.length;
+var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="3" ySplit="'+nh+'" topLeftCell="D'+(nh+1)+'" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="36" customWidth="1"/><col min="3" max="3" width="30" customWidth="1"/><col min="4" max="'+Math.max(4,nc)+'" width="8" customWidth="1"/></cols><sheetData>'+sx+'</sheetData></worksheet>';
+var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="'+(3+fills.length)+'"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF066A38"/></patternFill></fill>'+fills.map(function(c){return '<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/></patternFill></fill>';}).join('')+'</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="'+(2+fills.length)+'"><xf fontId="0" fillId="0" borderId="0" xfId="0"/><xf fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+fills.map(function(c,i){return '<xf fontId="0" fillId="'+(3+i)+'" borderId="0" xfId="0" applyFill="1"/>';}).join('')+'</cellXfs></styleSheet>';
+var files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Datos" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]];
+var d=new Date(),p=function(n){return ('0'+n).slice(-2);};
+var fn=nombre+'_LipuMty_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'.xlsx';
+return {blob:zip(files),fn:fn};
+}
+function descargar(r,btn){var t0=btn.textContent;try{var a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.fn;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);btn.textContent='Descarga enviada ✓';}catch(e){btn.textContent='Error: '+String((e&&e.message)||e).slice(0,60);}setTimeout(function(){btn.textContent=t0;},5000);}
+function seguro(paneId,nombre,btn){var t0=btn.textContent,r=null;try{r=exportar(paneId,nombre,btn);}catch(e){btn.textContent='Error: '+String((e&&e.message)||e).slice(0,60);setTimeout(function(){btn.textContent=t0;},5000);return;}if(r)descargar(r,btn);}
+function hn(){var s=document.getElementById('f_hmodo');var m=s?s.value:'tot';return 'Horas_'+(m==='pol'?'politica':m==='sup'?'supuestas':'totales');}
+var b1=$('btn_xl_desc'),b2=$('btn_xl_horas');
+if(b1)b1.onclick=function(){seguro('p_descansos','Descansos',b1);};
+if(b2)b2.onclick=function(){seguro('p_horas',hn(),b2);};
+})();
+
+/* ===== Arranque: sesión del portal, rol, aviso, datos ===== */
+function msg(t,link){var d=$('boot');d.hidden=false;$('lay').hidden=true;d.replaceChildren(E('p',null,t));if(link){var a=E('a',null,'Ir al portal');a.href='https://cardejc-lab.github.io/lipu-mty-jccs-tableros/';d.appendChild(a);}}
+function openG(t){$('g-t').textContent=t;var b=$('g-b');b.replaceChildren();$('g-ov').hidden=false;return b;}
+$('g-x').addEventListener('click',function(){$('g-ov').hidden=true;});
+function aviso(){return new Promise(function(res){var b=openG('Aviso de privacidad y uso responsable');$('g-x').hidden=true;
+['Este reporte contiene información personal y laboral de operadores. Úsalo solo para prevención de seguridad.','Tu acceso queda registrado (fecha, IP y navegador).','Las señales son un apoyo a la decisión, no una certeza: no justifican medidas disciplinarias automáticas.','No compartas capturas ni exportes datos fuera de Lipu Monterrey.'].forEach(function(t){b.appendChild(E('div','act',t));});
+var ok=E('button','btn','Entiendo y acepto');ok.type='button';ok.onclick=function(){ok.disabled=true;sb.rpc('exp_aceptar_aviso').then(function(){$('g-ov').hidden=true;$('g-x').hidden=false;res();});};b.appendChild(ok);});}
+function boot(){
+if(!window.LIPU||!window.supabase||!window.d3){msg(location.protocol==='file:'?'Abriste una copia local del archivo. El reporte solo funciona desde el portal publicado.':'No se pudo cargar el portal (librerías). Revisa tu conexión y abre el reporte desde el portal.',true);return;}
+Promise.resolve(LIPU.session()).then(function(ses){
+if(!ses){msg('Necesitas iniciar sesión en el portal para entrar a este reporte.',true);return;}
+if(ses.user&&ses.user.user_metadata&&ses.user.user_metadata.must_change_password===true){msg('Primero debes cambiar tu contraseña temporal en el portal.',true);return;}
+sb=LIPU.sb();return sb.auth.getUser().then(function(r){var em=((r.data&&r.data.user&&r.data.user.email)||'').toLowerCase();
+return sb.from('exp_usuarios').select('*').eq('correo',em).maybeSingle().then(function(u){
+if(u.error||!u.data||!u.data.activo){msg('Tu correo no tiene acceso a este reporte. Pide al administrador que te dé de alta.',true);return;}
+ME=u.data;
+if(['admin','area','direccion','coordinador','jefe'].indexOf(ME.rol)<0){msg('Tu rol ('+(ROLES_ES[ME.rol]||ME.rol)+') no tiene acceso a este reporte por ahora.',true);return;}
+SENS=['admin','area','direccion'].indexOf(ME.rol)>=0;
+$('who').textContent=(ME.nombre&&ME.nombre!==ROLES_ES[ME.rol]?ME.nombre+' · ':'')+(ROLES_ES[ME.rol]||ME.rol);
+if(!SENS){document.querySelectorAll('[data-sens]').forEach(function(e){e.hidden=true;});}
+return (ME.aviso_aceptado_en?Promise.resolve():aviso()).then(function(){
+sb.from('exp_sesiones').insert({}).then(function(){});
+$('boot').hidden=true;$('lay').hidden=false;
+var h0=location.hash.slice(1);if(TABS.indexOf(h0)>=0&&(SENS||(h0!=='riesgo'&&h0!=='relevos')))dash.setParams({tab:h0});
+var names=['alerta','matriz','fechas','corte','tendencia','carga','sin_id_dia','sin_id_unidad','traslapes'];if(SENS){names.push('riesgo','relevos');}
+names.forEach(function(n){dash.load(n,SRCS[n]);});
+dash.sched();});});});}).catch(function(e){msg('Error al iniciar: '+(e&&e.message?e.message:e));});}
+boot();
+
+
+})();
+</script>
+</body>
+</html>
