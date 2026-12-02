@@ -192,6 +192,7 @@ body{margin:0;background:#d9f3d0}
 <script>
 (function(){
 'use strict';
+var SEG_PER='2026-10-01'; /* periodo de evaluación de la señal 8 y de los indicadores por planta (igual que el piloto); el histórico del Excel va desde 01/01/2025 */
 var CRN={}; /* cruces sin alto por nómina (exp_cruces_op) */
 var INC_OK=true; /* incidentes y cabina migrados a la base (exp_incidentes) */
 var sb=null,ME=null,SEC={},ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coordinador',jefe:'Jefe',direccion:'Dirección',consulta:'Consulta'};
@@ -235,7 +236,7 @@ var s1=caida(vS)||caida(vO)||caida(vA),s2=bajo(vS,85)||bajo(vO,70)||bajo(vA,70);
 var dr=Number(o.dr)||0,dc=Number(o.dc)||0,ds=Number(o.ds)||0,s3=dr>=10||dc>=2||ds>=55;
 var s4=false;if(sg.length>=3){var l=sg[sg.length-1],pr=sg.slice(0,-1),sh=0,sp=0;pr.forEach(function(w){sh+=w[1];sp+=w[2];});var av=sh>0?sp/sh:0;var lp=l[1]>0?l[2]/l[1]:0;s4=l[2]>=25&&l[1]>=4&&lp>2*av;}
 var na=0,nt=0;cr.slice(-4).forEach(function(w){nt+=w[1];na+=w[2];});var s6=na>=2&&nt>0&&na*100/nt>7;
-var rs=(iN[o.nomina]||[]).filter(function(r){return r.det==='RESPONSABLE'&&r.f<=es;});
+var rs=(iN[o.nomina]||[]).filter(function(r){return r.det==='RESPONSABLE'&&r.f<=es&&r.f>=SEG_PER;});
 var rec=rs.filter(function(r){return new Date(r.f+'T00:00:00').getTime()>=end-28*D;}).length;var s8=rec>=1||rs.length>=2;
 var lo=ymd(end-56*D);var cb=(cA[o.nomina]||[]).filter(function(r){return r.f>=lo&&r.f<=es;}).length;var s9=cb>=3;
 var s10=am!==null&&am<12,w10=am===null?0:(am<6?2:(am<12?1:0));var base=[s1,s2,s3,s4,s6,s10].filter(Boolean).length;var s5=base>=2;
@@ -255,7 +256,8 @@ var na=0,nt=0;cr.slice(-4).forEach(function(w){nt+=w[1];na+=w[2];});var s6=na>=2
 var rs=(iN[o.nomina]||[]).filter(function(r){return r.det==='RESPONSABLE';});
 var nrs=(iN[o.nomina]||[]).filter(function(r){return r.det!=='RESPONSABLE';});
 var rec=rs.filter(function(r){return new Date(r.f+'T00:00:00').getTime()>=c28;}).length;
-var s8=rec>=1||rs.length>=2;
+var rsP=rs.filter(function(r){return r.f>=SEG_PER;});
+var s8=rec>=1||rsP.length>=2;
 var cb=(cN[o.nomina]||[]).length;var s9=cb>=3;
 var am=AM(o.ant),s10=am!==null&&am<12,w10=am===null?0:(am<6?2:(am<12?1:0));var base=[s1,s2,s3,s4,s6,s10].filter(Boolean).length;var s5=base>=2;
 var pts=[s1,s2,s3,s4].filter(Boolean).length+(s6?2:0)+w10+(s5?1:0)+(s8?1:0)+(s9?1:0);
@@ -267,7 +269,7 @@ if(s3){mo.push('3 · Fatiga: racha '+dr+' días, '+dc+' noches cortas, somnolenc
 if(s4){mo.push('4 · Eventos de la última semana más del doble de su promedio previo');}
 if(s5){mo.push('5 · Combinación de '+base+' señales de comportamiento y fatiga');}
 if(s6){mo.push('6 · '+na+' cruces de ferrocarril sin alto total de '+nt+' ('+(Math.round(na*1000/nt)/10)+'%) en 4 semanas');}
-if(s8){mo.push('8 · Incidente responsable: '+rec+' en 28 días, '+rs.length+' en el periodo del Excel');}
+if(s8){mo.push('8 · Incidente responsable: '+rec+' en 28 días, '+rsP.length+' desde oct-2026 ('+rs.length+' en el histórico)');}
 if(s9){mo.push('9 · '+cb+' fallas de cabina atribuibles al operador en 8 semanas');}
 if(s10){mo.push('10 · Nuevo ingreso: '+am+' meses de antigüedad ('+(am<6?'menos de 6 meses':'menos de 12 meses')+')');}
 var fu=[];if(am===null){fu.push('antigüedad');}if(!sg.length){fu.push('seguridad');}if(!so.length){fu.push('score operativo');}if(!ad.length){fu.push('ADAS');}if(!o.dn&&!o.ds){fu.push('descansos');}if(!cr.length){fu.push('cruces');}
@@ -281,7 +283,7 @@ var g={};
 exp.forEach(function(o){var k=o.planta;var a=g[k]=g[k]||{planta:k,ops:0,alto:0,medio:0,inc:0,cab:0};a.ops++;if(o.nivel==='Alto'){a.alto++;}if(o.nivel==='Medio'){a.medio++;}});
 var cut=null;icab.forEach(function(r){if(!cut||r.f>cut){cut=r.f;}});var lim=cut?new Date(new Date(cut+'T00:00:00').getTime()-56*86400000).toISOString().slice(0,10):'';
 var up={};Object.keys(g).forEach(function(k){up[k.toUpperCase()]=k;});
-iseg.forEach(function(r){var k=up[String(r.pl||'').toUpperCase()];if(k&&r.det==='RESPONSABLE'){g[k].inc++;}});
+iseg.forEach(function(r){var k=up[String(r.pl||'').toUpperCase()];if(k&&r.det==='RESPONSABLE'&&r.f>=SEG_PER){g[k].inc++;}});
 icab.forEach(function(r){var k=up[String(r.cl||'').toUpperCase()];if(k&&r.a&&r.f>=lim){g[k].cab++;}});
 return Object.keys(g).map(function(k){var a=g[k];return {planta:a.planta,ops:a.ops,alto:a.alto,medio:a.medio,pct_alto:a.ops>0?Math.round(a.alto/a.ops*1000)/10:null,inc:a.inc,cab:a.cab};}).sort(function(x,y){return y.alto-x.alto;});
 }});
@@ -389,7 +391,7 @@ if(id==='3'){cap('Cada barra compara el valor actual con el límite que activa l
 it.forEach(function(a,i){var y=18+i*44,mx=Math.max(a[2]*1.6,a[1]*1.1,1),x0=170,w=W-x0-50;TX(svg,0,y+12,a[0],'start','#0d2219',12);svg.appendChild(S('rect',{x:x0,y:y,width:w,height:18,fill:'#e3efdd'}));svg.appendChild(S('rect',{x:x0,y:y,width:w*a[1]/mx,height:18,fill:a[1]>=a[2]?'#b42318':'#15803d'}));svg.appendChild(S('line',{x1:x0+w*a[2]/mx,x2:x0+w*a[2]/mx,y1:y-4,y2:y+22,stroke:'#b42318','stroke-width':2}));TX(svg,x0+w*a[2]/mx,y-6,'límite '+a[2],'middle','#b42318');TX(svg,x0+w+6,y+13,nf.format(a[1]),'start','#0d2219',12);});return;}
 if(id==='4'){cap('Puntos de evento por hora manejada, por semana. La señal se activa si la última semana supera el doble del promedio de las anteriores.');var w4=sg.filter(function(w){return w[1]>0;});if(w4.length<2){cap('Sin semanas suficientes.');return;}var ph=w4.map(function(w){return w[2]/w[1];});var pr=w4.slice(0,-1),sh=0,sp=0;pr.forEach(function(w){sh+=w[1];sp+=w[2];});var av=sh>0?sp/sh:0;barChart(box,w4.map(function(w){return wk(w[0]);}),ph.map(function(v){return [v];}),['#d97706'],['Puntos por hora'],[{v:av,c:'#066a38',l:'Promedio previo'},{v:av*2,c:'#b42318',l:'2× promedio'}]);return;}
 if(id==='6'){cap('Cruces de ferrocarril por semana; en rojo, los que no tuvieron alto total. La señal se activa con 2 o más sin alto y más del 7% de sus cruces en las últimas 4 semanas, y pesa doble por su riesgo catastrófico.');if(!cr.length){cap('Sin cruces.');return;}barChart(box,cr.map(function(w){return wk(w[0]);}),cr.map(function(w){return [w[1],w[2]];}),['#9ca3af','#b42318'],['Cruces totales','Sin alto total'],[]);return;}
-if(id==='8'){cap('Línea de tiempo de incidentes responsables ligados a su nómina (Excel de seguridad). Se activa con 1 en los últimos 28 días o 2 en el periodo.');var inc=JSON.parse(o.inc||'[]');if(!inc.length){return;}var ds=inc.map(function(r){return new Date(r[0]+'T00:00:00').getTime();});var mn=Math.min.apply(null,ds)-3*864e5,mxd=Math.max.apply(null,ds)+3*864e5,c8=mk(box,110),svg=c8.svg,W=c8.W;svg.appendChild(S('line',{x1:20,x2:W-20,y1:50,y2:50,stroke:'#c3dfb9','stroke-width':3}));inc.forEach(function(r,i){var x=20+(ds[i]-mn)/(mxd-mn)*(W-40);var ci=S('circle',{cx:x,cy:50,r:7,fill:r[1]==='SINIESTRO'?'#b42318':'#d97706'});var t=S('title',{});t.textContent=r[0]+' '+r[1]+' '+r[2];ci.appendChild(t);svg.appendChild(ci);TX(svg,x,i%2?86:30,r[0].slice(8)+'/'+r[0].slice(5,7)+' '+(r[1]||''),'middle');});legend(box,[['Siniestro','#b42318'],['Incidencia','#d97706']]);return;}
+if(id==='8'){cap('Línea de tiempo de incidentes responsables ligados a su nómina (Excel de seguridad). Se activa con 1 en los últimos 28 días o 2 desde oct-2026. La lista muestra todo el histórico del Excel (desde 01/01/2025).');var inc=JSON.parse(o.inc||'[]');if(!inc.length){return;}var ds=inc.map(function(r){return new Date(r[0]+'T00:00:00').getTime();});var mn=Math.min.apply(null,ds)-3*864e5,mxd=Math.max.apply(null,ds)+3*864e5,c8=mk(box,110),svg=c8.svg,W=c8.W;svg.appendChild(S('line',{x1:20,x2:W-20,y1:50,y2:50,stroke:'#c3dfb9','stroke-width':3}));inc.forEach(function(r,i){var x=20+(ds[i]-mn)/(mxd-mn)*(W-40);var ci=S('circle',{cx:x,cy:50,r:7,fill:r[1]==='SINIESTRO'?'#b42318':'#d97706'});var t=S('title',{});t.textContent=r[0]+' '+r[1]+' '+r[2];ci.appendChild(t);svg.appendChild(ci);TX(svg,x,i%2?86:30,r[0].slice(8)+'/'+r[0].slice(5,7)+' '+(r[1]||''),'middle');});legend(box,[['Siniestro','#b42318'],['Incidencia','#d97706']]);return;}
 if(id==='9'){cap('Fallas de cabina atribuibles al operador por semana. La señal se activa con 3 o más en 8 semanas.');var cb=JSON.parse(o.cabw||'[]');if(!cb.length){return;}var base=new Date('2026-01-05T00:00:00').getTime(),g={};cb.forEach(function(r){var k=Math.floor((new Date(r[0]+'T00:00:00').getTime()-base)/(7*864e5));g[k]=(g[k]||0)+1;});var ks=Object.keys(g).map(Number).sort(function(a,b){return a-b;});var lab=ks.map(function(k){var d=new Date(base+k*7*864e5);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);});barChart(box,lab,ks.map(function(k){return [g[k]];}),['#d97706'],['Fallas (semana que inicia)'],[]);return;}
 }
 function tbl(box,h,rows){var t=E('table');var tr=E('tr');h.forEach(function(c){tr.appendChild(E('th',null,c));});t.appendChild(tr);rows.forEach(function(r){var x=E('tr');r.forEach(function(c){x.appendChild(E('td',null,String(c)));});t.appendChild(x);});var d=E('div','sc');d.appendChild(t);box.appendChild(d);}
@@ -453,12 +455,12 @@ function tile2(box,items){var g=E('div','pl-kp');items.forEach(function(i){var d
 function lst(box,title,rows){box.appendChild(E('h3',null,title));rows.forEach(function(r){var d=E('div','pl-sg');var h=E('b',null,r[0]);d.appendChild(h);d.appendChild(document.createTextNode('  '+r[1]));if(r[2]){d.style.borderLeft='4px solid '+r[2];}box.appendChild(d);});}
 function openInc(){var bx=openG('Incidentes responsables · '+o.nombre);
 if(!INC_OK){bx.appendChild(E('p','note','Pendiente: los Excel de incidentes de seguridad aún no están migrados a la base.'));return;}
-if(!inc.length){bx.appendChild(E('p','note','Sin incidentes responsables ligados a su nómina en el periodo del Excel de seguridad.'));return;}
+if(!inc.length){bx.appendChild(E('p','note','Sin incidentes responsables ligados a su nómina en el histórico del Excel de seguridad (desde 01/01/2025).'));return;}
 var rs=inc.slice().sort(function(a,b){return String(b[0]).localeCompare(String(a[0]));});var sin=inc.filter(function(r){return r[1]==='SINIESTRO';}).length;var cf=cnt(inc.map(function(r){return r[2];})),kf=topK(cf);
-tile2(bx,[['Incidentes responsables',String(inc.length),'#b42318','30px','en el periodo del Excel'],['Último incidente',fd(rs[0][0]),'#0d2219','20px',rs[0][1]||'S/D'],['Siniestros',String(sin),sin?'#b42318':'#15803d','30px'],['Incidencias',String(inc.length-sin),inc.length-sin?'#d97706':'#15803d','30px']]);
+tile2(bx,[['Incidentes responsables',String(inc.length),'#b42318','30px','histórico desde 01/01/2025'],['Último incidente',fd(rs[0][0]),'#0d2219','20px',rs[0][1]||'S/D'],['Siniestros',String(sin),sin?'#b42318':'#15803d','30px'],['Incidencias',String(inc.length-sin),inc.length-sin?'#d97706':'#15803d','30px']]);
 lst(bx,'Detalle de incidentes',rs.map(function(r){return [fd(r[0])+' · '+(r[1]||'S/D'),r[2]||'S/D',r[1]==='SINIESTRO'?'#b42318':'#d97706'];}));
 lst(bx,'Forma del incidente',kf.map(function(k){return [nf.format(cf[k])+' ×',k,'#066a38'];}));
-bx.appendChild(E('p','note','Se activa la señal 8 con 1 incidente en los últimos 28 días o 2 en el periodo. Fuente: Excel de seguridad, ligado por nómina.'));}
+bx.appendChild(E('p','note','Se activa la señal 8 con 1 incidente en los últimos 28 días o 2 desde oct-2026. Fuente: Excel de seguridad, ligado por nómina.'));}
 function openCab(){var bx=openG('Fallas de cabina atribuibles · '+o.nombre);var cb=JSON.parse(o.cabw||'[]');
 if(!INC_OK){bx.appendChild(E('p','note','Pendiente: el Excel de incidencias de cabina aún no está migrado a la base.'));return;}
 if(!cb.length){bx.appendChild(E('p','note','Sin fallas de cabina atribuibles al operador en las últimas 8 semanas.'));return;}
@@ -467,7 +469,7 @@ tile2(bx,[['Fallas en 8 semanas',String(cb.length),act?'#b42318':'#d97706','30px
 lst(bx,'Detalle de fallas',rs.map(function(r){return [fd(r[0]),r[1]||'S/D','#d97706'];}));
 lst(bx,'Por modo de falla',km.map(function(k){return [nf.format(cm[k])+' ×',k,'#066a38'];}));
 bx.appendChild(E('p','note','Fallas atribuibles al operador (inasistencia, movimiento tardío, no programado, etc.). Fuente: Excel de incidencias de cabina.'));}
-function openNR(){var bx=openG('Incidentes no responsables · '+o.nombre);if(!nr.length){bx.appendChild(E('p','note','Sin incidentes no responsables ligados a su nómina en el periodo del Excel de seguridad.'));return;}var rn=nr.slice().sort(function(a,b){return String(b[0]).localeCompare(String(a[0]));});tile2(bx,[['Incidentes no responsables',String(nr.length),'#d97706','30px','en el periodo del Excel'],['Total de accidentes',String(nr.length+inc.length),'#0d2219','30px',inc.length+' responsable(s)']]);lst(bx,'Detalle de incidentes no responsables',rn.map(function(r){return [fd(r[0])+' · '+(r[1]||'S/D'),r[2]||'S/D','#d97706'];}));bx.appendChild(E('p','note','Sirve de contexto: si predominan los no responsables, el riesgo puede estar en la ruta o el entorno y no en la pericia del conductor. Fuente: Excel de seguridad, ligado por nómina.'));}
+function openNR(){var bx=openG('Incidentes no responsables · '+o.nombre);if(!nr.length){bx.appendChild(E('p','note','Sin incidentes no responsables ligados a su nómina en el histórico del Excel de seguridad (desde 01/01/2025).'));return;}var rn=nr.slice().sort(function(a,b){return String(b[0]).localeCompare(String(a[0]));});tile2(bx,[['Incidentes no responsables',String(nr.length),'#d97706','30px','histórico desde 01/01/2025'],['Total de accidentes',String(nr.length+inc.length),'#0d2219','30px',inc.length+' responsable(s)']]);lst(bx,'Detalle de incidentes no responsables',rn.map(function(r){return [fd(r[0])+' · '+(r[1]||'S/D'),r[2]||'S/D','#d97706'];}));bx.appendChild(E('p','note','Sirve de contexto: si predominan los no responsables, el riesgo puede estar en la ruta o el entorno y no en la pericia del conductor. Fuente: Excel de seguridad, ligado por nómina.'));}
 card('Incidentes no responsables','8n',false,!INC_OK?'Pendiente de migrar a la base.':(nr.length?nr.length+' registrado(s) · último: '+fd(nr.map(function(r){return r[0];}).sort().pop())+'. ▸ Clic para ver el detalle':'Sin incidentes no responsables ligados a su nómina. ▸ Clic para ver el detalle'),openNR);
 card('Incidentes responsables','8',false,!INC_OK?'Pendiente de migrar a la base. ▸ Clic para ver el detalle':(inc.length?inc.length+' registrado(s) · último: '+fd(inc.map(function(r){return r[0];}).sort().pop())+'. ▸ Clic para ver el detalle':'Sin incidentes responsables ligados a su nómina. ▸ Clic para ver el detalle'),openInc);
 card('Fallas de cabina atribuibles','9',false,!INC_OK?'Pendiente de migrar a la base. ▸ Clic para ver el detalle':(o.cab8?o.cab8+' en 8 semanas'+(o.cab8>=3?' (señal activa)':'')+'. ▸ Clic para ver el detalle':'Sin fallas de cabina atribuibles en 8 semanas. ▸ Clic para ver el detalle'),openCab);
