@@ -227,7 +227,7 @@ body{margin:0;background:#d9f3d0}
 <button type='button' class='ld-burger' id='btn_side' aria-label='Mostrar u ocultar filtros' aria-expanded='true'>☰</button>
 <img class='logoL' alt='LiPU by Traxión' src='../assets/tema-lipu/logo-lipu.png'>
 <div class='ld-ttl'><h1>Descansos y horas laboradas</h1><div class='ld-sub'>Lipu Monterrey · Acceso privado</div></div>
-<div class='ld-right'><span class='ld-who' id='who'></span><div class='ld-badge' data-draw='badge'>—</div><button class='ld-btn' id='btn_reload' type='button'>↻ Recargar</button>
+<div class='ld-right'><span class='ld-who' id='who'></span><div class='ld-badge' data-draw='badge'>—</div><button class='ld-btn' id='btn_reload' type='button'>↻ Recargar</button><a class='ld-btn' href='https://claude.ai/artifact/NEvvoyBqAbU2HVAyT81bF5' title='Abrir la base de horas por operador y día para Excel' style='text-decoration:none;display:inline-flex;align-items:center' target='_blank' rel='noopener' hidden data-admin='1'>⬇ Baja Datos Descansos</a><a class='ld-btn' href='https://claude.ai/artifact/67oxcT9ULdgmVq4wwvRKK9' title='Operadores por semana: racha de 10 días y jornadas de 12 h' style='text-decoration:none;display:inline-flex;align-items:center' target='_blank' rel='noopener' hidden data-admin='1'>Rachas y Jornadas</a><a class='ld-btn' href='https://claude.ai/artifact/WdVC74LURm4htE9S7xbQSb' title='Reporte de descansos con filtros' style='text-decoration:none;display:inline-flex;align-items:center' target='_blank' rel='noopener' hidden data-admin='1'>Reporte Descansos</a>
 <img class='logoR' alt='LiPU' src='../assets/tema-lipu/logo-derecho.png'></div>
 </header>
 <div id='boot' class='center'>Cargando…</div>
@@ -665,6 +665,7 @@ ME=u.data;
 if(['admin','area','direccion','coordinador','jefe'].indexOf(ME.rol)<0){msg('Tu rol ('+(ROLES_ES[ME.rol]||ME.rol)+') no tiene acceso a este reporte por ahora.',true);return;}
 SENS=['admin','area','direccion'].indexOf(ME.rol)>=0;
 $('who').textContent=(ME.nombre&&ME.nombre!==ROLES_ES[ME.rol]?ME.nombre+' · ':'')+(ROLES_ES[ME.rol]||ME.rol);
+if(ME.rol==='admin'){document.querySelectorAll('[data-admin]').forEach(function(e){e.hidden=false;});}
 if(!SENS){document.querySelectorAll('[data-sens]').forEach(function(e){e.hidden=true;});}
 return (ME.aviso_aceptado_en?Promise.resolve():aviso()).then(function(){
 sb.from('exp_sesiones').insert({}).then(function(){});
