@@ -598,7 +598,7 @@ var td=E('td');function bt(t,fn){var b=E('button','btn sec sm',t);b.type='button
 var cer=a.estatus==='cerrada';
 if(!cer&&(rol==='admin'||rol==='area')){bt('Modificar',function(){evento(a,'modificacion','en_proceso',[{k:'estatus',l:'Estatus',t:'select',o:[['en_proceso','En proceso'],['propuesta','Propuesta']]},{k:'fecha',l:'Fecha compromiso',t:'date',v:a.fecha_compromiso||''}]);});bt('Cerrar',function(){evento(a,'cierre','cerrada');});}
 if(cer&&rol==='admin'){bt('Reabrir',function(){evento(a,'reapertura','reabierta');});}
-if(!cer&&(rol==='admin'||rol==='coordinador')){bt('Anexo',function(){anexo(a);});}
+if(!cer&&(rol==='admin'||rol==='coordinador'||rol==='jefe')){bt('Anexo',function(){anexo(a);});}
 if(rol==='admin'){bt('Ver historial',function(){historial(a);});}
 tr.appendChild(td);return tr;}));}
 function loadUsr(){sb.from('exp_usuarios').select('*').order('creado_en',{ascending:false}).then(function(r){var tb=$('usr-b');if(r.error){$('usr-m').textContent=r.error.message;$('usr-m').hidden=false;return;}
@@ -619,7 +619,7 @@ function aviso(){return new Promise(function(res){var b=openG('Aviso de privacid
 var ok=E('button','btn','Entiendo y acepto');ok.type='button';ok.onclick=function(){ok.disabled=true;sb.rpc('exp_aceptar_aviso').then(function(){$('g-ov').hidden=true;$('g-x').hidden=false;res();});};b.appendChild(ok);});}
 function buildTabs(){var tabs=$('tabs'),first=null;function tab(k,t){var b=E('button',null,t);b.type='button';b.dataset.tab=k;b.onclick=function(){show(k);};tabs.appendChild(b);if(!first){first=k;}}
 if(SEC.expediente){tab('plantas','Resumen por planta');tab('prio','Resumen por operador');}
-if(SEC.acciones){tab('acc','Acciones');}if(SEC.expediente){tab('cal','Calidad de captura');}if(SEC.usuarios){tab('usr','Usuarios');}if(SEC.sesiones){tab('ses','Sesiones');}
+if(SEC.acciones){tab('acc','Acciones');}if(SEC.calidad){tab('cal','Calidad de captura');}if(SEC.usuarios){tab('usr','Usuarios');}if(SEC.sesiones){tab('ses','Sesiones');}
 return first||'prio';}
 function boot(){
 if(!window.LIPU||!window.supabase){msg(location.protocol==='file:'?'Abriste una copia local del archivo. El Expediente solo funciona desde el portal publicado.':'No se pudo cargar el portal (lipu-auth.js). Abre el Expediente desde el portal.',true);return;}
@@ -641,7 +641,7 @@ CRN={};if(Array.isArray(r[4].data)){r[4].data.forEach(function(x){(CRN[x.n]=CRN[
 var first=buildTabs();$('boot').hidden=true;$('lay').hidden=false;
 dash.load({corte:[{corte:r[1].data||''}],operadores:r[0].data||[],incseg:(r[2].data&&r[2].data.seg)||[],inccab:(r[2].data&&r[2].data.cab)||[],incmeta:[(r[2].data&&r[2].data.meta)||{}]});
 dash.setParams({nom:'si'});
-if(SEC.expediente&&!(r[0].data||[]).length){$('s-kpis').after(E('p','warn','No hay operadores en tu alcance, o tu rol no tiene vista de fichas (el rol Consulta solo verá conteos en una versión posterior).'));}
+if(SEC.expediente&&!(r[0].data||[]).length){$('s-kpis').after(E('p','warn','No hay operadores en tu alcance, o tu rol no tiene vista de fichas (el rol Consulta ve el resumen por planta y por operador dentro de su alcance).'));}
 show(first);});});});});});}).catch(function(e){msg('Error al iniciar: '+(e&&e.message?e.message:e));});}
 boot();
 })();
