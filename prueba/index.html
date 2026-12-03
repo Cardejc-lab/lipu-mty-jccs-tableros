@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>[PRUEBA] Portal de Inteligencia de Negocio · Lipu Monterrey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo+Black&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="../assets/lipu-auth.js"></script>
+<style>
+/* Portal de tableros · estándar lipu-dash (Lipu Monterrey) */
+:root{
+  --bg:#d9f3d0; --card:#ffffff; --border:#c3dfb9; --line:#e3efdd;
+  --navy:#066a38; --navy2:#05592f; --navy3:#0f7a44;
+  --text:#0d2219; --ink2:#3d5446; --muted:#5f7a68; --brand:#e8f20a; --foot:#3b7d25;
+  --bad:#b42318; --bad-bg:#fef3f2; --ok:#15803d; --ok-bg:#ecfdf3;
+  --r:12px; --shadow:0 1px 3px rgba(13,34,25,.08),0 1px 2px rgba(13,34,25,.04);
+  --font:"Inter",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg)}
+body{font:14px/1.45 var(--font);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-bottom:3px solid var(--brand);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top img{height:40px}
+.ttl{flex:1 1 180px;min-width:0}
+.ttl h1{margin:0;font-size:17px;font-weight:700}
+.ttl small{color:var(--brand);font-size:12px;font-weight:600}
+.user{font-size:12.5px;color:#d7efd8;display:flex;align-items:center;gap:10px}
+.tbtn{background:var(--navy3);border:1px solid #2f8a55;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap}
+.tbtn:hover{background:#0a7d43}
+main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:22px}
+.hello h2{margin:0 0 4px;font-size:22px;text-wrap:balance}
+.hello p{margin:0;color:var(--ink2);max-width:70ch}
+.area h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy)}
+.tile:hover{border-color:var(--navy3);box-shadow:0 3px 12px rgba(13,34,25,.12)}
+.tile:focus-visible{outline:2px solid var(--navy)}
+.tile b{font-size:15px}
+.tile span{color:var(--ink2);font-size:12.5px}
+.tile em{font-style:normal;align-self:flex-start;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
+.tile.soon{cursor:default;opacity:.75;box-shadow:none}
+.tile.soon::before{background:#a8b9ab}
+.tile.soon em{background:var(--line);color:var(--muted)}
+footer{background:var(--foot);color:var(--brand);text-align:center;font-weight:700;font-size:12.5px;letter-spacing:.04em;border-top:2px solid var(--text);padding:6px 16px}
+/* Modal del tablero */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,14,24,.55);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) 10px 10px}
+.mbox{background:#fff;border-radius:12px;width:min(1400px,100%);height:min(94vh,100%);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border)}
+.modal.max .mbox{width:100%;height:100%;border-radius:0}
+.mhead{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--navy);color:#fff;border-bottom:3px solid var(--brand)}
+.mhead h4{margin:0;flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mwrap{flex:1;position:relative}
+.mwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.auth{flex:1;display:grid;place-items:center;padding:24px 16px}
+.abox{background:#fff;border:1px solid var(--border);border-top:4px solid var(--navy);border-radius:var(--r);box-shadow:var(--shadow);padding:22px;width:min(400px,100%);display:flex;flex-direction:column;gap:12px}
+.abox h2{margin:0;font-size:19px}
+.abox p{margin:0;color:var(--ink2);font-size:13px}
+.abox label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.abox input{font:inherit;font-size:14px;border:1px solid var(--border);border-radius:8px;padding:9px 10px;color:var(--text);text-transform:none;letter-spacing:0}
+.abox input:focus{outline:2px solid var(--navy);outline-offset:0}
+.pbtn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+.pbtn:disabled{opacity:.6;cursor:wait}
+.lnk{background:none;border:0;color:var(--navy);font-weight:600;cursor:pointer;padding:0;text-align:left;font-size:13px}
+.msg{font-size:13px;border-radius:8px;padding:8px 10px}
+.msg.err{background:var(--bad-bg);color:var(--bad)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--muted);background:#fff}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--navy);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* Rediseño C · Centro de control */
+.top{gap:8px 16px;padding-top:8px;padding-bottom:8px;border-bottom-width:4px}
+.top img.logoR{height:56px;width:auto;order:3}
+.plate{background:#fff;border-radius:12px;padding:5px 12px;display:flex;align-items:center;box-shadow:0 0 0 3px var(--brand)}
+.plate img{height:44px;width:auto;display:block}
+.ttl h1{font-family:"Archivo Black",var(--font);font-weight:400;font-size:22px;letter-spacing:-.01em}
+.user{order:2}
+.tbtn-lima{background:var(--brand);border-color:var(--brand);color:var(--navy2);font-weight:700}
+.tbtn-lima:hover{background:#d6e009}
+main{max-width:1500px;padding-top:18px}
+.g{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,252px);gap:14px}
+.b{all:unset;box-sizing:border-box;background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(5,89,47,.12);border:1px solid var(--border);position:relative;min-width:0}
+button.b{cursor:pointer;transition:transform .15s,box-shadow .15s}
+button.b:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(5,89,47,.2)}
+button.b:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.b.big{grid-column:1/3;grid-row:1/3;border-radius:28px 28px 28px 8px}.b.wd{grid-column:3/5}
+.art{flex:1;min-height:0;background:linear-gradient(160deg,#eaf8e5,#cfeac5)}.b.big .art{background:linear-gradient(160deg,#f4fcf1,#d6efcc)}
+.bt{display:flex;gap:10px;align-items:center;padding:11px 14px;background:#fff;text-align:left}
+.bi{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px var(--brand)}
+.bt b{display:block;font-size:13.5px;font-weight:700}.bt span{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px;line-height:1.3}
+.big .bt b{font-family:"Archivo Black",var(--font);font-weight:400;font-size:21px;letter-spacing:-.01em}.big .bt span{font-size:13px}.big .bi{width:44px;height:44px}
+.b.soon .art{filter:saturate(.55);opacity:.85}
+.b.soon em{position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:700;background:rgba(255,255,255,.92);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 10px}
+button.b em{display:none}
+.b:not(.soon):not(.ft)::after{content:"Disponible";position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;background:var(--ok-bg);color:var(--ok);border-radius:999px;padding:2px 10px}
+.ft{background:var(--navy);color:#fff;padding:18px;justify-content:center;border:0}.fd{font-family:"Archivo Black",var(--font);font-size:22px;color:var(--brand);line-height:1.1}
+.ft p{margin:10px 0;font-size:12.5px;line-height:1.5;color:#d6efd8}.fl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px}
+.fl i{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(232,242,10,.3)}
+@media (max-width:1100px){.g{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:210px}.b.big{grid-column:1/3;grid-row:auto}.b.wd{grid-column:1/3}.ft{grid-column:1/3}}
+@media (max-width:560px){.g{grid-template-columns:1fr;grid-auto-rows:auto}.art{min-height:170px}.b.big .art{min-height:220px}.user{flex-wrap:wrap;font-size:12px}.b.big,.b.wd,.ft{grid-column:auto}.top img.logoR{display:none}.plate img{height:34px}.ttl h1{font-size:16px}}
+@media (prefers-reduced-motion:reduce){button.b{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="plate"><img src="../assets/tema-lipu/logo-lipu-color.png" alt="LiPU by Traxión"></div>
+  <div class="ttl"><h1>Portal de Inteligencia de Negocio</h1><small>Lipu Monterrey</small></div>
+  <div class="user" id="userBox" hidden><span id="who"></span><button class="tbtn tbtn-lima" id="btnPass" type="button">Cambiar contraseña</button><button class="tbtn" id="btnOut" type="button">Cerrar sesión</button></div>
+  <img class="logoR" src="../assets/tema-lipu/logo-derecho.png" alt="LiPU">
+</header>
+<section class="auth" id="auth" hidden>
+  <form class="abox" id="fLogin">
+    <h2>Iniciar sesión</h2>
+    <p>Portal privado de Lipu Monterrey. Solo entran las cuentas invitadas.</p>
+    <label for="lEmail">Correo<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label for="lPass">Contraseña<input id="lPass" type="password" autocomplete="current-password" required></label>
+    <div class="msg" id="lMsg" hidden></div>
+    <button class="pbtn" type="submit" id="lBtn">Entrar</button>
+    <button class="lnk" type="button" id="lForgot">¿Olvidaste tu contraseña? Te enviamos un enlace</button>
+  </form>
+  <form class="abox" id="fPass" hidden>
+    <h2>Crea tu contraseña</h2>
+    <p id="pTxt">Escribe la contraseña con la que entrarás al portal (mínimo 8 caracteres).</p>
+    <label for="pNew">Nueva contraseña<input id="pNew" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label for="pNew2">Repite la contraseña<input id="pNew2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="msg" id="pMsg" hidden></div>
+    <button class="pbtn" type="submit" id="pBtn">Guardar contraseña</button>
+    <button class="lnk" type="button" id="pCancel" hidden>Cancelar y volver a los tableros</button>
+  </form>
+</section>
+<main id="app" hidden><div class="g"><button class="b big" type="button" data-trx-modal="../descansos/" data-trx-slug="Descansos" data-trx-title="Descansos y horas laboradas"><div class="art"><svg viewBox="0 0 330 236" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><rect x="9" y="10" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="33" y="10" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="57" y="10" width="18" height="18" rx="3" fill="#f0a830"/><rect x="81" y="10" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="105" y="10" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="129" y="10" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="153" y="10" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="177" y="10" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="201" y="10" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="225" y="10" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="249" y="10" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="273" y="10" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="297" y="10" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="9" y="34" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="33" y="34" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="57" y="34" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="81" y="34" width="18" height="18" rx="3" fill="#e0533f"/><rect x="105" y="34" width="18" height="18" rx="3" fill="#e0533f"/><rect x="129" y="34" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="153" y="34" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="177" y="34" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="201" y="34" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="225" y="34" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="249" y="34" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="273" y="34" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="297" y="34" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="9" y="58" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="33" y="58" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="57" y="58" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="81" y="58" width="18" height="18" rx="3" fill="#f0a830"/><rect x="105" y="58" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="129" y="58" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="153" y="58" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="177" y="58" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="201" y="58" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="225" y="58" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="249" y="58" width="18" height="18" rx="3" fill="#e0533f"/><rect x="273" y="58" width="18" height="18" rx="3" fill="#e0533f"/><rect x="297" y="58" width="18" height="18" rx="3" fill="#f0a830"/><rect x="9" y="82" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="33" y="82" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="57" y="82" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="81" y="82" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="105" y="82" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="129" y="82" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="153" y="82" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="177" y="82" width="18" height="18" rx="3" fill="#f0a830"/><rect x="201" y="82" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="225" y="82" width="18" height="18" rx="3" fill="#e0533f"/><rect x="249" y="82" width="18" height="18" rx="3" fill="#f0a830"/><rect x="273" y="82" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="297" y="82" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="9" y="106" width="18" height="18" rx="3" fill="#f0a830"/><rect x="33" y="106" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="57" y="106" width="18" height="18" rx="3" fill="#e0533f"/><rect x="81" y="106" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="105" y="106" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="129" y="106" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="153" y="106" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="177" y="106" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="201" y="106" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="225" y="106" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="249" y="106" width="18" height="18" rx="3" fill="#e0533f"/><rect x="273" y="106" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="297" y="106" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="9" y="130" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="33" y="130" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="57" y="130" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="81" y="130" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="105" y="130" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="129" y="130" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="153" y="130" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="177" y="130" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="201" y="130" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="225" y="130" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="249" y="130" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="273" y="130" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="297" y="130" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="9" y="154" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="33" y="154" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="57" y="154" width="18" height="18" rx="3" fill="#e0533f"/><rect x="81" y="154" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="105" y="154" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="129" y="154" width="18" height="18" rx="3" fill="#f0a830"/><rect x="153" y="154" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="177" y="154" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="201" y="154" width="18" height="18" rx="3" fill="#f0a830"/><rect x="225" y="154" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="249" y="154" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="273" y="154" width="18" height="18" rx="3" fill="#e0533f"/><rect x="297" y="154" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="9" y="178" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="33" y="178" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="57" y="178" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="81" y="178" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="105" y="178" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="129" y="178" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="153" y="178" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="177" y="178" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="201" y="178" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="225" y="178" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="249" y="178" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="273" y="178" width="18" height="18" rx="3" fill="#e0533f"/><rect x="297" y="178" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="9" y="202" width="18" height="18" rx="3" fill="#8fd18a"/><rect x="33" y="202" width="18" height="18" rx="3" fill="#f0a830"/><rect x="57" y="202" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="81" y="202" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="105" y="202" width="18" height="18" rx="3" fill="#f0a830"/><rect x="129" y="202" width="18" height="18" rx="3" fill="#f0a830"/><rect x="153" y="202" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="177" y="202" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="201" y="202" width="18" height="18" rx="3" fill="#3fa35a"/><rect x="225" y="202" width="18" height="18" rx="3" fill="#e0533f"/><rect x="249" y="202" width="18" height="18" rx="3" fill="#cfe9c8"/><rect x="273" y="202" width="18" height="18" rx="3" fill="#e0533f"/><rect x="297" y="202" width="18" height="18" rx="3" fill="#f0a830"/></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></div><div><b>Descansos y horas laboradas</b><span>Días sin descanso, horas por día y riesgo de somnolencia</span></div></div></button><button class="b " type="button" data-trx-modal="../expediente/" data-trx-slug="Expediente" data-trx-title="Expediente de operador"><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><rect x="62" y="14" width="136" height="82" rx="10" fill="#fff" stroke="#b9d9ae" stroke-width="2"/><circle cx="92" cy="45" r="13" fill="#066a38"/><path d="M74 78 q18 -22 36 0Z" fill="#066a38"/><rect x="120" y="30" width="62" height="7" rx="3" fill="#c3dfb9"/><rect x="120" y="45" width="44" height="7" rx="3" fill="#c3dfb9"/><rect x="120" y="60" width="52" height="7" rx="3" fill="#c3dfb9"/><circle cx="130" cy="82" r="5" fill="#15803d"/><circle cx="146" cy="82" r="5" fill="#d97706"/><circle cx="162" cy="82" r="5" fill="#e53e3e"/></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M15 10h3M15 13h3"/></svg></div><div><b>Expediente de operador</b><span>Ficha de seguridad por operador y por planta</span></div></div></button><div class="b soon "><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><g fill="none" stroke-width="15" stroke-linecap="butt"><path d="M60,96 A70,70 0 0 1 95,35" stroke="#15803d"/><path d="M95,35 A70,70 0 0 1 165,35" stroke="#f0a830"/><path d="M165,35 A70,70 0 0 1 200,96" stroke="#e0533f"/></g><line x1="130" y1="96" x2="150" y2="48" stroke="#0d2219" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="96" r="8" fill="#066a38"/></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><b>Score de seguridad</b><span>Eventos de manejo por operador y unidad</span></div><em>Próximamente</em></div></div><div class="b soon "><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><polygon points="130,104 40,8 220,8" fill="#e8f20a" opacity=".38"/><polygon points="62,110 112,24 148,24 198,110" fill="#0d2219"/><line x1="130" y1="110" x2="130" y2="24" stroke="#e8f20a" stroke-width="3" stroke-dasharray="9 7"/><polygon points="130,10 144,34 116,34" fill="#e8f20a" stroke="#0d2219" stroke-width="2.5"/><text x="130" y="31" text-anchor="middle" font-family="Archivo Black" font-size="15" fill="#0d2219">!</text></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></div><div><b>Score ADAS</b><span>Alertas de cámara por semana y conductor</span></div><em>Próximamente</em></div></div><div class="b soon "><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><rect x="112" y="0" width="38" height="110" fill="#0d2219"/><g stroke="#7f9b8a" stroke-width="3"><line x1="0" y1="52" x2="260" y2="52"/><line x1="0" y1="66" x2="260" y2="66"/></g><rect x="4" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="21" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="38" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="55" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="72" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="89" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="106" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="123" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="140" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="157" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="174" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="191" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="208" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="225" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="242" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="259" y="47" width="6" height="24" fill="#9cb3a3"/><rect x="104" y="22" width="52" height="6" rx="3" fill="#e53e3e"/><rect x="120" y="22" width="10" height="6" fill="#fff"/><rect x="138" y="22" width="10" height="6" fill="#fff"/><circle cx="196" cy="30" r="11" fill="#e8f20a"/><circle cx="196" cy="30" r="4" fill="#05592f"/></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l-2 2M15 20l2 2M9 13h.01M15 13h.01"/></svg></div><div><b>Cruces de ferrocarril</b><span>Altos, cumplimiento y mapa de cruces</span></div><em>Próximamente</em></div></div><div class="b soon "><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><rect x="48" y="8" width="38" height="96" rx="12" fill="#0d2219"/><circle cx="67" cy="30" r="11" fill="#6a2b25"/><circle cx="67" cy="56" r="11" fill="#6a5a25"/><circle cx="67" cy="82" r="11" fill="#4ade80"/><circle cx="67" cy="82" r="17" fill="#4ade80" opacity=".25"/><rect x="108" y="26" width="120" height="10" rx="5" fill="#c3dfb9"/><rect x="108" y="26" width="92" height="10" rx="5" fill="#15803d"/><rect x="108" y="52" width="120" height="10" rx="5" fill="#c3dfb9"/><rect x="108" y="52" width="58" height="10" rx="5" fill="#d97706"/><rect x="108" y="78" width="120" height="10" rx="5" fill="#c3dfb9"/><rect x="108" y="78" width="30" height="10" rx="5" fill="#e53e3e"/></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg></div><div><b>Score operativo</b><span>Semáforo de seguimiento día a día</span></div><em>Próximamente</em></div></div><div class="b soon "><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" aria-hidden="true"><rect x="34" y="66" width="18" height="34" rx="3" fill="#066a38"/><rect x="62" y="48" width="18" height="52" rx="3" fill="#066a38"/><rect x="90" y="56" width="18" height="44" rx="3" fill="#066a38"/><rect x="118" y="34" width="18" height="66" rx="3" fill="#066a38"/><rect x="146" y="42" width="18" height="58" rx="3" fill="#066a38"/><rect x="174" y="24" width="18" height="76" rx="3" fill="#066a38"/><rect x="202" y="10" width="18" height="90" rx="3" fill="#e8f20a"/><polyline points="43,62 71,46 99,54 127,34 155,40 183,22 211,10" fill="none" stroke="#0d2219" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9M10 19V5M15 19v-8M20 19V8"/></svg></div><div><b>Uso DMAS</b><span>Logueo por operador, unidad y semana</span></div><em>Próximamente</em></div></div><div class="b soon "><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" aria-hidden="true"><rect x="30" y="20" width="26" height="78" rx="3" fill="#066a38"/><rect x="62" y="20" width="26" height="22" rx="3" fill="#e0533f"/><rect x="94" y="42" width="26" height="18" rx="3" fill="#d97706"/><rect x="126" y="60" width="26" height="14" rx="3" fill="#3b7d25"/><rect x="158" y="20" width="26" height="54" rx="3" fill="#0f7a44"/><g transform="translate(196,44)"><path d="M0,6 H34 V36 H0Z M34,16 H48 L56,26 V36 H34" fill="#fff" stroke="#066a38" stroke-width="3"/><circle cx="12" cy="40" r="6" fill="#0d2219"/><circle cx="46" cy="40" r="6" fill="#0d2219"/></g></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div><div><b>Flota y carta operativa</b><span>Integración de flota, taller y contrato</span></div><em>Próximamente</em></div></div><div class="b soon "><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" aria-hidden="true"><path d="M58,100 A72,72 0 0 1 202,100" fill="none" stroke="#c3dfb9" stroke-width="14"/><path d="M58,100 A72,72 0 0 1 96,38" fill="none" stroke="#15803d" stroke-width="14"/><line x1="130" y1="100" x2="100" y2="50" stroke="#0d2219" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="100" r="8" fill="#066a38"/><path d="M200,22 q8,12 0,18 q-8,-6 0,-18Z" fill="#ea580c"/><path d="M222,36 q6,9 0,13 q-6,-4 0,-13Z" fill="#ea580c" opacity=".6"/></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h13M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 8h5"/></svg></div><div><b>Ralentí</b><span>Tiempo en ralentí por operador y unidad</span></div><em>Próximamente</em></div></div><div class="b soon wd"><div class="art"><svg viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><rect x="40" y="62" width="48" height="38" rx="4" fill="#c4cdd2"/><rect x="106" y="40" width="48" height="60" rx="4" fill="#e8c420"/><rect x="172" y="74" width="48" height="26" rx="4" fill="#c98a4b"/><circle cx="64" cy="48" r="11" fill="#c4cdd2"/><circle cx="130" cy="26" r="11" fill="#e8c420"/><circle cx="196" cy="60" r="11" fill="#c98a4b"/><text x="64" y="52" text-anchor="middle" font-family="Archivo Black" font-size="12" fill="#0d2219">2</text><text x="130" y="30" text-anchor="middle" font-family="Archivo Black" font-size="12" fill="#0d2219">1</text><text x="196" y="64" text-anchor="middle" font-family="Archivo Black" font-size="12" fill="#0d2219">3</text></svg></div><div class="bt"><div class="bi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><path d="M8 16l4-5 3 3 5-7"/></svg></div><div><b>Indicadores LIPU Monterrey</b><span>Ligas, ranking de plantas y clientes</span></div><em>Próximamente</em></div></div><div class="b ft"><div class="fd">Datos al corte</div><p>Cada indicador muestra la fecha y hora de su última carga. La información se mide a día vencido.</p><div class="fl"><i></i>Se actualiza con cada carga</div></div></div></main>
+<footer>LIPU MONTERREY CONFIDENCIAL</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <div class="mhead">
+      <h4 id="mTitle">Tablero</h4>
+      <a class="tbtn" id="mNew" href="#" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a>
+      <button class="tbtn" id="mMax" type="button">⤢ Ampliar</button>
+      <button class="tbtn" id="mClose" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="mwrap" id="mWrap"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const msg = (el, txt, ok) => { el.hidden = !txt; el.textContent = txt || ""; el.className = "msg " + (ok ? "ok" : "err"); };
+const hashType = (location.hash.match(/type=([a-z]+)/) || [])[1] || "";
+let needPass = hashType === "invite" || hashType === "recovery";
+function show(state, u){
+  $("#auth").hidden = state === "app"; $("#app").hidden = state !== "app"; $("#userBox").hidden = state !== "app";
+  $("#fLogin").hidden = state !== "login"; $("#fPass").hidden = state !== "pass";
+  if (u) $("#who").textContent = u.email;
+  $("#pCancel").hidden = !(state === "pass" && !needPass);
+  if (state === "pass" && !needPass) $("#pTxt").textContent = "Escribe tu nueva contraseña (mínimo 8 caracteres). Úsala desde tu próximo inicio de sesión.";
+  else if (state === "pass" && u && debeCambiar(u)) $("#pTxt").textContent = "Por seguridad debes cambiar tu contraseña temporal antes de continuar (mínimo 8 caracteres).";
+  else if (state === "pass") $("#pTxt").textContent = hashType === "invite" ? `Bienvenido${u ? ", " + u.email : ""}. Crea la contraseña con la que entrarás al portal (mínimo 8 caracteres).` : "Escribe tu nueva contraseña (mínimo 8 caracteres).";
+}
+function debeCambiar(u){return !!(u&&u.user_metadata&&u.user_metadata.must_change_password===true);}
+async function boot(){
+  let sb; try { sb = LIPU.sb(); } catch(e){ show("login"); msg($("#lMsg"), e.msg); return; }
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === "PASSWORD_RECOVERY") { needPass = true; show("pass", s && s.user); } if (ev === "SIGNED_OUT") show("login"); });
+  const s = await LIPU.session();
+  if (s && debeCambiar(s.user)) needPass = true;
+  if (s && needPass) return show("pass", s.user);
+  if (s) return show("app", s.user);
+  if ((location.hash || "").includes("error")) { const d = decodeURIComponent((location.hash.match(/error_description=([^&]+)/) || [])[1] || "").replace(/\+/g, " "); show("login"); msg($("#lMsg"), `El enlace ya no es válido (${d || "expirado"}). Pide uno nuevo con «¿Olvidaste tu contraseña?».`); return; }
+  show("login");
+}
+$("#fLogin").addEventListener("submit", async e => { e.preventDefault(); $("#lBtn").disabled = true; msg($("#lMsg"), "");
+  const { data, error } = await LIPU.sb().auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
+  $("#lBtn").disabled = false;
+  if (error) return msg($("#lMsg"), /invalid/i.test(error.message) ? "Correo o contraseña incorrectos." : error.message);
+  if (debeCambiar(data.user)) { needPass = true; return show("pass", data.user); }
+  show("app", data.user); });
+$("#lForgot").addEventListener("click", async () => { const em = $("#lEmail").value.trim(); if (!em) return msg($("#lMsg"), "Escribe tu correo arriba y vuelve a pulsar este enlace.");
+  const { error } = await LIPU.sb().auth.resetPasswordForEmail(em, { redirectTo: LIPU.CFG.portal });
+  msg($("#lMsg"), error ? `No se pudo enviar el correo: ${error.message}` : `Si ${em} tiene acceso, le llegará un enlace para crear una contraseña nueva.`, !error); });
+$("#fPass").addEventListener("submit", async e => { e.preventDefault(); const a = $("#pNew").value, b = $("#pNew2").value;
+  if (a !== b) return msg($("#pMsg"), "Las contraseñas no coinciden.");
+  $("#pBtn").disabled = true; const { data, error } = await LIPU.sb().auth.updateUser({ password: a, data: { must_change_password: false } }); $("#pBtn").disabled = false;
+  if (error) return msg($("#pMsg"), error.message);
+  needPass = false; history.replaceState(null, "", location.pathname); show("app", data.user); });
+$("#btnPass").addEventListener("click", async () => { $("#pNew").value = ""; $("#pNew2").value = ""; msg($("#pMsg"), ""); show("pass", await LIPU.user()); $("#userBox").hidden = false; });
+$("#pCancel").addEventListener("click", async () => show("app", await LIPU.user()));
+$("#btnOut").addEventListener("click", async () => { await LIPU.sb().auth.signOut(); show("login"); });
+/* Modal con iframe: se destruye al cerrar */
+function openDash(btn){
+  const url = btn.dataset.trxModal;
+  $("#mTitle").textContent = btn.dataset.trxTitle; $("#mNew").href = url;
+  $("#mWrap").innerHTML = `<div class="loader" id="ld"><div class="spin"></div>Cargando ${btn.dataset.trxTitle}…</div>`;
+  const f = document.createElement("iframe"); f.src = url; f.title = btn.dataset.trxTitle; f.onload = () => { const l = $("#ld"); if (l) l.remove(); };
+  $("#mWrap").appendChild(f); $("#modal").hidden = false;
+}
+function closeDash(){ $("#modal").hidden = true; $("#modal").classList.remove("max"); $("#mWrap").innerHTML = ""; }
+document.querySelectorAll("[data-trx-modal]").forEach(b => b.addEventListener("click", () => openDash(b)));
+$("#mClose").addEventListener("click", closeDash);
+$("#mMax").addEventListener("click", () => $("#modal").classList.toggle("max"));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden) closeDash(); });
+boot();
+</script>
+</body>
+</html>
