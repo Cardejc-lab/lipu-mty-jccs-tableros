@@ -356,7 +356,7 @@ body{margin:0;background:#d9f3d0}
 </div>
 <div class='ov' id='g-ov' hidden><div class='dlg'><div class='dh'><h3 id='g-t'></h3><button class='btn sec' id='g-x' type='button'>Cerrar</button></div><div id='g-b'></div></div></div>
 
-<div id='dm_mm'><div class='box'><div class='hd'><b id='dm_mm_t'>Mapa</b><button class='ld-btn' id='dm_mm_x' type='button'>Cerrar</button></div><div class='lg'><span><i style='background:#16a34a'></i>Inicio (I)</span><span><i style='background:#e53e3e'></i>Fin (F)</span><span><i style='background:#2563eb'></i>Logueado por él</span><span><i style='background:#94a3b8'></i>Logueó otro</span><span><i style='background:#b42318'></i><b>Sin logueo en rojo</b> (asumido a él o unidad sin operador)</span><span style='margin-left:auto'><em>Línea = ruta estimada por calles entre inicio y fin (no es el rastro GPS)</em></span></div><div class='bd'><div id='dm_map'></div><div id='dm_side'></div></div></div></div>
+<div id='dm_mm'><div class='box'><div class='hd'><b id='dm_mm_t'>Mapa</b><button class='ld-btn' id='dm_mm_x' type='button'>Cerrar</button></div><div class='lg'><span><i style='background:#16a34a'></i>Inicio (I)</span><span><i style='background:#e53e3e'></i>Fin (F)</span><span><i style='background:#2563eb'></i>Logueado por él</span><span><i style='background:#94a3b8'></i>Logueó otro</span><span><i style='background:#b42318'></i><b>Sin logueo en rojo</b> (asumido a él o unidad sin operador)</span><span style='margin-left:auto'><em>Línea = ruta inferida por calles con inicio, fin y los eventos GPS del vehículo (puntos blancos); no es el rastro completo</em></span></div><div class='bd'><div id='dm_map'></div><div id='dm_side'></div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -707,7 +707,7 @@ function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)r
  const place=(u,la,lo)=>u?u:(ok(la,lo)?la.toFixed(4)+', '+lo.toFixed(4):'sin dato');
  side.replaceChildren();
  const sh=document.createElement('div');sh.className='sh';sh.innerHTML='<span>Viajes (clic para aislar)</span>';const bt=document.createElement('button');bt.type='button';bt.textContent='Ver todos';bt.onclick=()=>sel(-1);sh.appendChild(bt);side.appendChild(sh);
- const sel=(i)=>{cur=i;TRL.forEach((o,j)=>{const on=i<0||i===j;if(o.line&&o.line.setStyle)o.line.setStyle({opacity:on?(i===j?1:.85):.12,weight:i===j?7:(o.routed?5:3)});o.pins.forEach((m)=>m.setOpacity(on?1:.15));o.el.classList.toggle('sel',i===j);});
+ const sel=(i)=>{cur=i;TRL.forEach((o,j)=>{const on=i<0||i===j;if(o.line&&o.line.setStyle)o.line.setStyle({opacity:on?(i===j?1:.85):.12,weight:i===j?7:(o.routed?5:3)});o.pins.forEach((m)=>m.setOpacity(on?1:.15));o.dots.forEach((m)=>m.setStyle({opacity:on?1:.15,fillOpacity:on?1:.15}));o.el.classList.toggle('sel',i===j);});
   const pts=i>=0?TRL[i].pts:TRL.reduce((a,o)=>a.concat(o.pts),[]);if(pts.length)DMMAP.fitBounds(pts,{padding:[50,50],maxZoom:16});if(i>=0){TRL[i].geo.slice().reverse().forEach((g)=>dmGeoPrio(g[0],g[1]));TRL[i].el.scrollIntoView({block:'nearest'});}};
  ts.forEach((t,i)=>{const k=dmKind(t,op),rojo=(k==='asu'||k==='sin'),col=rojo?'#b42318':DMC[k];const n=i+1;
   const quien=(k==='own'?'Logueado por él':k==='asu'?'Asumido a él (nadie logueado)':k==='otro'?'Logueó '+(t.nombre||t.nom):'Unidad sin operador')+' · '+(DME[t.est]||t.est);
@@ -715,12 +715,20 @@ function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)r
   const el=document.createElement('div');const chico=!(t.kmn>3);el.className='dmv'+(rojo?' rojo':'')+(chico?' chico':'');el.style.borderLeftColor=col;
   el.innerHTML='<span class="n">'+n+'</span><b>'+hh(t.ini)+' → '+hh(t.fin)+'</b> · '+F1.format(t.kmn)+' km'+(chico?' <em style="color:#5f7a68">(menos de 3 km: no cuenta para la política)</em>':'')+'<span class="u"><b>Salió de:</b> <span class="gi">'+dmEsc(place(t.ubic_ini,t.lat_ini,t.lon_ini))+'</span></span><span class="u"><b>Llegó a:</b> <span class="gf">'+dmEsc(place(t.ubic_fin,t.lat_fin,t.lon_fin))+'</span></span><span class="q">'+(rojo?'SIN LOGUEO · ':'')+dmEsc(quien)+'</span>';
   el.onclick=()=>sel(cur===i?-1:i);side.appendChild(el);
-  const o={el,pins:[],pts:[],line:null,routed:false};TRL.push(o);
+  const o={el,pins:[],dots:[],pts:[],line:null,routed:false};TRL.push(o);
   const a=ok(t.lat_ini,t.lon_ini),b=ok(t.lat_fin,t.lon_fin);o.geo=[];
   if(a&&!t.ubic_ini){o.geo.push([t.lat_ini,t.lon_ini]);dmGeo(t.lat_ini,t.lon_ini,(x)=>{const q=el.querySelector('.gi');if(q)q.textContent=x;});}
   if(b&&!t.ubic_fin){o.geo.push([t.lat_fin,t.lon_fin]);dmGeo(t.lat_fin,t.lon_fin,(x)=>{const q=el.querySelector('.gf');if(q)q.textContent=x;});}
-  if(a&&b){o.line=L.polyline([[t.lat_ini,t.lon_ini],[t.lat_fin,t.lon_fin]],{color:col,weight:3,opacity:.5,dashArray:'4 8'}).addTo(DMLAY);
-   const tok=DMGEN;fetch('https://router.project-osrm.org/route/v1/driving/'+t.lon_ini+','+t.lat_ini+';'+t.lon_fin+','+t.lat_fin+'?overview=full&geometries=geojson').then((r)=>r.json()).then((j)=>{if(tok!==DMGEN||!j.routes||!j.routes[0])return;const rt=j.routes[0];const km=rt.distance/1000;DMLAY.removeLayer(o.line);o.line=L.geoJSON(rt.geometry,{style:{color:col,weight:5,opacity:.85}}).bindPopup(info+'<br><i>Ruta estimada por calles: '+F1.format(km)+' km (real: '+F1.format(t.kmn)+' km)'+(t.kmn>km*1.6?' · el viaje real fue más largo que la ruta directa':'')+'</i>').addTo(DMLAY);o.line.bringToBack();o.routed=true;if(cur>=0)sel(cur);}).catch(()=>{});}
+  const P=(t.puntos||'').split(';').filter(Boolean).map((x)=>{const q=x.split('|');return {h:q[0],la:+q[1],lo:+q[2],tp:q[3]||'Evento'};}).filter((q)=>ok(q.la,q.lo));
+  const circ=a&&b&&Math.abs(t.lat_ini-t.lat_fin)<0.003&&Math.abs(t.lon_ini-t.lon_fin)<0.003;
+  let wp=[];if(a)wp.push([t.lat_ini,t.lon_ini]);
+  P.forEach((q)=>{const l=wp[wp.length-1];if(!l||Math.abs(l[0]-q.la)+Math.abs(l[1]-q.lo)>0.0012)wp.push([q.la,q.lo]);});
+  if(b){const l=wp[wp.length-1];if(!l||wp.length<2||Math.abs(l[0]-t.lat_fin)+Math.abs(l[1]-t.lon_fin)>0.0012)wp.push([t.lat_fin,t.lon_fin]);else wp[wp.length-1]=[t.lat_fin,t.lon_fin];}
+  if(wp.length>25){const w2=[];for(let k=0;k<25;k++)w2.push(wp[Math.round(k*(wp.length-1)/24)]);wp=w2;}
+  el.insertAdjacentHTML('beforeend','<span class="u"><b>Puntos intermedios:</b> '+(P.length?P.length+' evento(s) con GPS':'ninguno')+(circ?' · <b style="color:#b42318">terminó donde empezó</b>'+(P.length?'':' (no hay forma de inferir el camino)'):'')+'</span>');
+  P.forEach((q)=>{const c=L.circleMarker([q.la,q.lo],{radius:5,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(info+'<br><b>'+q.h.slice(0,5)+'</b> · '+dmEsc(q.tp)).addTo(DMLAY);c.on('click',()=>sel(i));o.dots.push(c);});
+  if(a&&b){o.line=L.polyline(wp,{color:col,weight:3,opacity:.5,dashArray:'4 8'}).addTo(DMLAY);
+   const tok=DMGEN;fetch('https://router.project-osrm.org/route/v1/driving/'+wp.map((w)=>w[1]+','+w[0]).join(';')+'?overview=full&geometries=geojson').then((r)=>r.json()).then((j)=>{if(tok!==DMGEN||!j.routes||!j.routes[0])return;const rt=j.routes[0];const km=rt.distance/1000;DMLAY.removeLayer(o.line);o.line=L.geoJSON(rt.geometry,{style:{color:col,weight:5,opacity:.85}}).bindPopup(info+'<br><i>Ruta inferida '+(P.length?'con '+P.length+' punto(s) de eventos':'solo con inicio y fin')+': '+F1.format(km)+' km (real: '+F1.format(t.kmn)+' km)'+(t.kmn>km*1.6?' · el viaje real fue más largo: faltan puntos para ver el camino completo':'')+'</i>').addTo(DMLAY);o.line.bringToBack();o.routed=true;if(cur>=0)sel(cur);}).catch(()=>{});}
   const pin=(la,lo,txt,bg)=>{o.pts.push([la,lo]);const m=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="dm_pin" style="background:'+bg+'">'+txt+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(info).addTo(DMLAY);m.on('click',()=>sel(i));o.pins.push(m);};
   if(a)pin(t.lat_ini,t.lon_ini,n+'I','#16a34a');if(b)pin(t.lat_fin,t.lon_fin,n+'F','#e53e3e');});
  setTimeout(()=>{DMMAP.invalidateSize();const all=TRL.reduce((x,o)=>x.concat(o.pts),[]);if(all.length)DMMAP.fitBounds(all,{padding:[30,30],maxZoom:15});else{DMMAP.setView([25.68,-100.31],9);L.popup().setLatLng([25.68,-100.31]).setContent('Estos viajes no traen coordenadas').openOn(DMMAP);}},60);}
