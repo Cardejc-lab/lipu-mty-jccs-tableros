@@ -357,7 +357,7 @@ function wk(w){return 'S'+String(w).slice(4);}
 function TX(svg,x,y,txt,an,c,sz){var t=S('text',{x:x,y:y,'text-anchor':an||'middle','font-size':sz||10,fill:c||'#5f7a68'});t.textContent=txt;svg.appendChild(t);}
 function mk(box,H){var W=Math.max(300,box.clientWidth||560);var svg=S('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',height:H,role:'img'});box.appendChild(svg);return {svg:svg,W:W,H:H};}
 function legend(box,items){var d=E('p','note');items.forEach(function(i){var s=E('span',null,'● '+i[0]+'   ');s.style.color=i[1];d.appendChild(s);});box.appendChild(d);}
-function lineChart(box,series,thr,hl){var c=mk(box,220),svg=c.svg,W=c.W,H=c.H,m={l:34,r:10,t:10,b:30},sems=[];
+function lineChart(box,series,thr,hl,onpt){var c=mk(box,220),svg=c.svg,W=c.W,H=c.H,m={l:34,r:10,t:10,b:30},sems=[];
 series.forEach(function(s){s.pts.forEach(function(p){if(sems.indexOf(p[0])<0){sems.push(p[0]);}});});sems.sort();
 function X(i){return sems.length<2?(m.l+(W-m.l-m.r)/2):m.l+i*(W-m.l-m.r)/(sems.length-1);}
 function Y(v){return m.t+(100-Math.max(0,Math.min(100,v)))*(H-m.t-m.b)/100;}
@@ -365,7 +365,7 @@ function Y(v){return m.t+(100-Math.max(0,Math.min(100,v)))*(H-m.t-m.b)/100;}
 sems.forEach(function(s,i){TX(svg,X(i),H-m.b+16,wk(s));});
 thr.forEach(function(th){svg.appendChild(S('line',{x1:m.l,x2:W-m.r,y1:Y(th.v),y2:Y(th.v),stroke:th.c,'stroke-dasharray':'5 4'}));TX(svg,W-m.r,Y(th.v)-3,th.l,'end',th.c);});
 series.forEach(function(s){var d=s.pts.map(function(p,j){return (j?'L':'M')+X(sems.indexOf(p[0]))+' '+Y(p[1]);}).join(' ');svg.appendChild(S('path',{d:d,fill:'none',stroke:s.color,'stroke-width':2}));
-s.pts.forEach(function(p,j){var h=hl&&j>=s.pts.length-hl;var ci=S('circle',{cx:X(sems.indexOf(p[0])),cy:Y(p[1]),r:h?5:3.5,fill:h?'#b42318':s.color});var t=S('title',{});t.textContent=s.name+' '+wk(p[0])+': '+nf.format(p[1]);ci.appendChild(t);svg.appendChild(ci);});});
+s.pts.forEach(function(p,j){var h=hl&&j>=s.pts.length-hl;var ci=S('circle',{cx:X(sems.indexOf(p[0])),cy:Y(p[1]),r:h?5:3.5,fill:h?'#b42318':s.color});var t=S('title',{});t.textContent=s.name+' '+wk(p[0])+': '+nf.format(p[1])+(onpt?' · clic para ver eventos y métrica':'');ci.appendChild(t);svg.appendChild(ci);if(onpt){var hit=S('circle',{cx:X(sems.indexOf(p[0])),cy:Y(p[1]),r:10,fill:'transparent',style:'cursor:pointer'});hit.addEventListener('click',function(){onpt(s.name,p[0]);});var t2=S('title',{});t2.textContent=t.textContent;hit.appendChild(t2);svg.appendChild(hit);}});});
 legend(box,series.map(function(s){return [s.name,s.color];}));}
 function barChart(box,labels,groups,colors,names,lines){var c=mk(box,210),svg=c.svg,W=c.W,H=c.H,m={l:34,r:10,t:12,b:30},mx=1;
 groups.forEach(function(g){g.forEach(function(v){if(v>mx){mx=v;}});});(lines||[]).forEach(function(l){if(l.v>mx){mx=l.v;}});mx=mx*1.15;
@@ -384,9 +384,9 @@ var ser=[];if(vS.length){ser.push({name:'Seguridad',color:'#066a38',pts:vS});}if
 if(id==='5'){var act=(o.motivos||'').split('||').map(function(m){return m.split(' · ')[0];});var comp=[['1','Caída sostenida'],['2','Score bajo'],['3','Fatiga'],['4','Evento creciente'],['6','Cruce sin alto'],['10','Nuevo ingreso']];var n5=comp.filter(function(c){return act.indexOf(c[0])>=0;}).length;cap('La combinación se activa cuando 2 o más de estas señales están activas a la vez. En rojo, las que este operador tiene activas.');var c5=mk(box,120),sv=c5.svg,W5=c5.W,sp=(W5-40)/comp.length;comp.forEach(function(c,i){var on=act.indexOf(c[0])>=0,x=20+sp*i+sp/2;sv.appendChild(S('circle',{cx:x,cy:36,r:22,fill:on?'#b42318':'#e3efdd'}));TX(sv,x,42,c[0],'middle',on?'#fff':'#5f7a68',16);TX(sv,x,82,c[1],'middle','#0d2219',11);TX(sv,x,98,on?'ACTIVA':'no activa','middle',on?'#b42318':'#5f7a68',10);});box.appendChild(E('p',null,n5+' de 6 señales activas (mínimo 2 para la combinación).'));return;}
 if(id==='1'||id==='2'){
 if(id==='1'){cap('Cada punto es el score semanal (semanas con al menos 20 h). Los puntos rojos son las 3 últimas semanas: la señal se activa si bajan seguidas ≥8 puntos.');}
-if(id==='2'){cap('Score semanal contra su umbral: seguridad 85 y operativo/ADAS 70. La señal se activa si 3 de las últimas 4 semanas quedan por debajo.');}
+if(id==='2'){cap('Score semanal contra su umbral: seguridad 85 y operativo/ADAS 70. La señal se activa si 3 de las últimas 4 semanas quedan por debajo. Clic en un punto para ver los eventos y la métrica de esa semana.');}
 if(!ser.length){cap('Sin semanas válidas (mínimo 20 h) para graficar.');return;}
-lineChart(box,ser,id==='2'?[{v:85,c:'#066a38',l:'Umbral seguridad 85'},{v:70,c:'#b42318',l:'Umbral operativo/ADAS 70'}]:[],id==='1'?3:0);return;}
+lineChart(box,ser,id==='2'?[{v:85,c:'#066a38',l:'Umbral seguridad 85'},{v:70,c:'#b42318',l:'Umbral operativo/ADAS 70'}]:[],id==='1'?3:0,id==='2'?function(n,k){openApWk(o,n,k);}:null);return;}
 if(id==='10'){cap('Antigüedad contra el límite de 12 meses (menos de 6 meses pesa doble). En análisis previos, la mayoría de los accidentes ocurren en operadores de nuevo ingreso.');var am=AM(o.ant),c10=mk(box,70),sv=c10.svg,W10=c10.W,x0=60,w=W10-x0-60,mx=24,vv=am===null?0:Math.min(am,mx);sv.appendChild(S('rect',{x:x0,y:20,width:w,height:18,fill:'#e3efdd'}));sv.appendChild(S('rect',{x:x0,y:20,width:w*vv/mx,height:18,fill:am!==null&&am<12?'#b42318':'#15803d'}));[6,12].forEach(function(m){sv.appendChild(S('line',{x1:x0+w*m/mx,x2:x0+w*m/mx,y1:14,y2:44,stroke:'#b42318','stroke-width':2}));TX(sv,x0+w*m/mx,58,m+' meses','middle','#b42318');});TX(sv,x0-6,34,'Meses','end','#0d2219',12);TX(sv,x0+w+6,34,am===null?'S/D':nf.format(am),'start','#0d2219',12);return;}
 if(id==='3'){cap('Cada barra compara el valor actual con el límite que activa la señal (marca roja).');var c=mk(box,150),svg=c.svg,W=c.W;var it=[['Días de racha sin descanso',o.dr,10],['Noches cortas',o.dc,2],['Riesgo de somnolencia (0-100)',o.ds,55]];
 it.forEach(function(a,i){var y=18+i*44,mx=Math.max(a[2]*1.6,a[1]*1.1,1),x0=170,w=W-x0-50;TX(svg,0,y+12,a[0],'start','#0d2219',12);svg.appendChild(S('rect',{x:x0,y:y,width:w,height:18,fill:'#e3efdd'}));svg.appendChild(S('rect',{x:x0,y:y,width:w*a[1]/mx,height:18,fill:a[1]>=a[2]?'#b42318':'#15803d'}));svg.appendChild(S('line',{x1:x0+w*a[2]/mx,x2:x0+w*a[2]/mx,y1:y-4,y2:y+22,stroke:'#b42318','stroke-width':2}));TX(svg,x0+w*a[2]/mx,y-6,'límite '+a[2],'middle','#b42318');TX(svg,x0+w+6,y+13,nf.format(a[1]),'start','#0d2219',12);});return;}
@@ -475,7 +475,6 @@ card('Incidentes no responsables','8n',false,!INC_OK?'Pendiente de migrar a la b
 card('Incidentes responsables','8',false,!INC_OK?'Pendiente de migrar a la base. ▸ Clic para ver el detalle':(inc.length?inc.length+' registrado(s) · último: '+fd(inc.map(function(r){return r[0];}).sort().pop())+'. ▸ Clic para ver el detalle':'Sin incidentes responsables ligados a su nómina. ▸ Clic para ver el detalle'),openInc);
 card('Fallas de cabina atribuibles','9',false,!INC_OK?'Pendiente de migrar a la base. ▸ Clic para ver el detalle':(o.cab8?o.cab8+' en 8 semanas'+(o.cab8>=3?' (señal activa)':'')+'. ▸ Clic para ver el detalle':'Sin fallas de cabina atribuibles en 8 semanas. ▸ Clic para ver el detalle'),openCab);
 card('Score semanal contra meta','2',true);
-var apc=E('div','pl-card wide');apc.appendChild(E('h4',null,'Apertura de los scores · en qué está fallando'));var apv=E('div','viz');apc.appendChild(apv);R.appendChild(apc);loadAp(o,apv);
 card('Puntos de evento por hora','4');
 card('Fatiga y descansos','3');
 var nCru=(CRN[o.nomina]||[]).reduce(function(a,r){return a+r.k;},0);
@@ -553,53 +552,42 @@ bg.addEventListener('click',function(){var c=ly.classList.toggle('collapsed');bg
 
 /* ===== Ventana modal general ===== */
 
-var AP={};
+var AP={},APD={};
 var APS=[['ac','Aceleración brusca'],['fr','Frenado brusco'],['gi','Giro brusco'],['ve','Exceso de velocidad']];
 var APSV=[['g','grave',50],['m','media',25],['b','baja',5]];
 var APSEG=[];APS.forEach(function(t){APSV.forEach(function(v){APSEG.push([t[0]+'_'+v[0],t[1]+' · '+v[1],v[2]]);});});
 var APSO=[['punto_muerto','Manejo en punto muerto',50],['pedal_fondo','Aceleración agresiva con pedal a fondo',50],['rpm_sobre_verde','RPM sobre zona verde >30 s (alto consumo)',50],['acel_inmediata','Aceleración inmediata al encender',25],['torque_sobre_verde','Alta velocidad con bajo torque',25],['torque_bajo_verde','Alto torque a bajas RPM',25],['apagado_caliente','Apagado sin enfriar (<30 s)',25],['embrague_mov','Embrague >20 s a más de 30 km/h',25],['embrague_det','Embrague >30 s con vehículo detenido',25],['embrague_sobre','Inicio con embrague sobrecargado',25],['freno','Freno >10 s a más de 30 km/h',5]];
 var APAD=[['fcw','Colisión frontal (FCW)',10],['pcw','Colisión con peatón (PCW)',10],['fpw','Proximidad frontal (FPW)',5],['sda','Distancia de seguridad (SDA)',2],['ldw_izq','Salida de carril izquierda',1],['ldw_der','Salida de carril derecha',1]];
 function r1(x){return nf.format(Math.round(x*10)/10);}
-function apBlock(box,tt,meta,rowsDef,data,lipu,scFn,thr,note,kind){
-var wks=(data||[]).slice().sort(function(a,b){return String(a.k).localeCompare(String(b.k));});
-box.appendChild(E('h3',null,tt));
-if(!wks.length){box.appendChild(E('p','note','Sin datos de este score en las últimas 8 semanas.'));return;}
-var l4=wks.slice(-4),h4=0;l4.forEach(function(w){h4+=Number(w.h)||0;});
-var lh=lipu&&Number(lipu.h)>0?Number(lipu.h):0;
-var rows=rowsDef.map(function(d){var c=d[0],tot=0,sum8=0;l4.forEach(function(w){tot+=Number(w[c])||0;});wks.forEach(function(w){sum8+=Number(w[c])||0;});var per=h4>0?tot*100/h4:null,lp=lh>0?Number(lipu[c]||0)*100/lh:null;return {c:c,l:d[1],pe:d[2],tot:tot,sum8:sum8,pts:tot*d[2],per:per,lp:lp,rt:(per!==null&&lp>0)?per/lp:null};}).filter(function(r){return r.sum8>0;}).sort(function(a,b){return b.pts-a.pts||b.sum8-a.sum8;});
-var tp=0;rows.forEach(function(r){tp+=r.pts;});
-var z=E('div','ap-cz'+(tp>0?'':' ok'));
-if(tp>0){var m=rows[0],pc=Math.round(m.pts*100/tp);z.appendChild(E('b',null,'Principal causa: '));z.appendChild(document.createTextNode(m.l+' · '+pc+'% de sus puntos en las últimas 4 semanas ('+nf.format(m.tot)+' evento(s)'+(m.rt!==null?', '+r1(m.rt)+' veces el promedio LIPU':'')+').'+(rows[1]&&rows[1].pts>0?' Le sigue: '+rows[1].l+' ('+Math.round(rows[1].pts*100/tp)+'%).':'')));}
-else{z.appendChild(document.createTextNode('Sin eventos que resten puntos en las últimas 4 semanas.'));}
-box.appendChild(z);
-var wrap=E('div','ap-w'),t=E('table','ap-t'),tr=E('tr');
-['Concepto','Peso'].concat(wks.map(function(w){return wk(w.k);}),['Total 4 sem','Puntos 4 sem','% del total','Por 100 h','LIPU por 100 h','Veces LIPU']).forEach(function(h){tr.appendChild(E('th',null,h));});t.appendChild(tr);
-var rs=E('tr','sc');rs.appendChild(E('td',null,'Score de la semana'));rs.appendChild(E('td',null,'meta '+thr));wks.forEach(function(w){var v=scFn(w),td=E('td',v===null?null:(v<thr?'bad':'good'),v===null?'–':r1(v));rs.appendChild(td);});for(var i=0;i<6;i++){rs.appendChild(E('td',null,''));}t.appendChild(rs);
-var rh=E('tr');rh.appendChild(E('td',null,'Horas manejadas'));rh.appendChild(E('td',null,''));wks.forEach(function(w){rh.appendChild(E('td',null,r1(Number(w.h)||0)));});rh.appendChild(E('td',null,''));rh.appendChild(E('td',null,''));rh.appendChild(E('td',null,''));rh.appendChild(E('td',null,r1(h4)+' h'));rh.appendChild(E('td',null,''));rh.appendChild(E('td',null,''));t.appendChild(rh);
-rows.forEach(function(r){var x=E('tr');var c0=E('td','clk',r.l+' ▸');c0.title='Clic para ver cuándo y en qué unidad ocurrió';c0.style.cursor='pointer';c0.style.color='#066a38';c0.style.fontWeight='600';c0.addEventListener('click',function(){openApDet(kind,r);});x.appendChild(c0);x.appendChild(E('td',null,String(r.pe)));wks.forEach(function(w){var v=Number(w[r.c])||0;x.appendChild(E('td',v>0?'bad':null,v>0?nf.format(v):'·'));});x.appendChild(E('td',null,nf.format(r.tot)));x.appendChild(E('td',null,nf.format(r.pts)));x.appendChild(E('td',null,tp>0?Math.round(r.pts*100/tp)+'%':'–'));x.appendChild(E('td',null,r.per===null?'N/A':r1(r.per)));x.appendChild(E('td',null,r.lp===null?'N/A':r1(r.lp)));x.appendChild(E('td',r.rt===null?null:(r.rt>=2?'bad':(r.rt>1?'warn':'good')),r.rt===null?'N/A':r1(r.rt)+'×'));t.appendChild(x);});
-if(!rows.length){var xe=E('tr');var tde=E('td',null,'Sin eventos en las últimas 8 semanas.');tde.colSpan=wks.length+8;xe.appendChild(tde);t.appendChild(xe);}
-wrap.appendChild(t);box.appendChild(wrap);box.appendChild(E('p','note',note));}
-var APO=null,APD={};
-function openApDet(kind,r){var o=APO,bx=openG(r.l+' · '+o.nombre);bx.appendChild(E('p','note','Cargando detalle…'));
-var k=String(o.nomina);
-function go(d){bx.replaceChildren();
-tile2(bx,[['Eventos (4 semanas)',nf.format(r.tot),'#b42318','30px','peso '+r.pe+' c/u'],['Puntos que resta',nf.format(r.pts),'#0d2219','30px',r.per===null?'':r1(r.per)+' por 100 h']]);
-if(kind==='ad'){bx.appendChild(E('p','note','ADAS se carga únicamente por semana (no trae día ni unidad en la base). Cuando el ETL cargue los eventos individuales de la cámara se mostrará aquí la fecha y la unidad.'));return;}
-var dias=(kind==='seg'?d.dseg:d.dso)||[],dl=[];dias.forEach(function(x){var n=Number(x[r.c])||0;if(n>0){dl.push([fd(x.f)+' · '+r1(Number(x.h)||0)+' h manejadas',nf.format(n)+(n===1?' evento':' eventos'),'#b42318']);}});
-dl.reverse();
-if(dl.length){lst(bx,'Por día',dl);}else{bx.appendChild(E('h3',null,'Por día'));bx.appendChild(E('p','note','Sin eventos de este concepto en los días con detalle diario ('+(dias.length?fd(dias[0].f)+' al '+fd(dias[dias.length-1].f):'sin días cargados')+'). El detalle diario cubre solo las últimas 2 semanas.'));}
-var us=(kind==='seg'?d.useg:d.uso)||[],ul=[];
-us.forEach(function(x){if(kind==='seg'){var n=Number(x.ev)||0;if(n>0){ul.push(['Unidad '+x.u+' · semana del '+fd(x.s),n+' evento(s) de seguridad en total ('+(x.g||0)+' graves, '+(x.m||0)+' medios, '+(x.b||0)+' bajos)','#d97706']);}}else{var n2=Number(x[r.c])||0;if(n2>0){ul.push(['Unidad '+x.u+' · semana del '+fd(x.s),nf.format(n2)+(n2===1?' evento':' eventos')+' · '+r1(Number(x.h)||0)+' h','#b42318']);}}});
-if(ul.length){lst(bx,'Por unidad (4 semanas)',ul);}else{bx.appendChild(E('h3',null,'Por unidad (4 semanas)'));bx.appendChild(E('p','note','Sin eventos ligados a unidades en las últimas 4 semanas.'));}
-bx.appendChild(E('p','note',kind==='seg'?'En Seguridad la base guarda por unidad solo el total de eventos y su severidad, no el tipo; por eso la lista por unidad es de contexto y el conteo exacto de este concepto es el de «Por día».':'Conteo por día y por unidad tomado de la base del score operativo; la hora exacta y la ubicación del evento no se cargan en la base.'));}
-if(APD[k]){go(APD[k]);return;}
-sb.rpc('exp_apertura_detalle',{p_nomina:k}).then(function(x){if(x.error||!x.data){bx.replaceChildren(E('p','warn','No se pudo cargar el detalle.'));return;}APD[k]=x.data;go(x.data);});}
-function renderAp(box,d){box.replaceChildren();
-apBlock(box,'Seguridad (eventos de manejo)',85,APSEG,d.seg,d.lipu&&d.lipu.seg,function(w){var h=Number(w.h)||0;if(h<20){return null;}var p=0;APSEG.forEach(function(r){p+=(Number(w[r[0]])||0)*r[2];});return Math.max(5,Math.min(95,95-0.3*p/h));},85,'Puntos = eventos × peso (grave 50, media 25, baja 5). Score = 95 − 0,3 × puntos por hora; meta 85; se evalúa con 20 h o más. «Veces LIPU» compara sus eventos por 100 h contra el promedio de todos los operadores en las mismas 4 semanas. Clic en un concepto para ver día y unidad.','seg');
-apBlock(box,'Score operativo (técnica de manejo)',70,APSO,d.so,d.lipu&&d.lipu.so,function(w){var h=Number(w.h)||0;if(h<20){return null;}var p=0;APSO.forEach(function(r){p+=(Number(w[r[0]])||0)*r[2];});return Math.max(5,95-90/80000*(p*100/h));},70,'Puntos = eventos × peso (50 punto muerto, pedal a fondo y RPM altas; 25 los de manejo y embrague; 5 freno). Meta 70; se evalúa con 20 h o más. Clic en un concepto para ver día y unidad.','so');
-apBlock(box,'ADAS (alertas de los sistemas de cámara)',70,APAD,d.ad,d.lipu&&d.lipu.ad,function(w){return w.score===null||w.score===undefined?null:Number(w.score);},70,'Puntos = alertas × peso (FCW y PCW 10, FPW 5, SDA 2, salida de carril 1). Meta 70. ADAS sigue en staging: úsalo como referencia.','ad');}
-function loadAp(o,box){APO=o;var k=String(o.nomina);if(AP[k]){renderAp(box,AP[k]);return;}box.appendChild(E('p','note','Cargando apertura de scores…'));
-sb.rpc('exp_apertura',{p_nomina:k}).then(function(r){if(r.error||!r.data){box.replaceChildren(E('p','warn','No se pudo cargar la apertura de los scores.'));return;}AP[k]=r.data;renderAp(box,r.data);});}
+var APK={'Seguridad':'seg','Score operativo':'so','ADAS (staging)':'ad'};
+var APCFG={seg:{t:'Seguridad',rows:APSEG,thr:85,min:20,sc:function(w,p,h){return Math.max(5,Math.min(95,95-0.3*p/h));},f:'Puntos = eventos × peso (grave 50, media 25, baja 5). Score = 95 − 0,3 × puntos por hora. Meta 85; se evalúa con 20 h o más.'},
+so:{t:'Score operativo',rows:APSO,thr:70,min:20,sc:function(w,p,h){return Math.max(5,95-90/80000*(p*100/h));},f:'Puntos = eventos × peso (50 punto muerto, pedal a fondo y RPM altas; 25 manejo y embrague; 5 freno). Score = 95 − 90/80,000 × (puntos × 100 ÷ horas). Meta 70; se evalúa con 20 h o más.'},
+ad:{t:'ADAS (staging)',rows:APAD,thr:70,min:0,sc:function(w){return w.score===null||w.score===undefined?null:Number(w.score);},f:'Puntos = alertas × peso (FCW y PCW 10, FPW 5, SDA 2, salida de carril 1). Meta 70. ADAS sigue en staging: úsalo como referencia.'}};
+function wkRange(k){var y=Math.floor(k/100),w=k%100,j4=new Date(Date.UTC(y,0,4)),dw=(j4.getUTCDay()+6)%7,m=new Date(j4.getTime()+(-dw+(w-1)*7)*86400000),e=new Date(m.getTime()+6*86400000);return [m.toISOString().slice(0,10),e.toISOString().slice(0,10)];}
+function apLoad(o,cb){var k=String(o.nomina);if(AP[k]&&APD[k]){cb(AP[k],APD[k]);return;}
+Promise.all([sb.rpc('exp_apertura',{p_nomina:k}),sb.rpc('exp_apertura_detalle',{p_nomina:k})]).then(function(r){if(r[0].error||!r[0].data){cb(null,null);return;}AP[k]=r[0].data;APD[k]=(r[1]&&r[1].data)||{};cb(AP[k],APD[k]);});}
+function openApWk(o,name,key){var kd=APK[name];if(!kd){return;}var cf=APCFG[kd],bx=openG(cf.t+' · '+wk(key)+' · '+o.nombre);bx.appendChild(E('p','note','Cargando eventos y métrica…'));
+apLoad(o,function(d,dd){bx.replaceChildren();if(!d){bx.appendChild(E('p','warn','No se pudo cargar el detalle de la semana.'));return;}
+var wks=(d[kd]||[]),w=null;wks.forEach(function(x){if(String(x.k)===String(key)){w=x;}});
+if(!w){bx.appendChild(E('p','note','Esa semana queda fuera de las últimas 8 semanas con apertura disponible.'));return;}
+var h=Number(w.h)||0,lp=d.lipu&&d.lipu[kd],lh=lp&&Number(lp.h)>0?Number(lp.h):0,tot=0;
+var rows=cf.rows.map(function(r){var n=Number(w[r[0]])||0;tot+=n*r[2];return {c:r[0],l:r[1],pe:r[2],n:n,pts:n*r[2],per:h>0?n*100/h:null,lp:lh>0?Number(lp[r[0]]||0)*100/lh:null};}).filter(function(r){return r.n>0;}).sort(function(a,b){return b.pts-a.pts;});
+var sc=(h<cf.min&&kd!=='ad')?null:cf.sc(w,tot,h);
+tile2(bx,[['Score de la semana',sc===null?'S/D':r1(sc),sc===null?'#5f7a68':(sc<cf.thr?'#b42318':'#15803d'),'30px','meta '+cf.thr+(sc===null?' · menos de '+cf.min+' h':(sc<cf.thr?' · por debajo':' · cumple'))],['Horas manejadas',r1(h),'#0d2219','30px',kd!=='ad'&&h<cf.min?'mínimo '+cf.min+' h':'semana '+wk(key)],['Puntos de la semana',nf.format(tot),'#0d2219','30px',h>0?r1(tot/h)+' por hora':'']]);
+bx.appendChild(E('p','note',cf.f));
+var z=E('div','ap-cz'+(tot>0?'':' ok'));if(tot>0){var m=rows[0];z.appendChild(E('b',null,'Principal causa: '));z.appendChild(document.createTextNode(m.l+' · '+Math.round(m.pts*100/tot)+'% de los puntos de la semana ('+nf.format(m.n)+' evento(s)).'+(rows[1]?' Le sigue: '+rows[1].l+' ('+Math.round(rows[1].pts*100/tot)+'%).':'')));}else{z.appendChild(document.createTextNode('Sin eventos que restaran puntos esa semana.'));}bx.appendChild(z);
+if(rows.length){var wr=E('div','ap-w'),t=E('table','ap-t'),tr=E('tr');['Evento','Peso','Eventos','Puntos','% de la semana','Por 100 h','LIPU por 100 h','Veces LIPU'].forEach(function(x){tr.appendChild(E('th',null,x));});t.appendChild(tr);
+rows.forEach(function(r){var x=E('tr'),rt=(r.per!==null&&r.lp>0)?r.per/r.lp:null;x.appendChild(E('td',null,r.l));x.appendChild(E('td',null,String(r.pe)));x.appendChild(E('td','bad',nf.format(r.n)));x.appendChild(E('td',null,nf.format(r.pts)));x.appendChild(E('td',null,Math.round(r.pts*100/tot)+'%'));x.appendChild(E('td',null,r.per===null?'N/A':r1(r.per)));x.appendChild(E('td',null,r.lp===null?'N/A':r1(r.lp)));x.appendChild(E('td',rt===null?null:(rt>=2?'bad':(rt>1?'warn':'good')),rt===null?'N/A':r1(rt)+'×'));t.appendChild(x);});wr.appendChild(t);bx.appendChild(wr);}
+bx.appendChild(E('p','note','«LIPU por 100 h» es el promedio de todos los operadores de Monterrey en las últimas 4 semanas.'));
+if(kd==='ad'){bx.appendChild(E('p','note','ADAS se carga únicamente por semana (sin día ni unidad). Cuando el ETL cargue los eventos individuales de la cámara se mostrarán aquí la fecha y la unidad.'));return;}
+var rg=wkRange(key),lab={};cf.rows.forEach(function(r){lab[r[0]]=r[1];});
+var dias=((kd==='seg'?dd.dseg:dd.dso)||[]).filter(function(x){return x.f>=rg[0]&&x.f<=rg[1];}),dl=[];
+dias.slice().reverse().forEach(function(x){var par=[];cf.rows.forEach(function(r){var n=Number(x[r[0]])||0;if(n>0){par.push(n+' × '+r[1]);}});if(par.length){dl.push([fd(x.f)+' · '+r1(Number(x.h)||0)+' h',par.join(' · '),'#b42318']);}});
+if(dl.length){lst(bx,'Eventos por día',dl);}else{bx.appendChild(E('h3',null,'Eventos por día'));bx.appendChild(E('p','note','Esta semana no tiene detalle diario en la base (solo se conservan las últimas 2 semanas).'));}
+var us=((kd==='seg'?dd.useg:dd.uso)||[]).filter(function(x){return String(x.s)===rg[0];}),ul=[];
+us.forEach(function(x){if(kd==='seg'){var n=Number(x.ev)||0;if(n>0){ul.push(['Unidad '+x.u,n+' evento(s): '+(x.g||0)+' graves, '+(x.m||0)+' medios, '+(x.b||0)+' bajos · '+r1(Number(x.h)||0)+' h','#d97706']);}}else{var par=[];cf.rows.forEach(function(r){var n=Number(x[r[0]])||0;if(n>0){par.push(n+' × '+r[1]);}});if(par.length){ul.push(['Unidad '+x.u,par.join(' · ')+' · '+r1(Number(x.h)||0)+' h','#b42318']);}}});
+if(ul.length){lst(bx,'Eventos por unidad',ul);}else{bx.appendChild(E('h3',null,'Eventos por unidad'));bx.appendChild(E('p','note','Sin eventos ligados a unidades esa semana.'));}
+bx.appendChild(E('p','note',kd==='seg'?'En Seguridad la base guarda por unidad solo el total y la severidad, no el tipo de evento; el desglose por tipo es el de «Eventos por día».':'Conteo por día y por unidad de la base del score operativo; la hora exacta y la ubicación del evento no se cargan en la base.'));});}
 function plantasTxt(o,max){var a=o.pls?o.pls.split('|').sort():[];if(!a.length){return null;}return max&&a.length>max?a.slice(0,max).join(', ')+' …':a.join(', ');}
 function mapsUrl(r){return (r.lat!==null&&r.lat!==undefined&&r.lon!==null&&r.lon!==undefined)?'https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('cruce ferroviario '+r.c+', Nuevo León, México');}
 function cruList(bx,o){var L=(CRN[o.nomina]||[]).slice().sort(function(a,b){return (b.k-a.k)||String(a.c).localeCompare(String(b.c));});var tot=0;L.forEach(function(r){tot+=r.k;});bx.appendChild(E('h3',null,'Cruces sin alto total (últimas 4 semanas)'));if(!L.length){bx.appendChild(E('p','note','Sin cruces sin alto total registrados en las últimas 4 semanas.'));return;}
