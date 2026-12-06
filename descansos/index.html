@@ -356,7 +356,7 @@ body{margin:0;background:#d9f3d0}
 </div>
 <div class='ov' id='g-ov' hidden><div class='dlg'><div class='dh'><h3 id='g-t'></h3><button class='btn sec' id='g-x' type='button'>Cerrar</button></div><div id='g-b'></div></div></div>
 
-<div id='dm_mm'><div class='box'><div class='hd'><b id='dm_mm_t'>Mapa</b><button class='ld-btn' id='dm_mm_x' type='button'>Cerrar</button></div><div class='lg'><span><i style='background:#16a34a'></i>Inicio (I)</span><span><i style='background:#e53e3e'></i>Fin (F)</span><span><i style='background:#2563eb'></i>Logueado por él</span><span><i style='background:#ea580c'></i>Asumido a él</span><span><i style='background:#94a3b8'></i>Logueó otro</span><span><i style='background:#b42318'></i>Unidad sin operador</span><span style='margin-left:auto'><em>Línea = ruta estimada por calles entre inicio y fin (no es el rastro GPS)</em></span></div><div class='bd'><div id='dm_map'></div><div id='dm_side'></div></div></div></div>
+<div id='dm_mm'><div class='box'><div class='hd'><b id='dm_mm_t'>Mapa</b><button class='ld-btn' id='dm_mm_x' type='button'>Cerrar</button></div><div class='lg'><span><i style='background:#16a34a'></i>Inicio (I)</span><span><i style='background:#e53e3e'></i>Fin (F)</span><span><i style='background:#2563eb'></i>Logueado por él</span><span><i style='background:#94a3b8'></i>Logueó otro</span><span><i style='background:#b42318'></i><b>Sin logueo en rojo</b> (asumido a él o unidad sin operador)</span><span style='margin-left:auto'><em>Línea = ruta estimada por calles entre inicio y fin (no es el rastro GPS)</em></span></div><div class='bd'><div id='dm_map'></div><div id='dm_side'></div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -387,6 +387,7 @@ body{margin:0;background:#d9f3d0}
 #dm_side .dmv .n{display:inline-block;background:#066a38;color:#fff;border-radius:10px;min-width:20px;text-align:center;font-weight:700;font-size:11px;margin-right:6px}
 #dm_side .dmv .u{display:block;margin-top:2px;color:#3d5446}#dm_side .dmv .u b{color:#0d2219}
 #dm_side .dmv .q{display:block;margin-top:2px;font-style:italic;color:#5f7a68}
+#dm_side .dmv.rojo{background:#fef3f2}#dm_side .dmv.rojo .q{color:#b42318;font-weight:700;font-style:normal}#dm_side .dmv.rojo.sel{background:#fde4e0}
 @media(max-width:800px){#dm_mm .bd{flex-direction:column}#dm_side{width:100%;max-width:none;border-left:0;max-height:34vh}#dm_map{height:42vh;flex:none}}
 .dm_pin{font:700 10px Inter,Arial,sans-serif;color:#fff;border-radius:11px;min-width:22px;height:22px;line-height:22px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 </style>
@@ -707,11 +708,11 @@ function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)r
  const sh=document.createElement('div');sh.className='sh';sh.innerHTML='<span>Viajes (clic para aislar)</span>';const bt=document.createElement('button');bt.type='button';bt.textContent='Ver todos';bt.onclick=()=>sel(-1);sh.appendChild(bt);side.appendChild(sh);
  const sel=(i)=>{cur=i;TRL.forEach((o,j)=>{const on=i<0||i===j;if(o.line&&o.line.setStyle)o.line.setStyle({opacity:on?(i===j?1:.85):.12,weight:i===j?7:(o.routed?5:3)});o.pins.forEach((m)=>m.setOpacity(on?1:.15));o.el.classList.toggle('sel',i===j);});
   const pts=i>=0?TRL[i].pts:TRL.reduce((a,o)=>a.concat(o.pts),[]);if(pts.length)DMMAP.fitBounds(pts,{padding:[50,50],maxZoom:16});if(i>=0){TRL[i].geo.slice().reverse().forEach((g)=>dmGeoPrio(g[0],g[1]));TRL[i].el.scrollIntoView({block:'nearest'});}};
- ts.forEach((t,i)=>{const k=dmKind(t,op),col=DMC[k];const n=i+1;
+ ts.forEach((t,i)=>{const k=dmKind(t,op),rojo=(k==='asu'||k==='sin'),col=rojo?'#b42318':DMC[k];const n=i+1;
   const quien=(k==='own'?'Logueado por él':k==='asu'?'Asumido a él (nadie logueado)':k==='otro'?'Logueó '+(t.nombre||t.nom):'Unidad sin operador')+' · '+(DME[t.est]||t.est);
   const info='<b>Viaje '+n+'</b> · '+hh(t.ini)+' a '+hh(t.fin)+' · '+F1.format(t.kmn)+' km<br>'+quien;
-  const el=document.createElement('div');el.className='dmv';el.style.borderLeftColor=col;
-  el.innerHTML='<span class="n">'+n+'</span><b>'+hh(t.ini)+' → '+hh(t.fin)+'</b> · '+F1.format(t.kmn)+' km<span class="u"><b>Salió de:</b> <span class="gi">'+dmEsc(place(t.ubic_ini,t.lat_ini,t.lon_ini))+'</span></span><span class="u"><b>Llegó a:</b> <span class="gf">'+dmEsc(place(t.ubic_fin,t.lat_fin,t.lon_fin))+'</span></span><span class="q">'+dmEsc(quien)+'</span>';
+  const el=document.createElement('div');el.className='dmv'+(rojo?' rojo':'');el.style.borderLeftColor=col;
+  el.innerHTML='<span class="n">'+n+'</span><b>'+hh(t.ini)+' → '+hh(t.fin)+'</b> · '+F1.format(t.kmn)+' km<span class="u"><b>Salió de:</b> <span class="gi">'+dmEsc(place(t.ubic_ini,t.lat_ini,t.lon_ini))+'</span></span><span class="u"><b>Llegó a:</b> <span class="gf">'+dmEsc(place(t.ubic_fin,t.lat_fin,t.lon_fin))+'</span></span><span class="q">'+(rojo?'SIN LOGUEO · ':'')+dmEsc(quien)+'</span>';
   el.onclick=()=>sel(cur===i?-1:i);side.appendChild(el);
   const o={el,pins:[],pts:[],line:null,routed:false};TRL.push(o);
   const a=ok(t.lat_ini,t.lon_ini),b=ok(t.lat_fin,t.lon_fin);o.geo=[];
