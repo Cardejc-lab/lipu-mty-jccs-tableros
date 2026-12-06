@@ -154,7 +154,7 @@ body{margin:0;background:#d9f3d0}
 .cn-leg{font-size:12px;color:var(--ink2);margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .cn-leg .lg{display:inline-block;width:14px;height:10px;border-radius:2px}
 .lg-own{background:#2563eb}.lg-asu{background:#8b5cf6}.lg-nit{background:#dbe4f3;border:1px solid #b9c7e2}
-.ld-trips tr.asu td{background:#f5f0ff}
+.ld-trips tr.asu td{background:#fef3f2}
 .ld-trips tr.gap td{text-align:center;color:#fff;font-weight:600;font-size:12px}
 .ld-trips tr.gr td{background:#d9453d}
 .ld-trips tr.go td{background:#e8873a}
@@ -301,7 +301,7 @@ body{margin:0;background:#d9f3d0}
 <div class='dm-modes' data-draw='dm_modo'></div>
 <details class='dm-note'><summary>¿Cómo se calcula?</summary><p>Es un indicio, no una confirmación: sirve para decidir a quién preguntar. Día de descanso = menos de 3 h de manejo en viajes de más de 3 km (la misma regla de Descansos). Días trabajados antes = días seguidos que manejó antes de ese descanso. Un viaje asumido es un viaje de su unidad sin DMAS que la regla de viajes asumidos le atribuye porque va pegado a los suyos. No cumple por no loguearse = día de descanso que, al sumar sus viajes asumidos de más de 3 km, llega a 3 h o más (por tanto la racha de ese operador estaría mal cortada). Últimos 16 días a día vencido. Respeta Jefe, Coordinador, Planta, Grupo y la búsqueda.</p></details>
 <div class='cn-box'><h3 data-draw='dm_lista_t'>Operadores que descansaron</h3><div class='ld-scroll' style='max-height:300px'><table class='ld-tb'><thead><tr><th class='ctr'>Día</th><th class='num' title='Días seguidos que manejó antes de este descanso (regla: más de 3 km y 3 h o más)'>Días trab. antes</th><th>Operador</th><th>Planta</th><th>Coordinador</th><th class='num' title='Horas manejadas en viajes de más de 3 km, solo lo logueado'>Horas (logueado)</th><th class='num' title='Horas logueadas + viajes asumidos de más de 3 km. Política: menos de 3 h'>Horas con asumidos</th><th class='ctr'>Política</th></tr></thead><tbody data-draw='tb_dmas'></tbody></table></div></div>
-<div class='cn-box'><h3 data-draw='dm_ht'>Detalle del operador</h3><div class='cn-leg'><span class='lg' style='background:#2563eb'></span>Logueado por él <span class='lg' style='background:#ea580c'></span>Asumido a él (sin DMAS) <span class='lg' style='background:#94a3b8'></span>Logueado por otro operador <span class='lg' style='background:#b42318'></span>Unidad sin operador <span class='lg lg-nit'></span>00:00–06:00. Se dibujan solo sus días de descanso con viajes de su unidad. Haz clic en un renglón para ver sus viajes.</div><div class='ld-ch' data-draw='dm_gantt'>—</div></div>
+<div class='cn-box'><h3 data-draw='dm_ht'>Detalle del operador</h3><div class='cn-leg'><span class='lg' style='background:#2563eb'></span>Logueado por él <span class='lg' style='background:#e53e3e'></span>Asumido a él (sin DMAS) <span class='lg' style='background:#94a3b8'></span>Logueado por otro operador <span class='lg' style='background:#7a1517'></span>Unidad sin operador <span class='lg lg-nit'></span>00:00–06:00. Se dibujan solo sus días de descanso con viajes de su unidad. Haz clic en un renglón para ver sus viajes.</div><div class='ld-ch' data-draw='dm_gantt'>—</div></div>
 <div class='cn-box'><h3 data-draw='dm_dia_t'>Viajes del día</h3><div class='ld-scroll'><table class='ld-tb ld-trips'><thead><tr><th>Inicio</th><th>Fin</th><th class='num'>Duración</th><th>Unidad</th><th class='num'>Km</th><th>Quién lo logueó</th><th class='ctr'>DMAS</th></tr></thead><tbody data-draw='dm_tabla'></tbody></table></div></div>
 </section>
 <section id='p_coordinador' class='ld-pane' hidden>
@@ -387,7 +387,7 @@ body{margin:0;background:#d9f3d0}
 #dm_side .dmv .n{display:inline-block;background:#066a38;color:#fff;border-radius:10px;min-width:20px;text-align:center;font-weight:700;font-size:11px;margin-right:6px}
 #dm_side .dmv .u{display:block;margin-top:2px;color:#3d5446}#dm_side .dmv .u b{color:#0d2219}
 #dm_side .dmv .q{display:block;margin-top:2px;font-style:italic;color:#5f7a68}
-#dm_side .dmv.chico{opacity:.55}#dm_side .dmv.chico:hover,#dm_side .dmv.chico.sel{opacity:1}
+#dm_side .dmg{border-bottom:1px solid #e3efdd}#dm_side .dmg>summary{cursor:pointer;padding:8px 12px;background:#f6f8f4;font-size:12.5px;color:#3d5446}#dm_side .dmg>summary em{color:#5f7a68}
 #dm_side .dmv.rojo{background:#fef3f2}#dm_side .dmv.rojo .q{color:#b42318;font-weight:700;font-style:normal}#dm_side .dmv.rojo.sel{background:#fde4e0}
 @media(max-width:800px){#dm_mm .bd{flex-direction:column}#dm_side{width:100%;max-width:none;border-left:0;max-height:34vh}#dm_map{height:42vh;flex:none}}
 .dm_pin{font:700 10px Inter,Arial,sans-serif;color:#fff;border-radius:11px;min-width:22px;height:22px;line-height:22px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
@@ -676,7 +676,7 @@ dash.draw('tb_dmas',(tb)=>{const L=dmLista();if(!L)return;const p=dash.params();
  if(rs.length&&!rs.some((r)=>r.id_colaborador===p.op&&(!p.dmd||r.fecha===p.dmd))){const r0=rs[0];setTimeout(()=>{const q=dash.params();if(!rs.some((r)=>r.id_colaborador===q.op&&(!q.dmd||r.fecha===q.dmd)))dash.setParams({op:r0.id_colaborador,dmd:r0.fecha});},0);}});
 function dmDet(){const p=dash.params(),op=p.op;const g=dash.data('dmas');if(!isOk(g)||!op||op==='0')return {st:'none'};const days=g.data.filter((r)=>r.id_colaborador===op).sort((a,b)=>a.fecha<b.fecha?-1:1);if(!days.length)return {st:'none'};const gv=dash.data('dmasv');if(!gv||gv.status==='loading')return {st:'load',days};if(!isOk(gv))return {st:'err',days,msg:gv.msg};const tr=gv.data.filter((t)=>t.op===op).map((t)=>({...t,s:tsp(t.ini),e:tsp(t.fin),kmn:Number(t.km)}));const lanes=[];const dsel=dash.params().dmd||dmDia();days.filter((d)=>d.nota==='DESCANSO'&&(!dsel||d.fecha===dsel)).forEach((d)=>{const ts=tr.filter((t)=>t.fecha===d.fecha);[...new Set(ts.filter((t)=>t.nom===op||(t.asumido&&t.atrib===op)).map((t)=>t.unidad))].sort().forEach((u)=>lanes.push({d,u,ts:ts.filter((t)=>t.unidad===u)}));});return {st:'ok',op,days,lanes,tr};}
 const dmKind=(t,op)=>t.nom===op?'own':(t.asumido&&t.atrib===op?'asu':(t.nom?'otro':'sin'));
-const DMC={own:'#2563eb',asu:'#ea580c',otro:'#94a3b8',sin:'#b42318'};
+const DMC={own:'#2563eb',asu:'#e53e3e',otro:'#94a3b8',sin:'#7a1517'};
 const DME={E:'Con código',S:'Sin código',P:'Pánico (código 1)',F:'Código inválido'};
 function dmMsg(el,m){if(m.st==='ok')return false;el.replaceChildren();d3.select(el).append('p').attr('class','empty').text(m.st==='none'?'Elige un operador de la lista para ver los viajes de su unidad ese día.':m.st==='load'?'Cargando…':'No se pudieron cargar los viajes'+(m.msg?': '+m.msg:''));return true;}
 dash.draw('dm_ht',(el)=>{const m=dmDet();if(m.st==='none'){el.textContent='Detalle del operador';return;}const r=m.days[m.days.length-1];el.textContent='Detalle · '+(r.nombre||'Operador')+' · Nómina '+m.op+' · '+norm(r.planta)+' · '+norm(r.coordinador);});
@@ -703,19 +703,22 @@ function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)r
  if(!DMMAP){DMMAP=L.map('dm_map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(DMMAP);}
  if(DMLAY)DMLAY.remove();DMLAY=L.layerGroup().addTo(DMMAP);
  const ok=(a,b)=>a!=null&&b!=null&&isFinite(a)&&isFinite(b)&&Math.abs(a)>0.001&&Math.abs(b)>0.001;
- const hh=(x)=>x.slice(11,16);const TRL=[];let cur=-1;
+ const hh=(x)=>x.slice(11,16);const TRL=[];const SM=[];let cur=-1;
  const place=(u,la,lo)=>u?u:(ok(la,lo)?la.toFixed(4)+', '+lo.toFixed(4):'sin dato');
  side.replaceChildren();
  const sh=document.createElement('div');sh.className='sh';sh.innerHTML='<span>Viajes (clic para aislar)</span>';const bt=document.createElement('button');bt.type='button';bt.textContent='Ver todos';bt.onclick=()=>sel(-1);sh.appendChild(bt);side.appendChild(sh);
+ const gdet=document.createElement('details');gdet.className='dmg';const gsum=document.createElement('summary');gdet.appendChild(gsum);const gb=document.createElement('div');gdet.appendChild(gb);
+ const fitAll=()=>{const all=TRL.reduce((x,o)=>x.concat(o.pts),[]);if(all.length)DMMAP.fitBounds(all,{padding:[30,30],maxZoom:15});};
+ gdet.addEventListener('toggle',()=>{if(gdet.open)SM.forEach((o)=>o.draw());else SM.forEach((o)=>o.clear());if(cur>=0)sel(cur);else fitAll();});
  const sel=(i)=>{cur=i;TRL.forEach((o,j)=>{const on=i<0||i===j;if(o.line&&o.line.setStyle)o.line.setStyle({opacity:on?(i===j?1:.85):.12,weight:i===j?7:(o.routed?5:3)});o.pins.forEach((m)=>m.setOpacity(on?1:.15));o.dots.forEach((m)=>m.setStyle({opacity:on?1:.15,fillOpacity:on?1:.15}));o.el.classList.toggle('sel',i===j);});
   const pts=i>=0?TRL[i].pts:TRL.reduce((a,o)=>a.concat(o.pts),[]);if(pts.length)DMMAP.fitBounds(pts,{padding:[50,50],maxZoom:16});if(i>=0){TRL[i].geo.slice().reverse().forEach((g)=>dmGeoPrio(g[0],g[1]));TRL[i].el.scrollIntoView({block:'nearest'});}};
  ts.forEach((t,i)=>{const k=dmKind(t,op),rojo=(k==='asu'||k==='sin'),col=rojo?'#b42318':DMC[k];const n=i+1;
   const quien=(k==='own'?'Logueado por él':k==='asu'?'Asumido a él (nadie logueado)':k==='otro'?'Logueó '+(t.nombre||t.nom):'Unidad sin operador')+' · '+(DME[t.est]||t.est);
   const info='<b>Viaje '+n+'</b> · '+hh(t.ini)+' a '+hh(t.fin)+' · '+F1.format(t.kmn)+' km<br>'+quien;
-  const el=document.createElement('div');const chico=!(t.kmn>3);el.className='dmv'+(rojo?' rojo':'')+(chico?' chico':'');el.style.borderLeftColor=col;
-  el.innerHTML='<span class="n">'+n+'</span><b>'+hh(t.ini)+' → '+hh(t.fin)+'</b> · '+F1.format(t.kmn)+' km'+(chico?' <em style="color:#5f7a68">(menos de 3 km: no cuenta para la política)</em>':'')+'<span class="u"><b>Salió de:</b> <span class="gi">'+dmEsc(place(t.ubic_ini,t.lat_ini,t.lon_ini))+'</span></span><span class="u"><b>Llegó a:</b> <span class="gf">'+dmEsc(place(t.ubic_fin,t.lat_fin,t.lon_fin))+'</span></span><span class="q">'+(rojo?'SIN LOGUEO · ':'')+dmEsc(quien)+'</span>';
-  el.onclick=()=>sel(cur===i?-1:i);side.appendChild(el);
-  const o={el,pins:[],dots:[],pts:[],line:null,routed:false};TRL.push(o);
+  const el=document.createElement('div');const chico=!(t.kmn>3);el.className='dmv'+(rojo?' rojo':'');el.style.borderLeftColor=col;
+  el.innerHTML='<span class="n">'+n+'</span><b>'+hh(t.ini)+' → '+hh(t.fin)+'</b> · '+F1.format(t.kmn)+' km<span class="u"><b>Salió de:</b> <span class="gi">'+dmEsc(place(t.ubic_ini,t.lat_ini,t.lon_ini))+'</span></span><span class="u"><b>Llegó a:</b> <span class="gf">'+dmEsc(place(t.ubic_fin,t.lat_fin,t.lon_fin))+'</span></span><span class="q">'+(rojo?'SIN LOGUEO · ':'')+dmEsc(quien)+'</span>';
+  el.onclick=()=>sel(cur===i?-1:i);(chico?gb:side).appendChild(el);
+  const o={el,pins:[],dots:[],pts:[],line:null,routed:false,layers:[],chico,drawn:false};TRL.push(o);if(chico)SM.push(o);
   const a=ok(t.lat_ini,t.lon_ini),b=ok(t.lat_fin,t.lon_fin);o.geo=[];
   if(a&&!t.ubic_ini){o.geo.push([t.lat_ini,t.lon_ini]);dmGeo(t.lat_ini,t.lon_ini,(x)=>{const q=el.querySelector('.gi');if(q)q.textContent=x;});}
   if(b&&!t.ubic_fin){o.geo.push([t.lat_fin,t.lon_fin]);dmGeo(t.lat_fin,t.lon_fin,(x)=>{const q=el.querySelector('.gf');if(q)q.textContent=x;});}
@@ -726,11 +729,16 @@ function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)r
   if(b){const l=wp[wp.length-1];if(!l||wp.length<2||Math.abs(l[0]-t.lat_fin)+Math.abs(l[1]-t.lon_fin)>0.0012)wp.push([t.lat_fin,t.lon_fin]);else wp[wp.length-1]=[t.lat_fin,t.lon_fin];}
   if(wp.length>25){const w2=[];for(let k=0;k<25;k++)w2.push(wp[Math.round(k*(wp.length-1)/24)]);wp=w2;}
   el.insertAdjacentHTML('beforeend','<span class="u"><b>Puntos intermedios:</b> '+(P.length?P.length+' evento(s) con GPS':'ninguno')+(circ?' · <b style="color:#b42318">terminó donde empezó</b>'+(P.length?'':' (no hay forma de inferir el camino)'):'')+'</span>');
-  P.forEach((q)=>{const c=L.circleMarker([q.la,q.lo],{radius:5,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(info+'<br><b>'+q.h.slice(0,5)+'</b> · '+dmEsc(q.tp)).addTo(DMLAY);c.on('click',()=>sel(i));o.dots.push(c);});
-  if(a&&b){o.line=L.polyline(wp,{color:col,weight:3,opacity:.5,dashArray:'4 8'}).addTo(DMLAY);
-   const tok=DMGEN;fetch('https://router.project-osrm.org/route/v1/driving/'+wp.map((w)=>w[1]+','+w[0]).join(';')+'?overview=full&geometries=geojson').then((r)=>r.json()).then((j)=>{if(tok!==DMGEN||!j.routes||!j.routes[0])return;const rt=j.routes[0];const km=rt.distance/1000;DMLAY.removeLayer(o.line);o.line=L.geoJSON(rt.geometry,{style:{color:col,weight:5,opacity:.85}}).bindPopup(info+'<br><i>Ruta inferida '+(P.length?'con '+P.length+' punto(s) de eventos':'solo con inicio y fin')+': '+F1.format(km)+' km (real: '+F1.format(t.kmn)+' km)'+(t.kmn>km*1.6?' · el viaje real fue más largo: faltan puntos para ver el camino completo':'')+'</i>').addTo(DMLAY);o.line.bringToBack();o.routed=true;if(cur>=0)sel(cur);}).catch(()=>{});}
-  const pin=(la,lo,txt,bg)=>{o.pts.push([la,lo]);const m=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="dm_pin" style="background:'+bg+'">'+txt+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(info).addTo(DMLAY);m.on('click',()=>sel(i));o.pins.push(m);};
-  if(a)pin(t.lat_ini,t.lon_ini,n+'I','#16a34a');if(b)pin(t.lat_fin,t.lon_fin,n+'F','#e53e3e');});
+  const add=(l)=>{l.addTo(DMLAY);o.layers.push(l);return l;};
+  const pin=(la,lo,txt,bg)=>{o.pts.push([la,lo]);const m=add(L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="dm_pin" style="background:'+bg+'">'+txt+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(info));m.on('click',()=>sel(i));o.pins.push(m);};
+  o.draw=()=>{if(o.drawn)return;o.drawn=true;
+   P.forEach((q)=>{const c=add(L.circleMarker([q.la,q.lo],{radius:5,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(info+'<br><b>'+q.h.slice(0,5)+'</b> · '+dmEsc(q.tp)));c.on('click',()=>sel(i));o.dots.push(c);});
+   if(a&&b){o.line=add(L.polyline(wp,{color:col,weight:3,opacity:.5,dashArray:'4 8'}));
+    const tok=DMGEN;fetch('https://router.project-osrm.org/route/v1/driving/'+wp.map((w)=>w[1]+','+w[0]).join(';')+'?overview=full&geometries=geojson').then((r)=>r.json()).then((j)=>{if(tok!==DMGEN||!o.drawn||!j.routes||!j.routes[0])return;const rt=j.routes[0];const km=rt.distance/1000;DMLAY.removeLayer(o.line);o.line=add(L.geoJSON(rt.geometry,{style:{color:col,weight:5,opacity:.85}}).bindPopup(info+'<br><i>Ruta inferida '+(P.length?'con '+P.length+' punto(s) de eventos':'solo con inicio y fin')+': '+F1.format(km)+' km (real: '+F1.format(t.kmn)+' km)'+(t.kmn>km*1.6?' · el viaje real fue más largo: faltan puntos para ver el camino completo':'')+'</i>'));o.line.bringToBack();o.routed=true;if(cur>=0)sel(cur);}).catch(()=>{});}
+   if(a)pin(t.lat_ini,t.lon_ini,n+'I','#16a34a');if(b)pin(t.lat_fin,t.lon_fin,n+'F','#e53e3e');};
+  o.clear=()=>{o.layers.forEach((l)=>{try{DMLAY.removeLayer(l);}catch(e){}});o.layers=[];o.pins=[];o.dots=[];o.pts=[];o.line=null;o.routed=false;o.drawn=false;};
+  if(!chico)o.draw();});
+ if(SM.length){const km0=SM.reduce((x,o)=>x+(Number(o.kmTot)||0),0);const kmT=ts.filter((t)=>!(t.kmn>3)).reduce((x,t)=>x+(t.kmn||0),0);gsum.innerHTML='<b>'+SM.length+' viaje(s) de 3 km o menos</b> · '+F1.format(kmT)+' km en total <em>(no cuentan para la política; clic para ver y dibujar)</em>';side.appendChild(gdet);if(SM.length===TRL.length){gdet.open=true;SM.forEach((o)=>o.draw());}}
  setTimeout(()=>{DMMAP.invalidateSize();const all=TRL.reduce((x,o)=>x.concat(o.pts),[]);if(all.length)DMMAP.fitBounds(all,{padding:[30,30],maxZoom:15});else{DMMAP.setView([25.68,-100.31],9);L.popup().setLatLng([25.68,-100.31]).setContent('Estos viajes no traen coordenadas').openOn(DMMAP);}},60);}
 (function(){const box=document.getElementById('dm_mm');if(!box)return;const cl=()=>box.classList.remove('on');document.getElementById('dm_mm_x').addEventListener('click',cl);box.addEventListener('click',(e)=>{if(e.target===box)cl();});document.addEventListener('keydown',(e)=>{if(e.key==='Escape')cl();});})();
 /* ===== Exportar a Excel (sin librerías) ===== */
