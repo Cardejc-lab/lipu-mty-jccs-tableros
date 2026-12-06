@@ -143,6 +143,7 @@ body{margin:0;background:#d9f3d0}
 .center a{color:var(--navy);font-weight:700}
 @media (max-width:900px){.ld>.ld-layout{grid-template-columns:minmax(0,1fr)}.ld-side{position:static}}
 @media (max-width:520px){.ld-top h1{font-size:15px}.ld-kpi .kv{font-size:24px}.logoL{height:36px}.logoR{display:none}}
+.ap-w{overflow-x:auto}.ap-t{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 4px}.ap-t th{background:var(--navy);color:#fff;padding:5px 6px;text-align:center;white-space:nowrap;font-weight:600}.ap-t td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.ap-t td:first-child{text-align:left;white-space:normal;min-width:190px}.ap-t tr.sc td{background:#f1faee;font-weight:700}.ap-t td.bad{color:#b42318;font-weight:700}.ap-t td.warn{color:#d97706;font-weight:700}.ap-t td.good{color:#15803d;font-weight:700}.ap-cz{margin:8px 0 4px;padding:7px 10px;border-left:4px solid #b42318;background:#fef3f2;border-radius:6px;font-size:12.5px}.ap-cz.ok{border-color:#15803d;background:#ecfdf3}
 </style>
 </head>
 <body>
@@ -474,6 +475,7 @@ card('Incidentes no responsables','8n',false,!INC_OK?'Pendiente de migrar a la b
 card('Incidentes responsables','8',false,!INC_OK?'Pendiente de migrar a la base. ▸ Clic para ver el detalle':(inc.length?inc.length+' registrado(s) · último: '+fd(inc.map(function(r){return r[0];}).sort().pop())+'. ▸ Clic para ver el detalle':'Sin incidentes responsables ligados a su nómina. ▸ Clic para ver el detalle'),openInc);
 card('Fallas de cabina atribuibles','9',false,!INC_OK?'Pendiente de migrar a la base. ▸ Clic para ver el detalle':(o.cab8?o.cab8+' en 8 semanas'+(o.cab8>=3?' (señal activa)':'')+'. ▸ Clic para ver el detalle':'Sin fallas de cabina atribuibles en 8 semanas. ▸ Clic para ver el detalle'),openCab);
 card('Score semanal contra meta','2',true);
+var apc=E('div','pl-card wide');apc.appendChild(E('h4',null,'Apertura de los scores · en qué está fallando'));var apv=E('div','viz');apc.appendChild(apv);R.appendChild(apc);loadAp(o,apv);
 card('Puntos de evento por hora','4');
 card('Fatiga y descansos','3');
 var nCru=(CRN[o.nomina]||[]).reduce(function(a,r){return a+r.k;},0);
@@ -550,6 +552,39 @@ var bg=$('btn_side'),ly=$('lay');
 bg.addEventListener('click',function(){var c=ly.classList.toggle('collapsed');bg.setAttribute('aria-expanded',c?'false':'true');var cur=document.querySelector('[data-tab].on');show(cur?cur.dataset.tab:'prio');});
 
 /* ===== Ventana modal general ===== */
+
+var AP={};
+var APS=[['ac','Aceleración brusca'],['fr','Frenado brusco'],['gi','Giro brusco'],['ve','Exceso de velocidad']];
+var APSV=[['g','grave',50],['m','media',25],['b','baja',5]];
+var APSEG=[];APS.forEach(function(t){APSV.forEach(function(v){APSEG.push([t[0]+'_'+v[0],t[1]+' · '+v[1],v[2]]);});});
+var APSO=[['punto_muerto','Manejo en punto muerto',50],['pedal_fondo','Aceleración agresiva con pedal a fondo',50],['rpm_sobre_verde','RPM sobre zona verde >30 s (alto consumo)',50],['acel_inmediata','Aceleración inmediata al encender',25],['torque_sobre_verde','Alta velocidad con bajo torque',25],['torque_bajo_verde','Alto torque a bajas RPM',25],['apagado_caliente','Apagado sin enfriar (<30 s)',25],['embrague_mov','Embrague >20 s a más de 30 km/h',25],['embrague_det','Embrague >30 s con vehículo detenido',25],['embrague_sobre','Inicio con embrague sobrecargado',25],['freno','Freno >10 s a más de 30 km/h',5]];
+var APAD=[['fcw','Colisión frontal (FCW)',10],['pcw','Colisión con peatón (PCW)',10],['fpw','Proximidad frontal (FPW)',5],['sda','Distancia de seguridad (SDA)',2],['ldw_izq','Salida de carril izquierda',1],['ldw_der','Salida de carril derecha',1]];
+function r1(x){return nf.format(Math.round(x*10)/10);}
+function apBlock(box,tt,meta,rowsDef,data,lipu,scFn,thr,note){
+var wks=(data||[]).slice().sort(function(a,b){return String(a.k).localeCompare(String(b.k));});
+box.appendChild(E('h3',null,tt));
+if(!wks.length){box.appendChild(E('p','note','Sin datos de este score en las últimas 8 semanas.'));return;}
+var l4=wks.slice(-4),h4=0;l4.forEach(function(w){h4+=Number(w.h)||0;});
+var lh=lipu&&Number(lipu.h)>0?Number(lipu.h):0;
+var rows=rowsDef.map(function(d){var c=d[0],tot=0,sum8=0;l4.forEach(function(w){tot+=Number(w[c])||0;});wks.forEach(function(w){sum8+=Number(w[c])||0;});var per=h4>0?tot*100/h4:null,lp=lh>0?Number(lipu[c]||0)*100/lh:null;return {c:c,l:d[1],pe:d[2],tot:tot,sum8:sum8,pts:tot*d[2],per:per,lp:lp,rt:(per!==null&&lp>0)?per/lp:null};}).filter(function(r){return r.sum8>0;}).sort(function(a,b){return b.pts-a.pts||b.sum8-a.sum8;});
+var tp=0;rows.forEach(function(r){tp+=r.pts;});
+var z=E('div','ap-cz'+(tp>0?'':' ok'));
+if(tp>0){var m=rows[0],pc=Math.round(m.pts*100/tp);z.appendChild(E('b',null,'Principal causa: '));z.appendChild(document.createTextNode(m.l+' · '+pc+'% de sus puntos en las últimas 4 semanas ('+nf.format(m.tot)+' evento(s)'+(m.rt!==null?', '+r1(m.rt)+' veces el promedio LIPU':'')+').'+(rows[1]&&rows[1].pts>0?' Le sigue: '+rows[1].l+' ('+Math.round(rows[1].pts*100/tp)+'%).':'')));}
+else{z.appendChild(document.createTextNode('Sin eventos que resten puntos en las últimas 4 semanas.'));}
+box.appendChild(z);
+var wrap=E('div','ap-w'),t=E('table','ap-t'),tr=E('tr');
+['Concepto','Peso'].concat(wks.map(function(w){return wk(w.k);}),['Total 4 sem','Puntos 4 sem','% del total','Por 100 h','LIPU por 100 h','Veces LIPU']).forEach(function(h){tr.appendChild(E('th',null,h));});t.appendChild(tr);
+var rs=E('tr','sc');rs.appendChild(E('td',null,'Score de la semana'));rs.appendChild(E('td',null,'meta '+thr));wks.forEach(function(w){var v=scFn(w),td=E('td',v===null?null:(v<thr?'bad':'good'),v===null?'–':r1(v));rs.appendChild(td);});for(var i=0;i<6;i++){rs.appendChild(E('td',null,''));}t.appendChild(rs);
+var rh=E('tr');rh.appendChild(E('td',null,'Horas manejadas'));rh.appendChild(E('td',null,''));wks.forEach(function(w){rh.appendChild(E('td',null,r1(Number(w.h)||0)));});rh.appendChild(E('td',null,''));rh.appendChild(E('td',null,''));rh.appendChild(E('td',null,''));rh.appendChild(E('td',null,r1(h4)+' h'));rh.appendChild(E('td',null,''));rh.appendChild(E('td',null,''));t.appendChild(rh);
+rows.forEach(function(r){var x=E('tr');x.appendChild(E('td',null,r.l));x.appendChild(E('td',null,String(r.pe)));wks.forEach(function(w){var v=Number(w[r.c])||0;x.appendChild(E('td',v>0?'bad':null,v>0?nf.format(v):'·'));});x.appendChild(E('td',null,nf.format(r.tot)));x.appendChild(E('td',null,nf.format(r.pts)));x.appendChild(E('td',null,tp>0?Math.round(r.pts*100/tp)+'%':'–'));x.appendChild(E('td',null,r.per===null?'N/A':r1(r.per)));x.appendChild(E('td',null,r.lp===null?'N/A':r1(r.lp)));x.appendChild(E('td',r.rt===null?null:(r.rt>=2?'bad':(r.rt>1?'warn':'good')),r.rt===null?'N/A':r1(r.rt)+'×'));t.appendChild(x);});
+if(!rows.length){var xe=E('tr');var tde=E('td',null,'Sin eventos en las últimas 8 semanas.');tde.colSpan=wks.length+8;xe.appendChild(tde);t.appendChild(xe);}
+wrap.appendChild(t);box.appendChild(wrap);box.appendChild(E('p','note',note));}
+function renderAp(box,d){box.replaceChildren();
+apBlock(box,'Seguridad (eventos de manejo)',85,APSEG,d.seg,d.lipu&&d.lipu.seg,function(w){var h=Number(w.h)||0;if(h<20){return null;}var p=0;APSEG.forEach(function(r){p+=(Number(w[r[0]])||0)*r[2];});return Math.max(5,Math.min(95,95-0.3*p/h));},85,'Puntos = eventos × peso (grave 50, media 25, baja 5). Score = 95 − 0,3 × puntos por hora; meta 85; se evalúa con 20 h o más. «Veces LIPU» compara sus eventos por 100 h contra el promedio de todos los operadores en las mismas 4 semanas.');
+apBlock(box,'Score operativo (técnica de manejo)',70,APSO,d.so,d.lipu&&d.lipu.so,function(w){var h=Number(w.h)||0;if(h<20){return null;}var p=0;APSO.forEach(function(r){p+=(Number(w[r[0]])||0)*r[2];});return Math.max(5,95-90/80000*(p*100/h));},70,'Puntos = eventos × peso (50 punto muerto, pedal a fondo y RPM altas; 25 los de manejo y embrague; 5 freno). Meta 70; se evalúa con 20 h o más.');
+apBlock(box,'ADAS (alertas de los sistemas de cámara)',70,APAD,d.ad,d.lipu&&d.lipu.ad,function(w){return w.score===null||w.score===undefined?null:Number(w.score);},70,'Puntos = alertas × peso (FCW y PCW 10, FPW 5, SDA 2, salida de carril 1). Meta 70. ADAS sigue en staging: úsalo como referencia.');}
+function loadAp(o,box){var k=String(o.nomina);if(AP[k]){renderAp(box,AP[k]);return;}box.appendChild(E('p','note','Cargando apertura de scores…'));
+sb.rpc('exp_apertura',{p_nomina:k}).then(function(r){if(r.error||!r.data){box.replaceChildren(E('p','warn','No se pudo cargar la apertura de los scores.'));return;}AP[k]=r.data;renderAp(box,r.data);});}
 function plantasTxt(o,max){var a=o.pls?o.pls.split('|').sort():[];if(!a.length){return null;}return max&&a.length>max?a.slice(0,max).join(', ')+' …':a.join(', ');}
 function mapsUrl(r){return (r.lat!==null&&r.lat!==undefined&&r.lon!==null&&r.lon!==undefined)?'https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('cruce ferroviario '+r.c+', Nuevo León, México');}
 function cruList(bx,o){var L=(CRN[o.nomina]||[]).slice().sort(function(a,b){return (b.k-a.k)||String(a.c).localeCompare(String(b.c));});var tot=0;L.forEach(function(r){tot+=r.k;});bx.appendChild(E('h3',null,'Cruces sin alto total (últimas 4 semanas)'));if(!L.length){bx.appendChild(E('p','note','Sin cruces sin alto total registrados en las últimas 4 semanas.'));return;}
