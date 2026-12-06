@@ -671,6 +671,7 @@ const bDmL=byId('btn_dmlimpia');if(bDmL)bDmL.addEventListener('click',()=>dash.s
 
 /* ===== Mapa de recorridos (clic en la barra del detalle) ===== */
 var DMMAP=null,DMLAY=null,DMGEN=0;
+function dmEsc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)return;DMGEN++;
  const ts=ln.ts.slice().sort((a,b)=>a.s-b.s);const d=ln.d;const side=document.getElementById('dm_side');
  document.getElementById('dm_mm_t').textContent='Recorridos · Unidad '+ln.u+' · '+dmSem(d.fecha)+'/'+d.fecha.slice(0,4)+' · '+ts.length+' viaje(s)';
@@ -689,7 +690,7 @@ function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)r
   const quien=(k==='own'?'Logueado por él':k==='asu'?'Asumido a él (nadie logueado)':k==='otro'?'Logueó '+(t.nombre||t.nom):'Unidad sin operador')+' · '+(DME[t.est]||t.est);
   const info='<b>Viaje '+n+'</b> · '+hh(t.ini)+' a '+hh(t.fin)+' · '+F1.format(t.kmn)+' km<br>'+quien;
   const el=document.createElement('div');el.className='dmv';el.style.borderLeftColor=col;
-  el.innerHTML='<span class="n">'+n+'</span><b>'+hh(t.ini)+' → '+hh(t.fin)+'</b> · '+F1.format(t.kmn)+' km<span class="u"><b>Salió de:</b> '+esc(place(t.ubic_ini,t.lat_ini,t.lon_ini))+'</span><span class="u"><b>Llegó a:</b> '+esc(place(t.ubic_fin,t.lat_fin,t.lon_fin))+'</span><span class="q">'+esc(quien)+'</span>';
+  el.innerHTML='<span class="n">'+n+'</span><b>'+hh(t.ini)+' → '+hh(t.fin)+'</b> · '+F1.format(t.kmn)+' km<span class="u"><b>Salió de:</b> '+dmEsc(place(t.ubic_ini,t.lat_ini,t.lon_ini))+'</span><span class="u"><b>Llegó a:</b> '+dmEsc(place(t.ubic_fin,t.lat_fin,t.lon_fin))+'</span><span class="q">'+dmEsc(quien)+'</span>';
   el.onclick=()=>sel(cur===i?-1:i);side.appendChild(el);
   const o={el,pins:[],pts:[],line:null,routed:false};TRL.push(o);
   const a=ok(t.lat_ini,t.lon_ini),b=ok(t.lat_fin,t.lon_fin);
