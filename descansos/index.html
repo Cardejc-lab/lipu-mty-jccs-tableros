@@ -198,6 +198,7 @@ body{margin:0;background:#d9f3d0}
 #p_riesgo>.rk-chips{margin:12px 14px 0}
 .rk-chip{cursor:pointer}
 .rk-chip.on{outline:2px solid var(--navy);outline-offset:1px}
+.ld-tb tr.sel td{background:#e8f4e2;box-shadow:inset 0 1px 0 #066a38,inset 0 -1px 0 #066a38}
 #p_riesgo .ld-tb tbody tr{cursor:pointer}
 #p_riesgo .ld-tb tbody tr:hover td{background:#f1faee}
 .pill.own{background:#2563eb}.pill.asu{background:#8b5cf6}
@@ -262,6 +263,7 @@ body{margin:0;background:#d9f3d0}
 <button type='button' data-tab='riesgo'>Riesgo de somnolencia</button>
 <button type='button' data-tab='relevos'>Sugerencias de relevo</button>
 <button type='button' data-tab='carnet'>Carnet del operador</button>
+<button type='button' data-tab='dmas'>Descanso vs DMAS</button>
 <button type='button' data-tab='coordinador'>Por coordinador</button>
 <button type='button' data-tab='calidad'>Calidad de datos</button>
 </nav>
@@ -291,6 +293,16 @@ body{margin:0;background:#d9f3d0}
 <label class='cn-pick'><span>Tipo de horas</span><select class='dash-select' id='f_hmodo' aria-label='Tipo de horas'><option value='tot'>Horas totales (sin aplicar regla)</option><option value='pol'>Horas política (regla)</option><option value='sup'>Horas supuestas (totales + asumido)</option></select></label>
 <p class='ld-note'><b>Horas política (regla)</b>: solo viajes de más de 3 km, igual que el cálculo corporativo. <b>Horas totales</b>: todos los viajes del operador, sin aplicar la regla. <b>Horas supuestas</b>: las totales más los viajes asumidos de unidades sin operador. Incluyen los minutos que llegan del día anterior. El color sube de verde suave a rojo suave de 0 a 12 h. Un * marca un día con km ponderados (excepción).</p>
 <div data-draw='mx_horas'>—</div>
+</section>
+<section id='p_dmas' class='ld-pane' hidden>
+<div class='ld-h'><h2>Descanso vs DMAS</h2><span class='ld-count' data-draw='c_dmas'>—</span><button class='ld-btn' id='btn_dmlimpia' type='button'>Quitar selección</button></div>
+<div class='ld-chips rk-chips' data-draw='dm_kpi'></div>
+<div class='ld-chips rk-chips' data-draw='dm_modo'></div>
+<p class='ld-note'>Es un indicio, no una confirmación: sirve para decidir a quién preguntar. Día de descanso = menos de 3 h de manejo en viajes de más de 3 km (la misma regla de Descansos). Uso DMAS del día = viajes logueados del operador / (logueados + asumidos). Un viaje asumido es un viaje de su unidad sin DMAS que la regla de viajes asumidos le atribuye porque va pegado a los suyos. Posible trabajo sin loguearse = día de descanso que, al sumar sus viajes asumidos de más de 3 km, llega a 3 h o más. Últimos 16 días a día vencido. Respeta Jefe, Coordinador, Planta, Grupo y la búsqueda.</p>
+<div class='cn-box'><h3>Por día: operadores en descanso y uso DMAS (haz clic en un día para filtrar)</h3><div class='ld-scroll'><table class='ld-tb'><thead><tr><th class='ctr'>Día</th><th class='num'>En descanso</th><th class='num'>Con actividad</th><th class='num'>Posible sin loguearse</th><th class='num'>Uso DMAS en descanso</th><th class='num'>Uso DMAS en manejo</th></tr></thead><tbody data-draw='tb_dmdias'></tbody></table></div></div>
+<div class='cn-box'><h3 data-draw='dm_lista_t'>Días de descanso</h3><div class='ld-scroll' style='max-height:420px'><table class='ld-tb'><thead><tr><th class='ctr'>Día</th><th>Operador</th><th>Nómina</th><th>Planta</th><th>Coordinador</th><th class='num' title='Horas manejadas en viajes de más de 3 km'>Horas (regla)</th><th class='num'>Viajes logueados</th><th class='num'>Viajes asumidos</th><th class='num'>Uso DMAS</th><th class='num' title='Minutos de viajes asumidos'>Min. asumidos</th><th class='num' title='Minutos con dos unidades a la vez'>Empalme (min)</th><th class='ctr'>Estado</th></tr></thead><tbody data-draw='tb_dmas'></tbody></table></div></div>
+<div class='cn-box'><h3 data-draw='dm_ht'>Detalle del operador</h3><div class='cn-leg'><span class='lg' style='background:#2563eb'></span>Logueado por él <span class='lg' style='background:#ea580c'></span>Asumido a él (sin DMAS) <span class='lg' style='background:#94a3b8'></span>Logueado por otro operador <span class='lg' style='background:#b42318'></span>Unidad sin operador <span class='lg lg-nit'></span>00:00–06:00. Se dibujan solo sus días de descanso con viajes de su unidad. Haz clic en un renglón para ver sus viajes.</div><div class='ld-ch' data-draw='dm_gantt'>—</div></div>
+<div class='cn-box'><h3 data-draw='dm_dia_t'>Viajes del día</h3><div class='ld-scroll'><table class='ld-tb ld-trips'><thead><tr><th>Inicio</th><th>Fin</th><th class='num'>Duración</th><th>Unidad</th><th class='num'>Km</th><th>Quién lo logueó</th><th class='ctr'>DMAS</th></tr></thead><tbody data-draw='dm_tabla'></tbody></table></div></div>
 </section>
 <section id='p_coordinador' class='ld-pane' hidden>
 <div class='ld-h'><h2>Operadores por coordinador y días sin descanso</h2></div>
@@ -356,7 +368,7 @@ var ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coord
 function $(i){return document.getElementById(i);}
 function E(t,c,x){var e=document.createElement(t);if(c){e.className=c;}if(x!==undefined&&x!==null){e.textContent=x;}return e;}
 var dash=(function(){
-var LD={},DR={},ST={},OND=[],KEY={det:null,car:null};
+var LD={},DR={},ST={},OND=[],KEY={det:null,car:null,dmv:null};
 var DEF={nivel:'ALTO',grupo:'OPERADORES',semanas:5};
 var P=Object.assign({},DEF),pend=false;
 var FILTROS=['nivel','jefe','coordinador','planta','grupo','unidad','q','semanas','hmodo','rn','sort','dir'];
@@ -374,6 +386,7 @@ function ensureOp(){
  var op=P.op;if(!CANDET||!op||op==='0')return;
  if(P.det==='1'&&KEY.det!==op){KEY.det=op;fetchSet('detalle','desc_detalle',{p_op:op},function(){return KEY.det===op;});}
  if(P.tab==='carnet'&&KEY.car!==op){KEY.car=op;fetchSet('carnet','desc_carnet',{p_op:op},function(){return KEY.car===op;});}
+ if(P.tab==='dmas'&&ALLOW.dmas&&KEY.dmv!==op){KEY.dmv=op;fetchSet('dmasv','desc_dmas_viajes',{p_op:op},function(){return KEY.dmv===op;});}
 }
 function render(){
  ensureOp();
@@ -393,20 +406,20 @@ return {
  setParams:function(o){Object.keys(o).forEach(function(k){P[k]=o[k];});sched();},
  resetParams:function(){FILTROS.forEach(function(k){delete P[k];});Object.assign(P,DEF);sched();},
  setLink:function(t){try{history.replaceState(null,'','#'+t);}catch(e){}},
- refresh:function(n){var m=SRCS[n];if(m){if(n==='detalle'){KEY.det=null;}else if(n==='carnet'){KEY.car=null;}else{fetchSet(n,m);}}sched();},
+ refresh:function(n){var m=SRCS[n];if(m){if(n==='detalle'){KEY.det=null;}else if(n==='carnet'){KEY.car=null;}else if(n==='dmasv'){KEY.dmv=null;}else{fetchSet(n,m);}}sched();},
  onData:function(f){OND.push(f);},
  load:function(n,rpc){return fetchSet(n,rpc);},
  sched:sched
 };
 })();
-function dataNames(){var n=['alerta','matriz','fechas','corte','tendencia'];if(ALLOW.calidad){n.push('carga','sin_id_dia','sin_id_unidad','traslapes');}if(ALLOW.riesgo){n.push('riesgo');}if(ALLOW.relevos){n.push('relevos');}return n;}
-var SRCS={alerta:'desc_alerta',matriz:'desc_matriz',fechas:'desc_fechas',corte:'desc_corte',tendencia:'desc_tendencia',carga:'desc_carga',sin_id_dia:'desc_sin_id_dia',sin_id_unidad:'desc_sin_id_unidad',traslapes:'desc_traslapes',riesgo:'desc_riesgo',relevos:'desc_relevos',detalle:1,carnet:1};
+function dataNames(){var n=['alerta','matriz','fechas','corte','tendencia'];if(ALLOW.calidad){n.push('carga','sin_id_dia','sin_id_unidad','traslapes');}if(ALLOW.riesgo){n.push('riesgo');}if(ALLOW.relevos){n.push('relevos');}if(ALLOW.dmas){n.push('dmas');}return n;}
+var SRCS={alerta:'desc_alerta',matriz:'desc_matriz',fechas:'desc_fechas',corte:'desc_corte',tendencia:'desc_tendencia',carga:'desc_carga',sin_id_dia:'desc_sin_id_dia',sin_id_unidad:'desc_sin_id_unidad',traslapes:'desc_traslapes',riesgo:'desc_riesgo',relevos:'desc_relevos',dmas:'desc_dmas_dias',dmasv:1,detalle:1,carnet:1};
 
 /* ===== Lógica portada del artefacto (sin cambios de cálculo) ===== */
 const CFG={alto:10,medio:7,naranjaDesde:11,hNaranja:12,hFuerte:15,maxFilas:400};
 const NF=new Intl.NumberFormat('es-MX');
 const F1=new Intl.NumberFormat('es-MX',{minimumFractionDigits:1,maximumFractionDigits:1});
-const TABS=['resumen','alerta','descansos','horas','riesgo','relevos','carnet','coordinador','calidad'];
+const TABS=['resumen','alerta','descansos','horas','riesgo','relevos','carnet','dmas','coordinador','calidad'];
 const hhmm=(h)=>{if(h==null||!isFinite(h))return '–';const m=Math.round(h*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
 const dmy=(s)=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'–';
 const hm=(s)=>s?s.slice(11,16):'–';
@@ -495,7 +508,7 @@ const fS=byId('f_sem');if(fS)fS.addEventListener('change',()=>dash.setParams({se
 const fQ=byId('f_q');let tQ=null;if(fQ)fQ.addEventListener('input',()=>{clearTimeout(tQ);tQ=setTimeout(()=>dash.setParams({q:fQ.value.trim()}),300);});
 const bSide=byId('btn_side');if(bSide)bSide.addEventListener('click',()=>dash.setParams({side:dash.params().side===false}));
 const fR=byId('f_reset');if(fR)fR.addEventListener('click',()=>dash.resetParams());
-const bR=byId('btn_reload');if(bR)bR.addEventListener('click',()=>{dataNames().forEach((id)=>dash.refresh(id));if(CANDET){['detalle','carnet'].forEach((id)=>dash.refresh(id));}});
+const bR=byId('btn_reload');if(bR)bR.addEventListener('click',()=>{dataNames().forEach((id)=>dash.refresh(id));if(CANDET){['detalle','carnet'].concat(ALLOW.dmas?['dmasv']:[]).forEach((id)=>dash.refresh(id));}});
 
 const NC={ALTO:'#b42318',MEDIO:'#d97706',NORMAL:'#15803d'};
 function mkSvg(el,w,h){el.replaceChildren();return d3.select(el).append('svg').attr('viewBox','0 0 '+w+' '+h).attr('width','100%').attr('role','img').style('display','block').style('max-width',w+'px').style('font-family',"'Segoe UI',Arial,sans-serif");}
@@ -606,6 +619,31 @@ dash.draw('rl_list',(el)=>{const ts=rlModel();if(!ts)return;el.replaceChildren()
 
 dash.onData(()=>{const p=dash.params();const set=(id,v)=>{const e=byId(id);if(e&&document.activeElement!==e)e.value=v==null?'':String(v);};const md=byId('md');if(md)md.hidden=!(CANDET&&p.op&&p.op!=='0'&&p.det==='1');{const orow=opRow();set('f_op',orow?orow.id_colaborador+' · '+(orow.operador||''):(p.op&&p.op!=='0'?p.op:''));}set('f_nivel',p.nivel);const lay=byId('lay');if(lay)lay.classList.toggle('collapsed',p.side===false);const bs=byId('btn_side');if(bs)bs.setAttribute('aria-expanded',String(p.side!==false));set('f_sem',p.semanas);set('f_hmodo',p.hmodo==='pol'||p.hmodo==='sup'?p.hmodo:'tot');set('f_q',p.q);let tab=TABS.indexOf(p.tab)>=0?p.tab:'resumen';if(!ALLOW[tab])tab='resumen';TABS.forEach((t)=>{const s=byId('p_'+t);if(s)s.hidden=t!==tab;});document.querySelectorAll('[data-tab]').forEach((b)=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('th[data-sort]').forEach((th)=>{th.classList.remove('asc','desc');if(th.dataset.sort===p.sort)th.classList.add(p.dir==='asc'?'asc':'desc');});document.querySelectorAll('[data-nivel]').forEach((b)=>b.classList.toggle('on',b.dataset.nivel===p.nivel));});
 
+/* ===== Descanso vs DMAS (7-dic-2026) ===== */
+const DMM=[['act','Todos con actividad',(r)=>r.v_prop+r.v_asu>0,'#066a38'],['dud','Posible trabajo sin loguearse',(r)=>!!r.dudoso,'#b42318'],['asu','Con viajes asumidos',(r)=>r.v_asu>0,'#ea580c'],['emp','Con empalme de unidades',(r)=>r.min_empalme>10,'#7a1517'],['lim','Descanso sin actividad',(r)=>r.v_prop+r.v_asu===0,'#15803d']];
+const dmSem=(f)=>DSEM[new Date(f+'T12:00:00').getDay()]+' '+f.slice(8,10)+'/'+f.slice(5,7);
+function dmBase(){const g=dash.data('dmas');if(!isOk(g))return null;const p=dash.params();const q=(p.q||'').trim().toLowerCase();return g.data.filter((r)=>(!p.jefe||norm(r.jefe)===p.jefe)&&(!p.coordinador||norm(r.coordinador)===p.coordinador)&&(!p.planta||norm(r.planta)===p.planta)&&(!p.grupo||grupoOf(r.nombre)===p.grupo)&&(!q||((r.nombre||'')+' '+r.id_colaborador).toLowerCase().indexOf(q)>=0));}
+function dmPct(rs){let a=0,b=0;rs.forEach((r)=>{a+=r.v_prop;b+=r.v_prop+r.v_asu;});return b?100*a/b:null;}
+const dmP=(v)=>v==null?'N/A':F1.format(v)+' %';
+function dmRest(){const b=dmBase();if(!b)return null;const f=dash.params().dmf;return b.filter((r)=>r.nota==='DESCANSO'&&(!f||r.fecha===f));}
+dash.draw('c_dmas',(el)=>{const b=dmBase();if(!b)return;const f=dash.params().dmf;el.textContent=NF.format(b.filter((r)=>r.nota==='DESCANSO'&&(!f||r.fecha===f)).length)+' días de descanso'+(f?' · '+dmSem(f):'');});
+dash.draw('dm_kpi',(el)=>{const b=dmBase();if(!b)return;const f=dash.params().dmf;const rs=b.filter((r)=>r.nota==='DESCANSO'&&(!f||r.fecha===f));const ws=b.filter((r)=>r.nota==='MANEJO'&&(!f||r.fecha===f));el.replaceChildren();const s=d3.select(el);[['Operadores-día en descanso',NF.format(rs.length),'Menos de 3 h con viajes de más de 3 km','#066a38'],['Con actividad ese día',NF.format(rs.filter((r)=>r.v_prop+r.v_asu>0).length),'Viajes propios o asumidos','#2563eb'],['Posible trabajo sin loguearse',NF.format(rs.filter((r)=>r.dudoso).length),'Con asumidos llegan a 3 h o más','#b42318'],['Uso DMAS en días de descanso',dmP(dmPct(rs)),'Logueados / (logueados + asumidos)','#d97706'],['Uso DMAS en días de manejo',dmP(dmPct(ws)),'Para comparar','#0f7a44']].forEach(([l,v,sub,col])=>{const c=s.append('div').attr('class','ld-chip').attr('style','--k:'+col);c.append('span').attr('class','cl').text(l);c.append('b').attr('class','cv').text(v);c.append('span').attr('class','cs').text(sub);});});
+dash.draw('dm_modo',(el)=>{const rs=dmRest();if(!rs)return;const p=dash.params();const md=DMM.some((m)=>m[0]===p.dmm)?p.dmm:'act';el.replaceChildren();const s=d3.select(el);DMM.forEach(([k,l,fn,col])=>{const c=s.append('div').attr('class','ld-chip rk-chip'+(md===k?' on':'')).attr('style','--k:'+col).on('click',()=>dash.setParams({dmm:k}));c.append('span').attr('class','cl').text(l);c.append('b').attr('class','cv').text(NF.format(rs.filter(fn).length));});});
+dash.draw('tb_dmdias',(tb)=>{const b=dmBase();if(!b)return;const p=dash.params();tb.replaceChildren();const s=d3.select(tb);const dias=[...new Set(b.map((r)=>r.fecha))].sort();dias.forEach((f)=>{const rd=b.filter((r)=>r.fecha===f);const rs=rd.filter((r)=>r.nota==='DESCANSO'),ws=rd.filter((r)=>r.nota==='MANEJO');const tr=s.append('tr').style('cursor','pointer').attr('class',p.dmf===f?'sel':null).on('click',()=>dash.setParams({dmf:p.dmf===f?'':f}));tr.append('td').attr('class','ctr strong').text(dmSem(f));tr.append('td').attr('class','num').text(NF.format(rs.length));tr.append('td').attr('class','num').text(NF.format(rs.filter((r)=>r.v_prop+r.v_asu>0).length));const nd=rs.filter((r)=>r.dudoso).length;tr.append('td').attr('class','num'+(nd?' strong':'')).text(NF.format(nd));tr.append('td').attr('class','num').text(dmP(dmPct(rs)));tr.append('td').attr('class','num').text(dmP(dmPct(ws)));});if(!dias.length)s.append('tr').append('td').attr('colspan',6).attr('class','empty').text('Sin datos con estos filtros');});
+function dmEstado(r){if(r.dudoso)return ['alto','Posible sin loguearse'];if(r.v_asu>0)return ['medio','Con asumidos'];if(r.min_empalme>10)return ['medio','Empalme'];if(r.v_prop>0)return ['normal','Con actividad'];return [null,'Sin actividad'];}
+dash.draw('dm_lista_t',(el)=>{const rs=dmRest();if(!rs)return;const p=dash.params();const m=DMM.find((x)=>x[0]===p.dmm)||DMM[0];el.textContent='Días de descanso · '+m[1]+(p.dmf?' · '+dmSem(p.dmf):'')+' · '+NF.format(rs.filter(m[2]).length)+' operadores-día (se muestran hasta 300, ordenados por sospecha)';});
+dash.draw('tb_dmas',(tb)=>{const rs0=dmRest();if(!rs0)return;const p=dash.params();const m=DMM.find((x)=>x[0]===p.dmm)||DMM[0];const rs=rs0.filter(m[2]).sort((a,b)=>((b.dudoso?1:0)-(a.dudoso?1:0))||(b.min_asu_pol-a.min_asu_pol)||(b.v_asu-a.v_asu)||(a.fecha<b.fecha?1:-1));tb.replaceChildren();const s=d3.select(tb);rs.slice(0,300).forEach((r)=>{const sel=p.op===r.id_colaborador&&p.dmd===r.fecha;const tr=s.append('tr').attr('class',sel?'sel':null).style('cursor','pointer').on('click',()=>dash.setParams({op:r.id_colaborador,dmd:r.fecha}));tr.append('td').attr('class','ctr').text(dmSem(r.fecha));tr.append('td').attr('class','strong').text(r.nombre||'–');tr.append('td').attr('class','muted').text(r.id_colaborador);tr.append('td').attr('class',r.planta?null:'muted').text(norm(r.planta));tr.append('td').attr('class',r.coordinador?null:'muted').text(norm(r.coordinador));tr.append('td').attr('class','num').text(F1.format(r.horas_pol));tr.append('td').attr('class','num').text(r.v_prop);tr.append('td').attr('class','num'+(r.v_asu?' strong':'')).text(r.v_asu);tr.append('td').attr('class','num').text(r.pct_dmas==null?'N/A':F1.format(r.pct_dmas)+' %');tr.append('td').attr('class','num').text(r.min_asu?F1.format(r.min_asu):'–');tr.append('td').attr('class','num').text(r.min_empalme>0?F1.format(r.min_empalme):'–');const e=dmEstado(r);const td=tr.append('td').attr('class','ctr');if(e[0])td.append('span').attr('class','pill '+e[0]).attr('style','min-width:0;white-space:nowrap').text(e[1]);else td.append('span').attr('class','muted').text(e[1]);});if(!rs.length)s.append('tr').append('td').attr('colspan',12).attr('class','empty').text('Sin operadores con estos filtros');});
+function dmDet(){const p=dash.params(),op=p.op;const g=dash.data('dmas');if(!isOk(g)||!op||op==='0')return {st:'none'};const days=g.data.filter((r)=>r.id_colaborador===op).sort((a,b)=>a.fecha<b.fecha?-1:1);if(!days.length)return {st:'none'};const gv=dash.data('dmasv');if(!gv||gv.status==='loading')return {st:'load',days};if(!isOk(gv))return {st:'err',days,msg:gv.msg};const tr=gv.data.filter((t)=>t.op===op).map((t)=>({...t,s:tsp(t.ini),e:tsp(t.fin),kmn:Number(t.km)}));const lanes=[];days.filter((d)=>d.nota==='DESCANSO').forEach((d)=>{const ts=tr.filter((t)=>t.fecha===d.fecha);[...new Set(ts.map((t)=>t.unidad))].sort().forEach((u)=>lanes.push({d,u,ts:ts.filter((t)=>t.unidad===u)}));});return {st:'ok',op,days,lanes,tr};}
+const dmKind=(t,op)=>t.nom===op?'own':(t.asumido&&t.atrib===op?'asu':(t.nom?'otro':'sin'));
+const DMC={own:'#2563eb',asu:'#ea580c',otro:'#94a3b8',sin:'#b42318'};
+const DME={E:'Con código',S:'Sin código',P:'Pánico (código 1)',F:'Código inválido'};
+function dmMsg(el,m){if(m.st==='ok')return false;el.replaceChildren();d3.select(el).append('p').attr('class','empty').text(m.st==='none'?'Elige un renglón de la lista para ver los viajes de su unidad en ese día.':m.st==='load'?'Cargando…':'No se pudieron cargar los viajes'+(m.msg?': '+m.msg:''));return true;}
+dash.draw('dm_ht',(el)=>{const m=dmDet();if(m.st==='none'){el.textContent='Detalle del operador';return;}const r=m.days[m.days.length-1];el.textContent='Detalle · '+(r.nombre||'Operador')+' · Nómina '+m.op+' · '+norm(r.planta)+' · '+norm(r.coordinador);});
+dash.draw('dm_gantt',(el)=>{const m=dmDet();if(dmMsg(el,m))return;if(!m.lanes.length){el.replaceChildren();d3.select(el).append('p').attr('class','empty').text('Sin viajes de su unidad en sus días de descanso (últimos 16 días).');return;}const sel=dash.params().dmd;const W=1040,rh=22,mt=22,x0=170,x1=W-230;const H=mt+m.lanes.length*rh+4;const svg=mkSvg(el,W,H);const x=d3.scaleLinear().domain([0,24]).range([x0,x1]);svg.append('rect').attr('x',x(0)).attr('y',mt).attr('width',x(6)-x(0)).attr('height',m.lanes.length*rh).attr('fill','#dbe4f3').attr('opacity',.6);d3.range(0,25,3).forEach((h)=>{svg.append('text').attr('x',x(h)).attr('y',14).attr('text-anchor','middle').attr('font-size',10).attr('fill','#5f7a68').text(pad2(h)+':00');svg.append('line').attr('x1',x(h)).attr('x2',x(h)).attr('y1',mt).attr('y2',H-4).attr('stroke','#c3dfb9').attr('stroke-width',.6);});m.lanes.forEach((ln,i)=>{const y=mt+i*rh,d=ln.d;const t0=new Date(d.fecha+'T00:00:00').getTime();const g=svg.append('g').style('cursor','pointer').on('click',()=>dash.setParams({dmd:d.fecha}));g.append('rect').attr('x',x0).attr('y',y+2).attr('width',x1-x0).attr('height',rh-4).attr('fill','#e3efdd').attr('opacity',.55);if(sel===d.fecha)g.append('rect').attr('x',2).attr('y',y).attr('width',W-4).attr('height',rh).attr('fill','none').attr('stroke','#066a38').attr('stroke-width',1.6).attr('rx',4);g.append('text').attr('x',x0-8).attr('y',y+rh/2+4).attr('text-anchor','end').attr('font-size',11.5).attr('fill','#0d2219').text(dmSem(d.fecha)+' · U'+ln.u);ln.ts.forEach((t)=>{const a=(Math.max(t.s,t0)-t0)/HMS,b=(Math.min(t.e,t0+24*HMS)-t0)/HMS;if(b<=a)return;const k=dmKind(t,m.op);g.append('rect').attr('x',x(a)).attr('y',y+3).attr('width',Math.max(1.5,x(b)-x(a))).attr('height',rh-6).attr('rx',2).attr('fill',DMC[k]).append('title').text(t.ini.slice(11,16)+' a '+t.fin.slice(11,16)+' · '+F1.format(t.kmn)+' km · '+(k==='own'?'Logueado por él':k==='asu'?'Asumido a él':k==='otro'?'Logueó '+(t.nombre||t.nom):'Unidad sin operador')+' · '+(DME[t.est]||t.est));});g.append('text').attr('x',x1+8).attr('y',y+rh/2+4).attr('font-size',11).attr('fill','#3d5446').text((d.pct_dmas==null?'N/A':F1.format(d.pct_dmas)+' %')+' DMAS · '+d.v_prop+' prop. / '+d.v_asu+' asum.');if(d.dudoso){g.append('rect').attr('x',W-84).attr('y',y+3).attr('width',76).attr('height',rh-6).attr('rx',9).attr('fill','#b42318');g.append('text').attr('x',W-46).attr('y',y+rh/2+4).attr('text-anchor','middle').attr('font-size',10).attr('font-weight',700).attr('fill','#fff').text('Posible');}});});
+dash.draw('dm_dia_t',(el)=>{const m=dmDet();if(m.st!=='ok'||!m.lanes.length){el.textContent='Viajes del día';return;}const f=dash.params().dmd;const ln=m.lanes.find((l)=>l.d.fecha===f)||m.lanes[m.lanes.length-1];const d=ln.d;el.textContent='Viajes de las unidades del operador · '+dmSem(d.fecha)+'/'+d.fecha.slice(0,4)+' · '+d.v_prop+' logueados por él y '+d.v_asu+' asumidos';});
+dash.draw('dm_tabla',(tb)=>{tb.replaceChildren();const m=dmDet();if(m.st!=='ok'||!m.lanes.length)return;const f=dash.params().dmd;const fd=(m.lanes.find((l)=>l.d.fecha===f)||m.lanes[m.lanes.length-1]).d.fecha;const s=d3.select(tb);const fH=(t)=>t.slice(11,16);m.tr.filter((t)=>t.fecha===fd).sort((a,b)=>a.s-b.s).forEach((t)=>{const k=dmKind(t,m.op);const tr=s.append('tr').attr('class',k==='asu'?'asu':null);tr.append('td').text(t.ini.slice(8,10)+'/'+t.ini.slice(5,7)+' '+fH(t.ini));tr.append('td').text(t.fin.slice(8,10)+'/'+t.fin.slice(5,7)+' '+fH(t.fin));const mm=(t.e-t.s)/60000;tr.append('td').attr('class','num').text(Math.floor(mm/60)+' h '+Math.round(mm%60)+' min');tr.append('td').text(t.unidad);tr.append('td').attr('class','num').text(F1.format(t.kmn));tr.append('td').text(k==='own'?'Él (logueado)':k==='asu'?'Nadie: se le asume a él':k==='otro'?(t.nombre||t.nom)+' · '+t.nom:'Nadie: unidad sin operador');tr.append('td').attr('class','ctr').text(DME[t.est]||t.est);});});
+const bDmL=byId('btn_dmlimpia');if(bDmL)bDmL.addEventListener('click',()=>dash.setParams({op:'0',dmd:'',dmf:'',dmm:''}));
+
 /* ===== Exportar a Excel (sin librerías) ===== */
 (function(){
 var enc=new TextEncoder(),CT=null;
@@ -664,9 +702,9 @@ sb=LIPU.sb();return sb.auth.getUser().then(function(r){var em=((r.data&&r.data.u
 return sb.from('exp_usuarios').select('*').eq('correo',em).maybeSingle().then(function(u){
 if(u.error||!u.data||!u.data.activo){msg('Tu correo no tiene acceso a este reporte. Pide al administrador que te dé de alta.',true);return;}
 ME=u.data;
-var T9=['resumen','alerta','descansos','horas','riesgo','relevos','carnet','coordinador','calidad'];
+var T9=['resumen','alerta','descansos','horas','riesgo','relevos','carnet','dmas','coordinador','calidad'];
 var sin=function(x){return T9.filter(function(t){return x.indexOf(t)<0;});};
-var MAP={admin:T9,area:sin(['calidad']),direccion:sin(['relevos','calidad']),coordinador:sin(['calidad']),jefe:sin(['calidad']),consulta:['resumen','descansos','horas','coordinador']};
+var MAP={admin:T9,area:sin(['calidad']),direccion:sin(['relevos','calidad']),coordinador:sin(['calidad','dmas']),jefe:sin(['calidad','dmas']),consulta:['resumen','descansos','horas','coordinador']};
 if(!MAP[ME.rol]){msg('Tu rol ('+(ROLES_ES[ME.rol]||ME.rol)+') no tiene acceso a este reporte.',true);return;}
 MAP[ME.rol].forEach(function(t){ALLOW[t]=true;});
 CANDET=ME.rol!=='consulta';
