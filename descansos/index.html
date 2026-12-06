@@ -356,7 +356,7 @@ body{margin:0;background:#d9f3d0}
 </div>
 <div class='ov' id='g-ov' hidden><div class='dlg'><div class='dh'><h3 id='g-t'></h3><button class='btn sec' id='g-x' type='button'>Cerrar</button></div><div id='g-b'></div></div></div>
 
-<div id='dm_mm'><div class='box'><div class='hd'><b id='dm_mm_t'>Mapa</b><button class='ld-btn' id='dm_mm_x' type='button'>Cerrar</button></div><div class='lg'><span><i style='background:#16a34a'></i>Inicio (I)</span><span><i style='background:#e53e3e'></i>Fin (F)</span><span><i style='background:#2563eb'></i>Logueado por él</span><span><i style='background:#ea580c'></i>Asumido a él</span><span><i style='background:#94a3b8'></i>Logueó otro</span><span><i style='background:#b42318'></i>Unidad sin operador</span></div><div id='dm_map'></div></div></div>
+<div id='dm_mm'><div class='box'><div class='hd'><b id='dm_mm_t'>Mapa</b><button class='ld-btn' id='dm_mm_x' type='button'>Cerrar</button></div><div class='lg'><span><i style='background:#16a34a'></i>Inicio (I)</span><span><i style='background:#e53e3e'></i>Fin (F)</span><span><i style='background:#2563eb'></i>Logueado por él</span><span><i style='background:#ea580c'></i>Asumido a él</span><span><i style='background:#94a3b8'></i>Logueó otro</span><span><i style='background:#b42318'></i>Unidad sin operador</span><span style='margin-left:auto'><em>Línea = ruta estimada por calles entre inicio y fin (no es el rastro GPS)</em></span></div><div id='dm_map'></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -659,8 +659,8 @@ dash.draw('dm_tabla',(tb)=>{tb.replaceChildren();const m=dmDet();if(m.st!=='ok'|
 const bDmL=byId('btn_dmlimpia');if(bDmL)bDmL.addEventListener('click',()=>dash.setParams({op:'0',dmd:'',dmf:'',dmm:''}));
 
 /* ===== Mapa de recorridos (clic en la barra del detalle) ===== */
-var DMMAP=null,DMLAY=null;
-function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)return;
+var DMMAP=null,DMLAY=null,DMGEN=0;
+function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)return;DMGEN++;
  const ts=ln.ts.slice().sort((a,b)=>a.s-b.s);const d=ln.d;
  document.getElementById('dm_mm_t').textContent='Recorridos · Unidad '+ln.u+' · '+dmSem(d.fecha)+'/'+d.fecha.slice(0,4)+' · '+ts.length+' viaje(s)';
  box.classList.add('on');
@@ -671,7 +671,8 @@ function dmMapa(ln,op){const box=document.getElementById('dm_mm');if(!box||!ln)r
  ts.forEach((t,i)=>{const k=dmKind(t,op),col=DMC[k];const n=i+1;const hh=(x)=>x.slice(11,16);
   const info='<b>Viaje '+n+'</b> · '+hh(t.ini)+' a '+hh(t.fin)+' · '+F1.format(t.kmn)+' km<br>'+(k==='own'?'Logueado por él':k==='asu'?'Asumido a él':k==='otro'?'Logueó '+(t.nombre||t.nom):'Unidad sin operador')+' · '+(DME[t.est]||t.est);
   const a=ok(t.lat_ini,t.lon_ini),b=ok(t.lat_fin,t.lon_fin);
-  if(a&&b)L.polyline([[t.lat_ini,t.lon_ini],[t.lat_fin,t.lon_fin]],{color:col,weight:3,opacity:.8,dashArray:'6 6'}).addTo(DMLAY);
+  let ln0=null;if(a&&b){ln0=L.polyline([[t.lat_ini,t.lon_ini],[t.lat_fin,t.lon_fin]],{color:col,weight:3,opacity:.5,dashArray:'4 8'}).addTo(DMLAY);
+   const tok=DMGEN;fetch('https://router.project-osrm.org/route/v1/driving/'+t.lon_ini+','+t.lat_ini+';'+t.lon_fin+','+t.lat_fin+'?overview=full&geometries=geojson').then((r)=>r.json()).then((j)=>{if(tok!==DMGEN||!j.routes||!j.routes[0])return;const rt=j.routes[0];const km=rt.distance/1000;DMLAY.removeLayer(ln0);L.geoJSON(rt.geometry,{style:{color:col,weight:5,opacity:.85}}).bindPopup(info+'<br><i>Ruta estimada por calles: '+F1.format(km)+' km (real: '+F1.format(t.kmn)+' km)'+(t.kmn>km*1.6?' · el viaje real fue más largo que la ruta directa':'')+'</i>').addTo(DMLAY).bringToBack();}).catch(()=>{});}
   const pin=(la,lo,txt,bg)=>{pts.push([la,lo]);L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="dm_pin" style="background:'+bg+'">'+txt+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(info).addTo(DMLAY);};
   if(a)pin(t.lat_ini,t.lon_ini,n+'I','#16a34a');if(b)pin(t.lat_fin,t.lon_fin,n+'F','#e53e3e');});
  setTimeout(()=>{DMMAP.invalidateSize();if(pts.length)DMMAP.fitBounds(pts,{padding:[30,30],maxZoom:15});else{DMMAP.setView([25.68,-100.31],9);L.popup().setLatLng([25.68,-100.31]).setContent('Estos viajes no traen coordenadas').openOn(DMMAP);}},60);}
