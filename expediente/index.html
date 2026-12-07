@@ -202,8 +202,22 @@ function CLR(n){return n==='Atención'?'#b42318':(n==='Vigilar'?'#d97706':'#1580
 function UROW(cls,label,o){var u=UUS&&UUS[String(o.nomina)];var r=E('div',cls);r.appendChild(E('span',null,label));var b=E('b',null,'');if(TUN===null||!u){b.textContent='S/D';r.appendChild(b);r.appendChild(E('small',null,''));return r;}
 var id=label.indexOf('Última')===0?u.ultima:u.mas_usada;if(label.indexOf('y más usada')>0)id=u.ultima;var t=TUN[id]||{},ns=t.nivel_seguridad||'Sin señales',nv=t.nivel_servicio||'Sin señales';
 b.appendChild(document.createTextNode(id+' · '));var s1=E('span',null,'Seguridad: '+ns);s1.style.color=CLR(ns);var s2=E('span',null,'Servicio: '+nv);s2.style.color=CLR(nv);b.appendChild(s1);b.appendChild(document.createTextNode(' · '));b.appendChild(s2);r.appendChild(b);
-r.appendChild(E('small',null,t.corte_taller?'Taller '+t.corte_taller.split('-').reverse().join('/'):'Taller'));r.title='Contexto de la unidad (Taller), no puntos del operador';return r;}
+r.appendChild(E('small',null,(t.corte_taller?'Taller '+t.corte_taller.split('-').reverse().join('/'):'Taller')+' · ver por qué ›'));r.title='Contexto de la unidad (Taller), no puntos del operador. Clic para ver por qué';r.style.cursor='pointer';r.addEventListener('click',function(){UCARD(id);});return r;}
 function URS(cls,o){var u=UUS&&UUS[String(o.nomina)];var same=u&&u.ultima===u.mas_usada;return same?[UROW(cls,'Última y más usada (Taller)',o)]:[UROW(cls,'Última unidad (Taller)',o),UROW(cls,'Unidad más usada (Taller)',o)];}
+
+var SEGSIS={'FRENOS':1,'LLANTAS':1,'SUSPENSION Y DIRECCION':1};
+function UCARD(id){var t=(TUN&&TUN[id])||{},ns=t.nivel_seguridad||'Sin señales',nv=t.nivel_servicio||'Sin señales';var b=openG('Unidad '+id+' · por qué esta alerta');
+function box(txt,col){var d=E('div',null,'');d.style.cssText='border-left:4px solid '+col+';background:#f6faf4;padding:8px 10px;margin:6px 0;border-radius:6px;font-size:13px;line-height:1.45';d.innerHTML=txt;return d;}
+b.appendChild(box('<b>Seguridad: <span style="color:'+CLR(ns)+'">'+ns+'</span></b> · correctivos en frenos, llantas, suspensión y dirección (últimos 90 días): <b>'+(t.seg_90d||0)+'</b>'+(t.reemplazos_cortos_180d?' · reemplazos cortos 180 d: <b>'+t.reemplazos_cortos_180d+'</b>':''),CLR(ns)));
+b.appendChild(box('<b>Servicio: <span style="color:'+CLR(nv)+'">'+nv+'</span></b> · correctivos en clima, eléctrico, motor, transmisión/embrague y carrocería (últimos 90 días): <b>'+(t.ser_90d||0)+'</b>',CLR(nv)));
+b.appendChild(box('<b>Reglas (a calibrar con Taller y Seguridad Vial)</b><br>Seguridad: <b>Atención</b> con 2 o más correctivos, o el mismo sistema crítico repetido; <b>Vigilar</b> con 1 correctivo o un reemplazo corto.<br>Servicio: <b>Atención</b> con 3 o más; <b>Vigilar</b> con 2.<br>Es contexto de la unidad, no puntos del operador.','#5f7a68'));
+var h=E('div',null,'Cargando órdenes…');h.style.cssText='margin:8px 0;font-size:13px';b.appendChild(h);
+sb.rpc('exp_taller_visitas',{p_unidad:String(id)}).then(function(r){h.remove();var rows=(r&&Array.isArray(r.data))?r.data:[];if(!rows.length){b.appendChild(E('div',null,'Sin órdenes correctivas en el periodo.'));return;}
+var tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:12px';var th=document.createElement('tr');['Fecha','OS','Tipo','Sistema','Pieza principal','Cuenta para'].forEach(function(x){var c=document.createElement('th');c.textContent=x;c.style.cssText='background:#066a38;color:#fff;padding:5px 6px;text-align:left';th.appendChild(c);});tb.appendChild(th);
+rows.forEach(function(v){var tr=document.createElement('tr');var seg=!!SEGSIS[v.sistema];var f=String(v.fecha||'').slice(0,10).split('-').reverse().join('/');[f,v.os,v.tipo,v.sistema,v.pieza_mayor,seg?'Seguridad':'Servicio'].forEach(function(x,i){var c=document.createElement('td');c.textContent=x==null?'–':x;c.style.cssText='padding:4px 6px;border-bottom:1px solid #e3efdd';if(i===5){c.style.color=seg?'#b42318':'#d97706';c.style.fontWeight='700';}tr.appendChild(c);});tb.appendChild(tr);});
+var w=E('div',null,'');w.style.overflowX='auto';w.appendChild(tb);b.appendChild(w);
+b.appendChild(E('small',null,'Órdenes correctivas de los últimos 90 días al corte de Taller. Tipos: C correctivo, L llantas, A/I/IC/S otros servicios.'));
+}).catch(function(){h.textContent='No se pudo cargar el detalle.';});}
 var sb=null,ME=null,SEC={},ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coordinador',jefe:'Jefe',direccion:'Dirección',consulta:'Consulta'};
 function $(i){return document.getElementById(i);}
 
