@@ -196,6 +196,10 @@ body{margin:0;background:#d9f3d0}
 var SEG_PER='2026-10-01'; /* periodo de evaluación de la señal 8 y de los indicadores por planta (igual que el piloto); el histórico del Excel va desde 01/01/2025 */
 var CRN={}; /* cruces sin alto por nómina (exp_cruces_op) */
 var INC_OK=true; /* incidentes y cabina migrados a la base (exp_incidentes) */
+var TUN=null; /* contexto mecánico por unidad (Taller): exp_unidades_taller; unidad ausente = sin señales */
+function TC(o){var us=o.unids?o.unids.split(',').map(function(x){return x.trim();}).filter(Boolean):[],c={sa:[],sv:[],ra:[],rv:[],n:us.length,corte:''};us.forEach(function(u){var t=TUN&&TUN[u];if(!t)return;c.corte=t.corte_taller||c.corte;if(t.nivel_seguridad==='Atención')c.sa.push(u);else if(t.nivel_seguridad==='Vigilar')c.sv.push(u);if(t.nivel_servicio==='Atención')c.ra.push(u);else if(t.nivel_servicio==='Vigilar')c.rv.push(u);});return c;}
+function TT(a,v){if(!a.length&&!v.length)return 'Sin señales';var t=[];if(a.length)t.push(a.length+' en atención ('+a.join(', ')+')');if(v.length)t.push(v.length+' en vigilar'+(a.length?'':' ('+v.join(', ')+')'));return t.join(' · ');}
+function TR(o){if(TUN===null)return null;var c=TC(o);if(!c.n)return null;return c;}
 var sb=null,ME=null,SEC={},ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coordinador',jefe:'Jefe',direccion:'Dirección',consulta:'Consulta'};
 function $(i){return document.getElementById(i);}
 
@@ -342,7 +346,7 @@ var top=E('div','pl-top');var lg=E('div','pl-logo av');lg.appendChild(E('b',null
 var kp=E('div','pl-kp');var a=E('div');a.appendChild(E('small',null,'Puntos'));a.appendChild(E('b',null,String(o.puntos)));a.appendChild(E('span',null,'de atención'));var b=E('div');b.appendChild(E('small',null,'Antigüedad'));var bb=E('b',null,o.ant||'S/D');bb.style.fontSize='15px';b.appendChild(bb);kp.appendChild(a);kp.appendChild(b);
 var inc=JSON.parse(o.inc||'[]').length;function R(l,val){var r=E('div','pl-r');r.appendChild(E('span',null,l));r.appendChild(E('b',null,val));r.appendChild(E('small',null,''));return r;}
 var k2=[top,kp,R('Jefe',o.jefe||'–'),R('Coordinador',o.coordinador||'–'),R('Score de seguridad (última semana)',o.sc_seg===null?'S/D':nf.format(o.sc_seg))];
-if(INC_OK){k2.push(R('Unidades (últimas 8 sem)',o.unids?o.unids.split(',').slice(0,6).join(', ')+(o.unids.split(',').length>6?' …':''):'S/D'),R('Plantas atendidas (últimas 8 sem)',plantasTxt(o,4)||'S/D'),R('Incidentes responsables (Excel)',nf.format(inc)),R('Incidentes no responsables (Excel)',nf.format(o.inr||0)),R('Fallas de cabina atribuibles (8 sem)',nf.format(o.cab8)));}
+if(INC_OK){k2.push(R('Unidades (últimas 8 sem)',o.unids?o.unids.split(',').slice(0,6).join(', ')+(o.unids.split(',').length>6?' …':''):'S/D'),R('Unidades: riesgo de seguridad (Taller)',TR(o)?TT(TR(o).sa,TR(o).sv):'S/D'),R('Unidades: riesgo de servicio (Taller)',TR(o)?TT(TR(o).ra,TR(o).rv):'S/D'),R('Plantas atendidas (últimas 8 sem)',plantasTxt(o,4)||'S/D'),R('Incidentes responsables (Excel)',nf.format(inc)),R('Incidentes no responsables (Excel)',nf.format(o.inr||0)),R('Fallas de cabina atribuibles (8 sem)',nf.format(o.cab8)));}
 var h3=E('p','pl-ft');h3.appendChild(E('b',null,'Señales activas'));k2.push(h3);
 if(o.motivos){o.motivos.split('||').forEach(function(m){var d=E('div','pl-sg',m);if(m.indexOf('6 · ')===0){d.className+=' clk';d.title='Clic para ver los cruces sin alto y abrirlos en Google Maps';d.appendChild(document.createTextNode(' ▸ ver cruces'));d.addEventListener('click',function(){var bx=E('div','viz');openG('Señal '+m).appendChild(bx);drawSig(bx,'6',o);drawSigData(bx,'6',o);});}k2.push(d);});}else{k2.push(E('p','note','Sin señales activas.'));}
 if(o.sin_datos){k2.push(E('p','warn','Sin datos de: '+o.sin_datos+'.'));}
@@ -421,7 +425,7 @@ var lay=E('div','pl-lay');var f=E('div','pl-feat '+NC[o.nivel]);
 var top=E('div','pl-top');var lg=E('div','pl-logo av');lg.appendChild(E('b',null,ini(o.nombre)));top.appendChild(lg);var tt=E('div');tt.appendChild(E('span','pl-tag',NT[o.nivel]));tt.appendChild(E('h3',null,o.nombre));tt.appendChild(E('div','pl-sub','Nómina '+o.nomina+' · '+o.planta+' · '+o.grupo));top.appendChild(tt);f.appendChild(top);
 var kp=E('div','pl-kp');var a1=E('div');a1.appendChild(E('small',null,'Puntos'));a1.appendChild(E('b',null,String(o.puntos)));a1.appendChild(E('span',null,'de atención'));var b1=E('div');b1.appendChild(E('small',null,'Antigüedad'));var bb=E('b',null,o.ant||'S/D');bb.style.fontSize='15px';b1.appendChild(bb);kp.appendChild(a1);kp.appendChild(b1);f.appendChild(kp);
 function SC(l,v,ok,ref){var r=E('div','pl-sc');r.appendChild(E('span',null,l));r.appendChild(E('b',v===null?'':(ok?'good':'bad'),v===null?'S/D':v));r.appendChild(E('small',null,ref||''));f.appendChild(r);}
-SC('Unidades (últimas 8 sem)',o.unids?o.unids.split(',').join(', '):null,true);SC('Plantas atendidas (últimas 8 sem)',plantasTxt(o),true);SC('Jefe',o.jefe||'–',true);SC('Coordinador',o.coordinador||'–',true);
+SC('Unidades (últimas 8 sem)',o.unids?o.unids.split(',').join(', '):null,true);var tcx=TR(o);SC('Unidades: riesgo de seguridad (Taller)',tcx?TT(tcx.sa,tcx.sv):null,tcx?!tcx.sa.length:true,tcx&&tcx.corte?'contexto de la unidad, no del operador · Taller al '+tcx.corte.split('-').reverse().join('/'):'contexto');SC('Unidades: riesgo de servicio (Taller)',tcx?TT(tcx.ra,tcx.rv):null,tcx?!tcx.ra.length:true,'afecta puntualidad y confort al cliente');SC('Plantas atendidas (últimas 8 sem)',plantasTxt(o),true);SC('Jefe',o.jefe||'–',true);SC('Coordinador',o.coordinador||'–',true);
 SC('Score de seguridad',ls===null?null:nf.format(Math.round(ls*10)/10),ls!==null&&ls>=85,'meta 85');
 SC('Score operativo',lo===null?null:nf.format(Math.round(lo*10)/10),lo!==null&&lo>=70,'meta 70');
 SC('ADAS (staging)',la===null?null:nf.format(la),la!==null&&la>=70,'meta 70');
@@ -675,7 +679,7 @@ return sb.from('exp_secciones_roles').select('seccion,activo').eq('rol',ME.rol).
 if(!Object.keys(SEC).length){msg('Tu rol no tiene secciones activas.');return;}
 return (ME.aviso_aceptado_en?Promise.resolve():aviso()).then(function(){
 sb.from('exp_sesiones').insert({}).then(function(){});
-return Promise.all([SEC.expediente?sb.rpc('exp_operadores'):Promise.resolve({data:[]}),sb.rpc('exp_corte'),SEC.expediente?sb.rpc('exp_incidentes'):Promise.resolve({data:null}),SEC.expediente?sb.rpc('exp_clientes'):Promise.resolve({data:null}),SEC.expediente?sb.rpc('exp_cruces_op'):Promise.resolve({data:null})]).then(function(r){
+return Promise.all([SEC.expediente?sb.rpc('exp_operadores'):Promise.resolve({data:[]}),sb.rpc('exp_corte'),SEC.expediente?sb.rpc('exp_incidentes'):Promise.resolve({data:null}),SEC.expediente?sb.rpc('exp_clientes'):Promise.resolve({data:null}),SEC.expediente?sb.rpc('exp_cruces_op'):Promise.resolve({data:null}),SEC.expediente?sb.rpc('exp_unidades_taller'):Promise.resolve({data:null})]).then(function(r){TUN=null;if(r[5]&&Array.isArray(r[5].data)){TUN={};r[5].data.forEach(function(t){TUN[String(t.num_economico)]=t;});}
 if(r[0].error){msg('No se pudieron cargar los operadores: '+r[0].error.message);return;}
 if(Array.isArray(r[3].data)&&r[3].data.length){VALID={};r[3].data.forEach(function(k){VALID[ck(k)]=1;});}
 CRN={};if(Array.isArray(r[4].data)){r[4].data.forEach(function(x){(CRN[x.n]=CRN[x.n]||[]).push({c:x.c,k:Number(x.k)||0,f:x.f,lat:(x.lat===null||x.lat===undefined)?null:Number(x.lat),lon:(x.lon===null||x.lon===undefined)?null:Number(x.lon)});});}
