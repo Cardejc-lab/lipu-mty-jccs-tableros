@@ -207,11 +207,15 @@ function URS(cls,o){var u=UUS&&UUS[String(o.nomina)];var same=u&&u.ultima===u.ma
 
 var TSV=null;
 function UCARD(id){var b=openG('Unidad '+id+' · servicios de Taller');var h=E('div',null,'Cargando servicios…');h.style.cssText='margin:8px 0;font-size:13px';b.appendChild(h);
+function dmy(x){return String(x).slice(0,10).split('-').reverse().join('/');}
 var go=function(){h.remove();var rows=(TSV[id]||[]).slice().sort(function(a,c){return a.ultima_fecha<c.ultima_fecha?1:-1;});
 if(!rows.length){b.appendChild(E('div',null,'Sin servicios registrados en Taller para esta unidad.'));return;}
-var tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:13px';var th=document.createElement('tr');['Servicio','Último servicio','Veces'].forEach(function(x){var c=document.createElement('th');c.textContent=x;c.style.cssText='background:#066a38;color:#fff;padding:6px 8px;text-align:left';th.appendChild(c);});tb.appendChild(th);
-rows.forEach(function(v){var tr=document.createElement('tr');[v.servicio,String(v.ultima_fecha).slice(0,10).split('-').reverse().join('/'),String(v.ordenes)].forEach(function(x){var c=document.createElement('td');c.textContent=x;c.style.cssText='padding:5px 8px;border-bottom:1px solid #e3efdd';tr.appendChild(c);});tb.appendChild(tr);});
-var w=E('div',null,'');w.style.overflowX='auto';w.appendChild(tb);b.appendChild(w);b.appendChild(E('small',null,'Ordenado del más reciente al más antiguo. "Veces" = órdenes de servicio distintas. Es contexto de la unidad, no puntos del operador.'));};
+var tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:13px';var th=document.createElement('tr');['Servicio','Último servicio','Órdenes (6 meses)'].forEach(function(x){var c=document.createElement('th');c.textContent=x;c.style.cssText='background:#066a38;color:#fff;padding:6px 8px;text-align:left';th.appendChild(c);});tb.appendChild(th);
+rows.forEach(function(v){var tr=document.createElement('tr');tr.style.cursor='pointer';tr.title='Clic para ver las fechas de las órdenes';[v.servicio+' ▸',dmy(v.ultima_fecha),String(v.ordenes_6m||0)].forEach(function(x){var c=document.createElement('td');c.textContent=x;c.style.cssText='padding:5px 8px;border-bottom:1px solid #e3efdd';tr.appendChild(c);});
+var dt=document.createElement('tr');dt.hidden=true;var dc=document.createElement('td');dc.colSpan=3;dc.style.cssText='padding:6px 8px 8px 24px;background:#f1faee;border-bottom:1px solid #e3efdd;font-size:12px;line-height:1.6';
+var fs=(v.fechas_6m||[]).slice().sort().reverse();dc.textContent=fs.length?fs.map(function(f,k){return (k+1)+'. '+dmy(f);}).join('   '):'Sin órdenes en los últimos 6 meses (último servicio: '+dmy(v.ultima_fecha)+').';dt.appendChild(dc);
+tr.addEventListener('click',function(){dt.hidden=!dt.hidden;});tb.appendChild(tr);tb.appendChild(dt);});
+var w=E('div',null,'');w.style.overflowX='auto';w.appendChild(tb);b.appendChild(w);b.appendChild(E('small',null,'Órdenes de servicio distintas del 27/05/2026 al 27/11/2026 (corte de Taller). Clic en un servicio para ver las fechas, de la más reciente a la más antigua. Es contexto de la unidad, no puntos del operador.'));};
 if(TSV){go();return;}
 sb.rpc('exp_taller_servicios').then(function(r){TSV={};((r&&r.data)||[]).forEach(function(x){(TSV[x.num_economico]=TSV[x.num_economico]||[]).push(x);});go();}).catch(function(){h.textContent='No se pudo cargar el detalle.';});}
 var sb=null,ME=null,SEC={},ROLES_ES={admin:'Administrador',area:'Área de seguridad',coordinador:'Coordinador',jefe:'Jefe',direccion:'Dirección',consulta:'Consulta'};
