@@ -1,0 +1,10 @@
+-- Aplicada en Supabase el 2026-12-15 (migraciones: portal_permisos_por_reporte_y_rol_externo, cam_datos_lectura_para_portal,
+-- exp_corte_excluye_externo, storage_datos_excluye_externo). Resumen:
+--  * Rol nuevo 'externo' (solo ve los reportes asignados a su correo). Los demás roles no cambian.
+--  * Tabla portal_tableros_usuarios(tablero, correo, activo): reportes por persona. portal_mis_tableros() suma rol + persona.
+--  * portal_puede(tablero) valida el acceso dentro de las funciones de lectura.
+--  * cam_datos(p_id, p_args): única vía de lectura del reporte de cámaras (SECURITY DEFINER, exige portal_puede('camaras')).
+--  * exp_corte() y la lectura del almacén 'datos' excluyen al rol externo.
+-- Dar un reporte a alguien:  insert into portal_tableros_usuarios(tablero,correo) values ('camaras','correo@dominio.com');
+-- Reversa:  drop function cam_datos(text,jsonb); drop function portal_puede(text); drop table portal_tableros_usuarios;
+--           delete from portal_tableros_roles where tablero='camaras'; (y volver portal_mis_tableros a la versión de 004)

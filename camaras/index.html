@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alarmas de cámaras · Lipu Monterrey</title>
+<style>
+html,body{margin:0;background:#d9f3d0}
+[hidden]{display:none!important}
+.sg{--bg:#d9f3d0;--card:rgba(255,255,255,.88);--border:#c3dfb9;--line:#e3efdd;--navy:#066a38;--navy2:#05592f;--navy3:#0f7a44;--text:#0d2219;--ink2:#3d5446;--muted:#5f7a68;--brand:#e8f20a;--ok:#15803d;--warn:#d97706;--bad:#b42318;--red:#e53e3e;--info:#2563eb;--r:10px;--shadow:0 1px 3px rgba(13,34,25,.08),0 1px 2px rgba(13,34,25,.04);font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.45;color:var(--text);font-variant-numeric:tabular-nums;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;gap:16px;padding-bottom:16px}
+.sg *{box-sizing:border-box}
+.sg>*:not(.sg-top){margin-inline:16px}
+.sg-top{background:var(--navy);color:#fff;border-bottom:3px solid var(--brand);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.sg-ttl{flex:1;min-width:150px}.sg-ttl h1{margin:0;font-size:17px;font-weight:700;line-height:1.2;color:#fff}
+.sg-sub{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--brand)}
+.sg-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.sg-badge{display:inline-flex;align-items:center;gap:7px;background:var(--navy2);border:1px solid var(--navy3);border-radius:999px;padding:5px 11px;font-size:12px;color:#e3f3e3}
+.sg-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--brand)}.sg-dot.warn{background:#e9a23b}.sg-dot.bad{background:var(--red)}
+.sg-btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--brand);background:var(--brand);color:#13200a;border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}.sg-btn.alt{background:#fff;border-color:var(--border);color:var(--ink2)}
+.sg-burger{font:inherit;font-size:20px;line-height:1;background:var(--navy2);color:#fff;border:1px solid var(--navy3);border-radius:8px;padding:6px 11px;cursor:pointer}
+.logoL{height:46px;width:auto;display:block}.logoR{height:34px;width:auto;display:block;margin-left:4px}
+.sg-layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:16px;align-items:start}
+#lay.collapsed{grid-template-columns:minmax(0,1fr)}#lay.collapsed .sg-side{display:none}
+.sg-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sg-side{background:var(--navy2);border:1px solid var(--navy3);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px;color:#e3f3e3;position:sticky;top:8px}
+.sg-side h2{margin:0;font-size:14px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.fs{display:flex;flex-direction:column;gap:4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--brand);font-weight:600}
+.fs .two{display:flex;gap:6px}.fs .two select{flex:1;min-width:0}
+.sg-side select,.sg-side input{font:inherit;font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;width:100%;border:1px solid var(--navy3);background:var(--navy);color:#fff;border-radius:8px;padding:7px 9px;min-width:0}
+.sg-side input::placeholder{color:#a9d3ae}.sg-side option{color:#111;background:#fff}
+.sg-clr{font:inherit;font-size:13px;font-weight:600;background:transparent;border:1px dashed #3f8f5e;color:#e3f3e3;border-radius:8px;padding:7px 10px;cursor:pointer}.sg-clr:hover{background:var(--navy3)}
+.sg-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+.sg-kpi{--k:var(--navy3);background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 12px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;min-width:0}
+.sg-kpi::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--k)}
+.k-green{--k:var(--ok)}.k-red{--k:var(--red)}.k-yel{--k:var(--warn)}.k-blue{--k:#2563eb}
+.sg-kpi .kh{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.sg-kpi .kv{font-size:28px;font-weight:700;line-height:1.1}.k-red .kv{color:var(--bad)}
+.sg-kpi .ks{font-size:12px;color:var(--ink2)}
+.up{color:var(--ok)!important}.dn{color:var(--bad)!important}
+#lay.tab-val .sg-kpis,#lay.tab-anx .sg-kpis,#lay.tab-uni .sg-kpis,#lay.tab-fue .sg-kpis,#lay.tab-unt .sg-kpis,#lay.tab-res .sg-kpis{display:none}
+#p_ops.compact>.sg-scroll .sg-tb :is(th,td):is(:nth-child(6),:nth-child(n+8):nth-child(-n+13),:nth-child(15),:nth-child(16),:nth-child(19)){display:none}
+#p_ops>.sg-scroll .sg-tb td:nth-child(2){font-weight:600}
+#lay.tab-res .sg-kpis{display:none}
+.pl-lay{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:14px;padding:14px;align-items:start}
+@media (max-width:980px){.pl-lay{grid-template-columns:1fr}}
+.pl-feat{background:#fff;border:2px solid var(--tc,#c3dfb9);border-radius:12px;padding:14px 16px 12px;min-width:0;position:sticky;top:8px}
+.pl-top{display:flex;gap:14px;align-items:center}
+.pl-logo{width:84px;height:74px;flex:none;display:flex;align-items:center;justify-content:center}
+.pl-logo b{width:68px;height:68px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.pl-tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tc);border:1px solid var(--tc);border-radius:999px;padding:1px 9px}
+.pl-feat h3{margin:5px 0 0;font-size:20px;font-weight:800;line-height:1.1;color:var(--text)}
+.pl-sub{color:var(--ink2);font-size:12px;margin-top:3px;line-height:1.3}
+.pl-st{margin:12px 0 8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:#f4fbf1;font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
+.pl-st i{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.pl-kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.pl-kp div{border:1px solid var(--border);border-radius:8px;padding:6px 10px;background:#fff}
+.pl-kp small{display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.pl-kp b{font-size:26px;font-weight:700;color:var(--tc)}
+.pl-kp span{font-size:12.5px;color:var(--ink2);margin-left:4px}
+.pl-r{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.pl-r b{font-weight:700}.pl-r b.good{color:var(--ok)}.pl-r b.bad{color:var(--bad)}
+.pl-r small{color:var(--muted);font-size:11.5px;min-width:78px;text-align:right}
+.pl-ft,.pl-op,.pl-n0{margin:8px 0 0;font-size:12px;line-height:1.35;color:var(--ink2)}
+.pl-ft b{color:var(--ok)}.pl-op b{color:var(--warn)}
+.pl-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pl-grid{background:rgba(255,255,255,.7);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;max-height:780px;overflow:auto}
+.pl-gh{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--ink2);border-bottom:1px solid var(--border);padding:2px 2px 4px;margin-top:6px}
+.pl-gh:first-child{margin-top:0}.pl-gh b{color:var(--tc);letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.pl-tile{--tc:#8aa093;position:relative;font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 5px 7px;border-radius:9px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--text);text-align:center;border-top:4px solid var(--tc)}
+.pl-tile:hover{border-color:var(--tc);transform:translateY(-1px)}
+.pl-tile.sel{border:2px solid var(--tc);border-top:4px solid var(--tc);box-shadow:0 0 0 3px rgba(232,242,10,.55)}
+.pl-tile .rk{position:absolute;top:4px;left:7px;font-size:12px;color:var(--muted)}
+.pl-av{width:46px;height:46px;border-radius:50%;background:var(--tc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;margin-top:8px}
+.pl-tile .nm{font-size:11.5px;font-weight:600;line-height:1.12;min-height:26px;display:flex;align-items:center;overflow-wrap:anywhere}
+.pl-tile .ix{font-size:14px;font-weight:700;color:var(--tc);line-height:1.1}
+.pl-tile .pl-n{font-size:11.5px;font-weight:600;line-height:1.1}
+.pl-tile .pl-a{font-size:10.5px;font-weight:700;color:#d9a406;line-height:1.1}.pl-tile .pl-a.z{color:var(--ok)}
+.res-hero{margin:12px 14px 0;padding:16px 18px;background:#fff;border:1px solid var(--border);border-left:6px solid var(--navy);border-radius:var(--r);font-size:16px;line-height:1.6}
+.res-hero b{color:var(--navy)}.res-hero .big{font-size:34px;font-weight:800;line-height:1.1;margin-right:6px}
+.res-hero p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+.res-sec{padding:12px 14px}.res-sec h3{margin:0 0 8px;font-size:14px;color:var(--navy)}
+.res-h{font-weight:400;font-size:12px;color:var(--muted);margin-left:8px}
+.res-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0}
+.seg-bar{display:flex;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.seg-bar button{border:0;color:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-width:0;padding:0 4px}
+.seg-bar button:hover{filter:brightness(1.12)}
+.seg-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:12px;color:var(--ink2)}
+.nm{font-weight:600}.nm small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.spark{display:block;margin:0 auto}
+.cb{display:grid;grid-template-columns:130px 1fr 92px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.cb .bar{height:14px;background:#e3efdd;border-radius:7px;overflow:hidden}.cb .bar i{display:block;height:100%;border-radius:7px}
+.cb .v{text-align:right;color:var(--ink2);font-size:12px}
+.card-a{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;cursor:pointer;text-align:left;font:inherit;width:100%}
+.card-a:hover{background:#f1faee}.card-a .n{font-size:26px;font-weight:800;min-width:64px}.card-a .t{font-size:13px;color:var(--ink2)}.card-a .t b{color:var(--text);display:block;font-size:14px}
+.sg-tb td.wrapu{white-space:normal;min-width:150px;font-size:11.5px}
+.sg-h .xl{margin-left:6px}
+.sg-chip:focus-visible{outline:2px solid var(--brand)}
+.sg-tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:3px 4px;box-shadow:0 2px 6px rgba(0,0,0,.10)}
+.sg-tabs button{border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--ink2);font:inherit;font-weight:700;font-size:13.5px;line-height:1.2;border-radius:6px;border-bottom:2px solid transparent;white-space:nowrap}
+.sg-tabs button:hover{background:#eef7ea}.sg-tabs button.on{background:var(--navy);color:#fff;border-bottom-color:var(--brand)}
+.sg-pane{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.sg-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sg-h h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px}
+.sg-h h2::before{content:'';width:28px;height:28px;border-radius:8px;background:var(--navy) linear-gradient(var(--brand),var(--brand)) center/10px 10px no-repeat;flex:none}
+.sg-count{margin-left:auto;background:var(--line);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.sg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sg-chip{background:#fff;color:var(--text);border:2px solid var(--k,#066a38);border-radius:999px;padding:2px 11px;font-size:12px;display:flex;gap:6px;align-items:center;cursor:pointer;font-family:inherit}
+.sg-chip .cv{font-weight:700}.sg-chip.on{background:var(--k);color:#fff}.sg-chip.static{cursor:default}
+.sg-chip.off{opacity:.45;text-decoration:line-through}
+.sg-pane>.sg-chips{padding:12px 14px 0}
+.sg-note{display:block;margin:0;padding:10px 14px;color:var(--ink2);font-size:12.5px;border-bottom:1px solid var(--line)}
+.sg-scroll{overflow:auto;max-height:620px}
+.sg-tb,.sg-mx{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+.sg-tb th,.sg-mx th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;font-size:11px;padding:6px 5px;text-align:left;white-space:normal;line-height:1.15;vertical-align:bottom;z-index:2}
+.sg-tb td.num{text-align:right}.sg-tb th.num{text-align:center}.sg-tb th.ctr,.sg-tb td.ctr,.sg-mx th{text-align:center}
+.sg-tb th[data-sort]{cursor:pointer}th.asc::after{content:' ▲';color:var(--brand)}th.desc::after{content:' ▼';color:var(--brand)}
+.sg-tb td,.sg-mx td{padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.sg-tb td:nth-child(2){max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.sg-tb tr.tot td,.sg-mx tr.tot td{position:sticky;bottom:0;background:#e6f4e0;color:var(--navy);font-weight:700;border-top:2px solid var(--navy);z-index:2}
+.sg-mx td{text-align:center;min-width:40px;padding:6px 4px;font-weight:600}
+.sg-mx td:first-child,.sg-mx th:first-child{position:sticky;left:0;z-index:3;text-align:left;min-width:120px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.sg-mx td:first-child{background:#fff;font-weight:400}.sg-mx th:first-child{background:var(--navy)}.sg-mx tr.tot td:first-child{background:#e6f4e0;font-weight:700}
+.sg-tb tr.sel td{background:#d9f3d0!important;font-weight:700;box-shadow:inset 0 0 0 0 #066a38}.sg-tb tr.sel td:first-child{border-left:4px solid #066a38}
+.clk{cursor:pointer}.clk:hover td{background:#f1faee!important}
+.num{text-align:right}.ctr{text-align:center}.muted{color:var(--muted)}.strong{font-weight:600}.sc{font-weight:700;min-width:54px}
+.pill{display:inline-block;min-width:62px;text-align:center;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap}
+.pill.lite{background:#fff;color:var(--ink2);border:1px solid var(--border)}
+.empty{text-align:center;color:var(--muted);padding:28px 14px}
+.sg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;padding:12px}
+.sg-box{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.sg-box h3{margin:0;padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--navy);border-bottom:1px solid var(--line)}
+.sg-box .sg-scroll{max-height:320px}
+.sg-ch{position:relative;min-height:220px}
+.sg-ch svg{display:block;width:100%}
+.sg-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 14px rgba(13,34,25,.18);padding:6px 9px;font-size:12px;z-index:5;white-space:nowrap}
+.sg-foot{background:#3b7d25;color:var(--brand);text-align:center;font-weight:700;font-size:12.5px;letter-spacing:.04em;border-top:2px solid var(--text);padding:6px 16px;margin:0!important}
+.sg-modal{--navy:#066a38;--border:#c3dfb9;--ink2:#3d5446;--muted:#5f7a68;--line:#e3efdd;font-variant-numeric:tabular-nums;position:fixed;inset:0;background:rgba(13,34,25,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#0d2219;font-size:13px}
+.sg-card{background:#eaf7e4;border-radius:12px;width:min(1000px,100%);box-shadow:0 10px 40px rgba(0,0,0,.35);border-top:4px solid #066a38}
+.sg-card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid #c3dfb9;background:#fff;border-radius:12px 12px 0 0}
+.sg-card h2{margin:0;font-size:24px;font-weight:800;color:#ea580c;line-height:1.15}
+.sg-card header .pv-n{font-size:14px;font-weight:700;color:var(--ink2);margin:4px 0 0}
+.sg-card .mb{padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.pv-n{font-size:12px;color:var(--muted);margin:4px 0 8px;line-height:1.45}
+.sg-card .sg-tb td:nth-child(2){max-width:none}
+@media (max-width:900px){.sg-layout{grid-template-columns:minmax(0,1fr)}.sg-side{position:static}}
+@media (max-width:520px){.sg-ttl h1{font-size:15px}.logoL{height:36px}.logoR{display:none}}
+
+/* --- controles que en el artefacto ponía el entorno --- */
+:root{--cds-chart-grid:#e3efdd;--cds-text-secondary:#5f7a68}
+html,body{margin:0;background:#d9f3d0;font-family:Inter,'Segoe UI',Arial,sans-serif}
+.dash-select,.dash-input{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #c3dfb9;border-radius:8px;background:#fff;color:#0d2219;font:inherit;font-size:13px}
+.fs .two{display:flex;gap:6px}.fs .two select{flex:1;min-width:0}
+#sinSesion{max-width:520px;margin:60px auto;padding:20px;background:#fff;border:1px solid #c3dfb9;border-radius:12px;font-size:14px;color:#0d2219}
+#sinSesion a{color:#066a38;font-weight:700}
+
+</style>
+</head>
+<body>
+<div id="sinSesion" hidden><p>Cargando…</p><p><a href="../" target="_top">Ir al portal</a></p></div>
+<div id="cam_root" hidden>
+<div class='sg'>
+<header class='sg-top'>
+<button type='button' class='sg-burger' id='btn_side' aria-label='Mostrar u ocultar filtros' aria-expanded='true'>☰</button>
+<img class='logoL' alt='LiPU by Traxión' src='data:image/webp;base64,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' width='95' height='60'>
+<div class='sg-ttl'><h1 id='t_main'>Alarmas de cámaras</h1><div class='sg-sub'>Lipu Monterrey</div></div>
+<div class='sg-right'><div class='sg-badge' data-draw='badge' data-source='corte'>—</div><button class='sg-btn' id='btn_reload' type='button'>↻ Recargar</button>
+<img class='logoR' alt='LiPU' src='data:image/webp;base64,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' width='62' height='40'></div>
+</header>
+<div class='sg-layout' id='lay'>
+<aside class='sg-side' aria-label='Filtros'>
+<h2>Filtros</h2>
+<button class='sg-clr' id='f_reset' type='button'>↺ Limpiar filtros</button>
+<div class='fs'><span>Semana (desde / hasta)</span><div class='two'><select class='dash-select' data-draw='f_sd' data-source='op_sem' aria-label='Semana desde'></select><select class='dash-select' data-draw='f_sh' data-source='op_sem' aria-label='Semana hasta'></select></div></div>
+<label class='fs'><span>Planta</span><select class='dash-select' data-draw='f_planta' data-source='op_sem' aria-label='Planta'></select></label>
+<label class='fs'><span>Jefe</span><select class='dash-select' data-draw='f_jefe' data-source='op_sem' aria-label='Jefe'></select></label>
+<label class='fs'><span>Coordinador</span><select class='dash-select' data-draw='f_coord' data-source='op_sem' aria-label='Coordinador'></select></label>
+<label class='fs'><span>Grupo de conductor</span><select class='dash-select' data-draw='f_pref' data-source='op_sem' aria-label='Grupo de conductor'></select></label>
+<label class='fs'><span>Unidad (tracto)</span><select class='dash-select' data-draw='f_uni' data-source='uni_sem' aria-label='Unidad'></select></label>
+<label class='fs'><span>Horas mínimas del periodo (con cámara)</span><select class='dash-select' id='f_minh' aria-label='Horas mínimas'><option value='0'>Sin mínimo</option><option value='10'>10 h</option><option value='20'>20 h</option><option value='40'>40 h</option><option value='80'>80 h</option></select></label>
+<label class='fs'><span>Búsqueda libre</span><input class='dash-input' id='f_q' type='search' placeholder='Operador o nómina' aria-label='Buscar'></label>
+</aside>
+<main class='sg-main'>
+<section class='sg-kpis' id='kp' aria-label='Resumen'>
+<div class='sg-kpi k-green'><span class='kh'>Operadores evaluados</span><b class='kv' data-draw='k_eval' data-source='op_sem'>—</b><span class='ks' data-draw='k_eval_s' data-source='op_sem'>—</span></div>
+<div class='sg-kpi k-green'><span class='kh'>Unidades evaluadas</span><b class='kv' data-draw='k_uni' data-source='uni_sem op_sem'>—</b><span class='ks' data-draw='k_uni_s' data-source='uni_sem op_sem'>—</span></div>
+<div class='sg-kpi'><span class='kh'>Score de cámaras</span><b class='kv' data-draw='k_score' data-source='op_sem'>—</b><span class='ks' data-draw='k_score_s' data-source='op_sem'>—</span></div>
+<div class='sg-kpi k-red'><span class='kh'>Operadores críticos</span><b class='kv' data-draw='k_crit' data-source='op_sem'>—</b><span class='ks' data-draw='k_crit_s' data-source='op_sem'>—</span></div>
+<div class='sg-kpi k-yel'><span class='kh'>Puntos por hora</span><b class='kv' data-draw='k_ph' data-source='op_sem'>—</b><span class='ks' data-draw='k_ph_s' data-source='op_sem'>—</span></div>
+<div class='sg-kpi k-blue'><span class='kh'>Eventos de cámara</span><b class='kv' data-draw='k_ev' data-source='op_sem'>—</b><span class='ks' data-draw='k_ev_s' data-source='op_sem'>—</span></div>
+<div class='sg-kpi'><span class='kh'>Cámara que más aporta</span><b class='kv' data-draw='k_top' data-source='op_sem' style='font-size:20px'>—</b><span class='ks' data-draw='k_top_s' data-source='op_sem'>—</span></div>
+</section>
+<nav class='sg-tabs' aria-label='Vistas'><button type='button' data-tab='cli' class='on'>Por cliente</button><button type='button' data-tab='opg'>Por operador</button><button type='button' data-tab='unt'>Por unidad</button><button type='button' data-tab='ops'>Tabla de operadores</button><button type='button' data-tab='uni'>Tabla de unidades</button><button type='button' data-tab='sem'>Score por semana</button><button type='button' data-tab='cam'>Por cámara y tipo</button><button type='button' data-tab='fue'>Uso fuera de cliente</button><button type='button' data-tab='anx'>Anexo de equipo</button><button type='button' data-tab='val'>Validar bases</button></nav>
+<section id='p_cli' class='sg-pane'>
+<div class='sg-h'><h2>Resumen por cliente (cliente = planta)</h2><span class='sg-count' data-draw='c_cli' data-source='op_sem'>—</span></div>
+<p class='sg-note'>Cada mosaico es un cliente, ordenado por score de cámaras. Ligas por tercios del ranking: Oro, Plata y Bronce. Clic en un mosaico para ver su detalle comparado contra todo Lipu.</p>
+<div class='pl-lay'><div data-draw='cli_feat' data-source='op_sem'>—</div><div class='pl-grid' data-draw='cli_grid' data-source='op_sem'>—</div></div>
+</section>
+<section id='p_opg' class='sg-pane' hidden>
+<div class='sg-h'><h2>Resumen por operador</h2><span class='sg-count' data-draw='c_opg' data-source='op_sem'>—</span><div class='sg-chips' data-draw='sm_chips' data-source='op_sem'></div></div>
+<p class='sg-note'>Los operadores salen agrupados por semáforo, de peor a mejor. Clic en un mosaico para ver su resumen; con "Abrir ficha y eventos" bajas semana por semana hasta cada evento.</p>
+<div class='pl-lay'><div data-draw='opg_feat' data-source='op_sem'>—</div><div class='pl-grid' data-draw='opg_grid' data-source='op_sem'>—</div></div>
+</section>
+<section id='p_unt' class='sg-pane' hidden>
+<div class='sg-h'><h2>Resumen por unidad</h2><span class='sg-count' data-draw='c_unt' data-source='uni_sem op_sem'>—</span></div>
+<p class='sg-note'>Cada mosaico es una unidad con cámara. Clic para compararla contra todo el parque de unidades.</p>
+<div class='pl-lay'><div data-draw='unt_feat' data-source='uni_sem op_sem'>—</div><div class='pl-grid' data-draw='unt_grid' data-source='uni_sem op_sem'>—</div></div>
+</section>
+<section id='p_res' class='sg-pane' hidden>
+<div class='sg-h'><h2>Resumen: qué atender primero</h2><span class='sg-count' data-draw='c_res' data-source='op_sem'>—</span></div>
+<div class='res-hero' data-draw='res_hero' data-source='op_sem corte'>Cargando…</div>
+<div class='res-sec'><h3>Cómo está distribuida la gente <span class='res-h'>clic en un color para ver quiénes son</span></h3><div data-draw='res_sem' data-source='op_sem'></div></div>
+<div class='res-sec'><h3>Para atender primero: los 15 con peor score <span class='res-h'>clic en un nombre para ver su detalle y llegar hasta cada evento</span></h3>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th class='num'>#</th><th>Operador</th><th class='ctr'>Score</th><th class='ctr'>Últimas 8 semanas</th><th class='num'>Vs periodo anterior</th><th>Lo que más le pesa</th><th class='num'>Semanas críticas (últimas 4)</th></tr></thead><tbody data-draw='tb_res' data-source='op_sem op_tipo cat_tipos'></tbody></table></div></div>
+<div class='res-two'>
+<div class='res-sec'><h3>Qué cámara aporta los puntos</h3><div data-draw='res_cam' data-source='op_sem'></div></div>
+<div class='res-sec'><h3>Otras alertas</h3><div data-draw='res_cards' data-source='fuera fuera_tot op_sem sin_match tipo_sem'></div></div>
+</div>
+</section>
+<section id='p_ops' class='sg-pane' hidden>
+<div class='sg-h'><h2 id='h_ops'>Score de cámaras por operador</h2><span class='sg-count' data-draw='c_ops' data-source='op_sem'>—</span><button class='sg-btn alt' data-xl='ops' type='button' title='Descarga lo que se ve en esta vista (CSV, abre en Excel)'>⬇ Excel</button><button class='sg-btn alt' id='btn_det' type='button' title='Muestra u oculta las columnas por cámara, km, puntos y score anterior'>Ver detalle por cámara</button><div class='sg-chips' data-draw='sm_chips' data-source='op_sem'></div></div>
+<div class='sg-chips' data-draw='cam_chips' data-source='op_sem'></div>
+<p class='sg-note' data-draw='n_ops' data-source='pesos'>—</p>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th class='num'>#</th><th data-sort='nombre'>Nombre del conductor</th><th data-sort='nomina'>Nómina</th><th data-sort='planta'>Planta</th><th>Unidades (% de horas)</th><th class='num' data-sort='km'>Km (cámara activa)</th><th class='num' data-sort='horas'>Horas (cámara activa)</th><th class='num' data-sort='e0'>Cabina</th><th class='num' data-sort='e1'>Salida de carril</th><th class='num' data-sort='e2'>Desvío de carril</th><th class='num' data-sort='e3'>Frontal</th><th class='num' data-sort='e4'>Telemetría</th><th class='num' data-sort='e5'>Pánico</th><th class='num' data-sort='ev'>Eventos</th><th class='num' data-sort='pts'>Puntos</th><th class='num' data-sort='ph'>Pts/hora</th><th class='ctr' data-sort='score'>Score</th><th class='ctr'>Semáforo</th><th class='num' data-sort='pscore'>Score periodo anterior</th><th class='num' data-sort='vr'>Variación</th></tr></thead><tbody data-draw='tb_ops' data-source='op_sem'></tbody></table></div>
+<div class='sg-grid'>
+<div class='sg-box'><h3>Score por jefe</h3><div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Jefe</th><th class='num'>Operadores</th><th class='num'>Horas</th><th class='num'>Eventos</th><th class='num'>Puntos</th><th class='ctr'>Score</th><th class='ctr'>Semáforo</th></tr></thead><tbody data-draw='tb_jefe' data-source='op_sem'></tbody></table></div></div>
+<div class='sg-box'><h3>Score por coordinador</h3><div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Coordinador</th><th class='num'>Operadores</th><th class='num'>Horas</th><th class='num'>Eventos</th><th class='num'>Puntos</th><th class='ctr'>Score</th><th class='ctr'>Semáforo</th></tr></thead><tbody data-draw='tb_coord' data-source='op_sem'></tbody></table></div></div>
+<div class='sg-box'><h3>Score por planta</h3><div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Planta</th><th class='num'>Operadores</th><th class='num'>Horas</th><th class='num'>Eventos</th><th class='num'>Puntos</th><th class='ctr'>Score</th><th class='ctr'>Semáforo</th></tr></thead><tbody data-draw='tb_plant' data-source='op_sem'></tbody></table></div></div>
+</div>
+</section>
+<section id='p_uni' class='sg-pane' hidden>
+<div class='sg-h'><h2>Alarmas de cámaras por unidad</h2><span class='sg-count' data-draw='c_uni' data-source='uni_sem op_sem'>—</span><button class='sg-btn alt' data-xl='uni' type='button' title='Descarga esta vista (CSV, abre en Excel)'>⬇ Excel</button></div>
+<p class='sg-note' data-draw='n_uni' data-source='uni_sem op_sem'>—</p>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th class='num'>#</th><th>Unidad</th><th>Planta</th><th class='num'>Operadores</th><th>Quién la manejó (% de horas)</th><th class='num'>Horas (cámara activa)</th><th class='num'>Km</th><th class='num'>Cabina</th><th class='num'>Salida de carril</th><th class='num'>Desvío de carril</th><th class='num'>Frontal</th><th class='num'>Telemetría</th><th class='num'>Pánico</th><th class='num'>Eventos</th><th class='num'>Puntos</th><th class='num'>Pts/hora</th><th class='ctr'>Score</th><th class='ctr'>Semáforo</th><th class='num'>Alarmas de equipo</th></tr></thead><tbody data-draw='tb_uni' data-source='uni_sem op_sem'></tbody></table></div>
+</section>
+<section id='p_sem' class='sg-pane' hidden>
+<div class='sg-h'><h2>Score de cámaras por semana</h2><span class='sg-count' data-draw='c_sem' data-source='op_sem'>—</span><button class='sg-btn alt' data-xl='sem' type='button' title='Descarga las tablas de esta vista'>⬇ Excel</button></div>
+<p class='sg-note'>Cada celda es el score de la semana (lunes a domingo). En blanco: la unidad no registró alarmas o no hubo horas con cámara. Rojo menos de 55, naranja 55 a 69.9, amarillo 70 a 84.9, verde 85 o más. Clic en un operador para ver su detalle.</p>
+<div class='sg-grid'>
+<div class='sg-box'><h3>Tendencia semanal: score promedio</h3><div class='sg-ch' data-draw='ch_sem' data-source='op_sem'>—</div></div>
+<div class='sg-box'><h3>Qué cámara aporta los puntos por semana (% de puntos)</h3><div class='sg-ch' data-draw='ch_mix' data-source='op_sem'>—</div></div>
+</div>
+<div class='sg-box' style='margin:0 12px 12px'><h3>Score por semana y operador</h3><div class='sg-scroll' data-draw='mx_opw' data-source='op_sem'>—</div></div>
+</section>
+<section id='p_cam' class='sg-pane' hidden>
+<div class='sg-h'><h2>Por cámara y tipo de alarma</h2><button class='sg-btn alt' data-xl='cam' type='button' title='Descarga las tablas de esta vista'>⬇ Excel</button></div>
+<p class='sg-note'>Cada cámara es una medición complementaria; el score se puede calcular con cualquier combinación (chips de la vista Por operadores). La tabla por cámara usa a los operadores evaluados; la de tipos incluye todas las alarmas del periodo (también las sin operador asignado).</p>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Cámara</th><th>Qué mide</th><th class='ctr'>En el score</th><th class='num'>Eventos</th><th class='num'>Puntos</th><th class='num'>% de puntos</th><th class='num'>Eventos por 100 h</th><th class='num'>Operadores con eventos</th><th class='num'>% de operadores</th></tr></thead><tbody data-draw='tb_cam' data-source='op_sem'></tbody></table></div>
+<h3 style='margin:14px;font-size:14px;color:var(--navy)'>Tipos de alarma del periodo (ordenados por puntos)</h3>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Tipo de alarma</th><th>Cámara</th><th class='ctr'>Nivel (peso)</th><th class='num'>Eventos</th><th class='num'>Puntos</th><th class='num'>% de puntos</th></tr></thead><tbody data-draw='tb_tipo' data-source='op_sem tipo_sem'></tbody></table></div>
+<h3 style='margin:14px;font-size:14px;color:var(--navy)'>Catálogo: qué eventos contiene cada cámara y cuánto pesa cada uno</h3>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Cámara</th><th>Tipo de alarma</th><th class='ctr'>Nivel (peso)</th><th class='ctr'>Entra al score</th></tr></thead><tbody data-draw='tb_cat' data-source='cat_tipos'></tbody></table></div>
+</section>
+<section id='p_fue' class='sg-pane' hidden>
+<div class='sg-h'><h2>Uso de unidades con cámara fuera de clientes autorizados</h2><span class='sg-count' data-draw='c_fue' data-source='fuera op_sem'>—</span><button class='sg-btn alt' data-xl='fue' type='button' title='Descarga las tablas de esta vista'>⬇ Excel</button></div>
+<div class='sg-chips' data-draw='fue_chips' data-source='fuera fuera_tot op_sem'></div>
+<p class='sg-note'>Las unidades con cámara solo deben operar en: LIXIL, NIDEC-CMD, NIDEC-COLD, NIDEC-NLA, NIDEC-USEM, UDEM CIRCUITOS y UDEM. Cualquier semana en que una de esas unidades trabajó en otro cliente aparece aquí (cliente tomado de los viajes de la semana; si trabajó en dos clientes salen dos renglones). Sigue el periodo seleccionado y el filtro Unidad. Clic en una unidad para ver su detalle.</p>
+<h3 style='margin:14px;font-size:14px;color:var(--navy)'>Por unidad</h3>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th class='num'>#</th><th>Unidad</th><th>Cliente asignado (catálogo)</th><th>Dónde se usó fuera (horas)</th><th class='num'>Semanas fuera</th><th class='num'>Horas fuera</th><th class='num'>Km fuera</th><th>Última semana fuera</th></tr></thead><tbody data-draw='tb_fue_u' data-source='fuera op_sem'></tbody></table></div>
+<h3 style='margin:14px;font-size:14px;color:var(--navy)'>Por cliente donde se usaron</h3>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Cliente</th><th class='num'>Unidades</th><th class='num'>Semanas-unidad</th><th class='num'>Horas</th><th class='num'>Km</th></tr></thead><tbody data-draw='tb_fue_c' data-source='fuera op_sem'></tbody></table></div>
+<h3 style='margin:14px;font-size:14px;color:var(--navy)'>Detalle semana por semana (vista de excepciones)</h3>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Semana</th><th>Lunes</th><th>Unidad</th><th>Cliente asignado (catálogo)</th><th>Cliente donde trabajó</th><th class='num'>Horas</th><th class='num'>Km</th></tr></thead><tbody data-draw='tb_fue_d' data-source='fuera op_sem'></tbody></table></div>
+</section>
+<section id='p_anx' class='sg-pane' hidden>
+<div class='sg-h'><h2>Anexo de equipo (no entra al score)</h2><button class='sg-btn alt' data-xl='anx' type='button' title='Descarga las tablas de esta vista'>⬇ Excel</button></div>
+<p class='sg-note'>Alarmas del sistema: bloqueo de cámara, apagado ilegal, video perdido, IO1/IO2, almacenamiento, GPS perdido y geocerca. Indican fallas o manipulación del equipo, no manejo; sirven para revisar la cámara antes que al operador. La primera tabla sigue el periodo seleccionado; la de unidades es acumulada de toda la carga.</p>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Tipo</th><th class='num'>Eventos</th><th class='num'>Alarmas</th><th class='num'>Unidades (máx. por semana)</th></tr></thead><tbody data-draw='tb_anx' data-source='op_sem tipo_sem'></tbody></table></div>
+<h3 style='margin:14px;font-size:14px;color:var(--navy)'>Unidades con más alarmas de equipo (acumulado)</h3>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Unidad</th><th>Planta</th><th>Tipo</th><th class='num'>Eventos</th></tr></thead><tbody data-draw='tb_anxu' data-source='anexo_uni'></tbody></table></div>
+</section>
+<section id='p_val' class='sg-pane' hidden>
+<div class='sg-h'><h2>Validar bases</h2><span class='sg-count' data-draw='c_val' data-source='op_sem'>—</span><button class='sg-btn alt' data-xl='val' type='button' title='Descarga las tablas de esta vista'>⬇ Excel</button></div>
+<div class='sg-chips' data-draw='v_chips' data-source='corte calidad sin_match tipo_sem'></div>
+<p class='sg-note'>Revisa que cada semana esté completa contra el promedio de las 4 anteriores, qué días no tienen alarmas cargadas en el Access y qué unidades traen alarmas pero no se pudieron ligar a un viaje (no se califican a ningún operador). Todas las semanas son lunes a domingo.</p>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Semana</th><th>Lunes</th><th class='num'>Operadores</th><th class='num'>Horas con cámara</th><th class='num'>Prom. horas 4 sem.</th><th class='num'>Eventos</th><th class='num'>Puntos</th><th class='num'>Prom. puntos 4 sem.</th><th>Estado</th></tr></thead><tbody data-draw='tb_val' data-source='op_sem corte'></tbody></table></div>
+<div class='sg-h'><h2>Días sin alarmas cargadas</h2></div>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Periodo</th><th class='num'>Días</th><th>Detalle</th></tr></thead><tbody data-draw='tb_cal' data-source='corte calidad'></tbody></table></div>
+<div class='sg-h'><h2>Alarmas sin operador (unidad sin viaje en curso)</h2></div>
+<div class='sg-scroll'><table class='sg-tb'><thead><tr><th>Semana</th><th>Unidad</th><th class='num'>Eventos</th><th class='num'>Puntos</th></tr></thead><tbody data-draw='tb_sinm' data-source='sin_match'></tbody></table></div>
+</section>
+</main>
+</div>
+<div class='sg-foot'>LIPU MONTERREY CONFIDENCIAL</div>
+</div>
+<div class='sg-modal' id='md' hidden><div class='sg-card' role='dialog' aria-label='Detalle'><header><div><h2 id='md_t' data-draw='md_titulo' data-source='op_sem'>—</h2><div class='pv-n' data-draw='md_sub' data-source='op_sem'>—</div></div><div style='display:flex;gap:6px'><button class='sg-btn alt' data-xl='md' type='button' title='Descarga este detalle'>⬇ Excel</button><button class='sg-btn alt' id='md_close' type='button'>Cerrar ✕</button></div></header><div class='mb' data-draw='md_body' data-source='op_sem op_tipo uni_sem uni_tipo cat_tipos ev_op ev_uni'></div></div></div>
+
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="../assets/lipu-auth.js"></script>
+<script src="dash-shim.js"></script>
+<script src="app.js"></script>
+<script>
+(async function(){
+  var s = await LIPU.session();
+  if (!s) { var e = document.getElementById("sinSesion"); e.querySelector("p").textContent = "Inicia sesión en el portal para ver este reporte."; e.hidden = false; return; }
+  document.getElementById("cam_root").hidden = false;
+  window.dash.start();
+})();
+</script>
+</body>
+</html>
