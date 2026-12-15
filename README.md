@@ -34,3 +34,8 @@ Ya no se cargan desde este portal. Los desarrollos operativos (Uso DMAS, Descans
 3. Agrega su botón en `index.html` con `data-trx-modal="alarmas/"`.
 
 > Nunca subas archivos de datos (`.csv`, `.accdb`, `.xlsx`) a este repositorio: es público.
+
+## Cruces ferroviarios (`cruces/`)
+
+Tablero portado del artefacto de Claude (15-dic-2026). Lee `snap_cru_*` con la sesión del portal mediante `cru_meta`, `cru_bloque` y `cru_recorrido` (`supabase/006_cruces_portal.sql`), que validan `portal_puede('cruces')`. Acceso inicial: rol admin.
+La pestaña **Mapa** sigue el estándar de mapas de Descanso vs DMAS: calles de OpenStreetMap, lista lateral «clic para aislar» con la calle de cada cruce (Nominatim). Clic en un evento abre la vista **Recorridos** de la unidad ese día (viajes de `snap_desc_dmasviaje`, solo los ~15 días que guarda Descansos) con el cruce marcado (FC).
