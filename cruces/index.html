@@ -1076,6 +1076,20 @@ async function openRecorrido(i){
   try { rows = await sbRpc("cru_recorrido", { p_unidad:uni, p_dia:dia }) || []; } catch (e) { rows = null; }
   if (tok !== RECTOK) return;
   const ts = (rows || []).map(t => ({ ...t, s:tsp(t.ini), e:tsp(t.fin), kmn:Number(t.km) }));
+  /* 15-dic-2026: los cruces de la misma unidad durante cada viaje se suman como puntos intermedios (hora + ubicación del cruce),
+     para que la ruta inferida pase por ellos aunque el viaje no traiga eventos GPS. Orden por hora. */
+  if (ts.length) {
+    const d0 = D.day[i], cruN = [];
+    for (let j = 0; j < D.n; j++) if (D.uni[j] === D.uni[i] && Math.abs(D.day[j] - d0) <= 1) { const gj = D.geo[D.cr[j]]; if (gj) cruN.push({ j, g:gj }); }
+    ts.forEach(t => {
+      const pts = (t.puntos || "").split(";").filter(Boolean).map(x => { const q = x.split("|"); return { h:q[0], la:q[1], lo:q[2], tp:q[3] || "Evento" }; });
+      cruN.forEach(c => { const loc = tsp(dDate(D.day[c.j]).toISOString().slice(0,10) + " " + fHms(D.sec[c.j])); if (loc >= t.s && loc <= t.e)
+        pts.push({ h:fHms(D.sec[c.j]), la:c.g[0].toFixed(5), lo:c.g[1].toFixed(5), tp:`Cruce ${D.dict.cr[D.cr[c.j]]} · ${CAT[D.cat[c.j]].l} (${fInt(D.dur[c.j])} s)`, k:loc }); });
+      const base = t.s; pts.forEach(q => { if (q.k === undefined) { let k = tsp(t.ini.slice(0,10) + " " + q.h); if (k < base - 60000) k += 864e5; q.k = k; } });
+      pts.sort((a, b) => a.k - b.k);
+      t.puntos = pts.map(q => [q.h, q.la, q.lo, String(q.tp).replace(/[;|]/g, ",")].join("|")).join(";");
+    });
+  }
   dmMapa({ u:uni, d:{ fecha:dia }, ts }, nom);
   if (!DMMAP || !DMLAY) return;
   const info = `<b>${esc(cr)}</b><br>${fDay(D.day[i])} ${hora} · ${fInt(D.dur[i])} s · <b style="color:${CAT[cat].c}">${CAT[cat].l}</b><br>${esc(D.dict.op[D.op[i]] || "Sin operador")}${nom ? " · " + esc(nom) : ""}`;
