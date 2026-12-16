@@ -38,6 +38,8 @@ footer{text-align:center;color:#5f7a68;font-weight:700;font-size:11px;padding:8p
 #dm_mm .lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 #dm_mm .lg label{border:1px solid #c3dfb9;background:#fff;border-radius:999px;padding:2px 10px;cursor:pointer;font-weight:600}
 #dm_mm .bd{display:flex;min-height:0}
+#dm_mm .lg .chip{font:600 12px Inter,Arial,sans-serif;color:#0d2219;background:#fff;border:1px solid #c3dfb9;border-radius:999px;padding:2px 10px;cursor:pointer}
+#dm_mm .lg .chip[aria-pressed=false]{opacity:.45;text-decoration:line-through;background:transparent}
 #dm_map{height:min(62vh,600px);flex:1;min-width:0}
 #dm_side{width:380px;max-width:42%;overflow:auto;max-height:min(62vh,600px);border-left:1px solid #c3dfb9}
 #dm_side .sh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#f1faee;font-weight:700;position:sticky;top:0;border-bottom:1px solid #e3efdd}
@@ -86,8 +88,7 @@ footer{text-align:center;color:#5f7a68;font-weight:700;font-size:11px;padding:8p
 <label><input type="checkbox" id="c_seg" checked> ● Seguridad <span id="k_seg"></span></label>
 <label><input type="checkbox" id="c_cru" checked> ■ Cruces <span id="k_cru"></span></label>
 <label><input type="checkbox" id="c_ope"> ◆ Operativo <span id="k_ope"></span></label>
-<span><i style="background:#dc2626"></i>Grave</span><span><i style="background:#ea580c"></i>Medio</span><span><i style="background:#eab308"></i>Bajo</span>
-<span>Cruces:</span><span><i style="background:#7e22ce"></i>No hizo alto</span><span><i style="background:#0891b2"></i>Alto parcial</span><span><i style="background:#15803d"></i>Hizo alto</span><span><i style="background:#64748b"></i>Paso del tren</span>
+<button type="button" class="chip" data-g="GRAVE" aria-pressed="true"><i style="background:#dc2626"></i>Grave <span></span></button><button type="button" class="chip" data-g="MEDIO" aria-pressed="true"><i style="background:#ea580c"></i>Medio <span></span></button><button type="button" class="chip" data-g="BAJO" aria-pressed="true"><i style="background:#eab308"></i>Bajo <span></span></button><span>Cruces:</span><button type="button" class="chip" data-g="NOALTO" aria-pressed="true"><i style="background:#7e22ce"></i>No hizo alto <span></span></button><button type="button" class="chip" data-g="PARCIAL" aria-pressed="true"><i style="background:#0891b2"></i>Alto parcial <span></span></button><button type="button" class="chip" data-g="ALTO" aria-pressed="true"><i style="background:#15803d"></i>Hizo alto <span></span></button><button type="button" class="chip" data-g="TREN" aria-pressed="true"><i style="background:#64748b"></i>Paso del tren <span></span></button>
 </div>
 <div class="lg"><span><i style="background:#16a34a"></i>Inicio (I)</span><span><i style="background:#e53e3e"></i>Fin (F)</span><span><i style="background:#2563eb"></i>Logueado por él</span><span><i style="background:#94a3b8"></i>Logueó otro</span><span><i style="background:#b42318"></i><b>Sin logueo en rojo</b></span><span style="margin-left:auto"><em>La línea es una ruta inferida por calles; no es el rastro GPS completo</em></span></div>
 <div class="bd"><div id="dm_map"></div><div id="dm_side"></div></div>
@@ -158,6 +159,7 @@ function pintar(){
 }
 
 /* ===== Vista Recorridos (copiada de Descanso vs DMAS y adaptada) ===== */
+const OFF=new Set();
 let DMMAP=null,DMLAY=null,EVLAY=null,DMGEN=0,EVS=[],TRIPS=[],CUR=-1;
 let DMGEO={};try{DMGEO=JSON.parse(localStorage.getItem('dmgeo')||'{}');}catch(e){}
 const DMQ=[];let DMQB=false;
@@ -173,7 +175,7 @@ const horaDe=(ms)=>new Date(ms).toLocaleTimeString('es-MX',{hour:'2-digit',minut
 function popupEv(e){const d=document.createElement('div');
   d.innerHTML='<b>'+dmEsc(e.c.nombre)+'</b><br>Categoría: '+FUE[e.c.fuente]+(e.c.fuente==='cru'?'<br>Cruce: '+dmEsc(e.extra):'<br>Gravedad: '+(SEV[e.c.gravedad]||''))+'<br>Hora: '+horaDe(e.ts)+(e.c.fuente==='seg'&&e.extra!==''?'<br>Velocidad: '+dmEsc(e.extra)+' km/h':'')+'<br>Viaje '+(e.viaje+1)+'<br>Ubicación: <span class="ub">'+e.la.toFixed(5)+', '+e.lo.toFixed(5)+'</span>';
   dmGeo(e.la,e.lo,(x)=>{d.querySelector('.ub').textContent=x;});return d;}
-const visibles=()=>EVS.filter((e)=>$('#c_'+e.c.fuente).checked&&(CUR<0||e.viaje===CUR));
+const visibles=()=>EVS.filter((e)=>$('#c_'+e.c.fuente).checked&&!OFF.has(e.c.gravedad)&&(CUR<0||e.viaje===CUR));
 function pintarEventos(){EVLAY.clearLayers();const vs=visibles();
   vs.forEach((e)=>{e.m=L.marker([e.la,e.lo],{zIndexOffset:e.c.gravedad==='GRAVE'||e.c.gravedad==='NOALTO'?500:200,icon:L.divIcon({className:'',html:'<div class="ev '+e.c.fuente+'" style="background:'+(COL[e.c.gravedad]||'#64748b')+'"></div>',iconSize:[14,14],iconAnchor:[7,7]})}).addTo(EVLAY);e.m.bindPopup(()=>popupEv(e));});
   linea(vs);}
@@ -230,6 +232,7 @@ function dibujar(ts,r,f,gen){
   const chicos=ts.filter((t)=>!(Number(t.km)>3)).length;
   if(chicos){gsum.innerHTML='<b>'+chicos+' viaje(s) de 3 km o menos</b> (no cuentan para la política; clic para ver)';gdet.open=chicos===ts.length;side.appendChild(gdet);}
   ['seg','cru','ope'].forEach((z)=>{$('#k_'+z).textContent='('+EVS.filter((e)=>e.c.fuente===z).length+')';});
+  document.querySelectorAll('.chip').forEach((b)=>{b.querySelector('span').textContent='('+EVS.filter((e)=>e.c.gravedad===b.dataset.g).length+')';});
   EVS.sort((a,b)=>a.ts-b.ts);pintarEventos();
   const all=todos();if(all.length)DMMAP.fitBounds(all,{padding:[30,30],maxZoom:15});
   rutas(gen);
@@ -244,6 +247,7 @@ function cerrar(){DMGEN++;$('#dm_mm').classList.remove('on');}
 $('#dm_mm_x').onclick=cerrar;$('#dm_mm').onclick=(e)=>{if(e.target===$('#dm_mm'))cerrar();};
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape')cerrar();});
 ['c_seg','c_cru','c_ope'].forEach((i)=>{$('#'+i).onchange=()=>{if(EVLAY)pintarEventos();};});
+document.querySelectorAll('.chip').forEach((b)=>{b.onclick=()=>{const g=b.dataset.g,on=OFF.has(g);if(on)OFF.delete(g);else OFF.add(g);b.setAttribute('aria-pressed',on);if(EVLAY)pintarEventos();};});
 boot();
 </script>
 </body>
