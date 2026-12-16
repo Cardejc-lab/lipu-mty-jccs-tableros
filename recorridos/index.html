@@ -38,6 +38,15 @@ footer{text-align:center;color:#5f7a68;font-weight:700;font-size:11px;padding:8p
 #dm_mm .lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 #dm_mm .lg label{border:1px solid #c3dfb9;background:#fff;border-radius:999px;padding:2px 10px;cursor:pointer;font-weight:600}
 #dm_mm .bd{display:flex;min-height:0}
+#dm_mm .lg .combo{display:inline-flex;align-items:center;border:1px solid #c3dfb9;background:#fff;border-radius:999px}
+#dm_mm .lg .combo label{border:0;background:transparent;padding:2px 4px 2px 10px}
+#dm_mm .combo details{position:relative}#dm_mm .combo summary{list-style:none;cursor:pointer;padding:2px 10px 2px 6px;border-left:1px solid #c3dfb9;font-weight:700;color:#066a38}
+#dm_mm .combo summary::-webkit-details-marker{display:none}
+#dm_mm .combo .pan{position:absolute;right:0;top:calc(100% + 6px);z-index:1500;background:#fff;border:1px solid #066a38;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:290px;max-height:320px;overflow:auto;padding:6px 0}
+#dm_mm .combo:first-child .pan{right:auto;left:-150px}
+#dm_mm .lg .combo .pan label{display:flex;gap:7px;align-items:center;border:0;border-radius:0;padding:4px 12px;font-weight:500;width:100%}
+#dm_mm .lg .combo .pan label:hover{background:#f1faee}#dm_mm .pan label span{margin-left:auto;color:#5f7a68}#dm_mm .pan i{flex:none;margin:0}
+#dm_mm .pan .ac{display:flex;gap:8px;padding:2px 12px 6px;border-bottom:1px solid #e3efdd}#dm_mm .pan .ac button{font-size:11px;padding:2px 10px;border:1px solid #066a38;border-radius:999px;background:#fff;color:#066a38;cursor:pointer}
 #dm_mm .lg .chip{font:600 12px Inter,Arial,sans-serif;color:#0d2219;background:#fff;border:1px solid #c3dfb9;border-radius:999px;padding:2px 10px;cursor:pointer}
 #dm_mm .lg .chip[aria-pressed=false]{opacity:.45;text-decoration:line-through;background:transparent}
 #dm_map{height:min(62vh,600px);flex:1;min-width:0}
@@ -85,9 +94,9 @@ footer{text-align:center;color:#5f7a68;font-weight:700;font-size:11px;padding:8p
 <div id="dm_mm"><div class="box">
 <div class="hd"><div style="flex:1;min-width:0"><span id="dm_mm_s" style="display:block;font-size:15px"></span><b id="dm_mm_t" style="display:block;margin-top:3px"></b></div><button type="button" id="dm_mm_x">Cerrar</button></div>
 <div class="lg">
-<label><input type="checkbox" id="c_seg" checked> ● Seguridad <span id="k_seg"></span></label>
-<label><input type="checkbox" id="c_cru" checked> ■ Cruces <span id="k_cru"></span></label>
-<label><input type="checkbox" id="c_ope"> ◆ Operativo <span id="k_ope"></span></label>
+<span class="combo"><label><input type="checkbox" id="c_seg" checked> ● Seguridad <span id="k_seg"></span></label><details data-z="seg"><summary title="Elegir eventos">▾</summary><div class="pan"></div></details></span>
+<span class="combo"><label><input type="checkbox" id="c_cru" checked> ■ Cruces <span id="k_cru"></span></label><details data-z="cru"><summary title="Elegir eventos">▾</summary><div class="pan"></div></details></span>
+<span class="combo"><label><input type="checkbox" id="c_ope"> ◆ Operativo <span id="k_ope"></span></label><details data-z="ope"><summary title="Elegir eventos">▾</summary><div class="pan"></div></details></span>
 <button type="button" class="chip" data-g="GRAVE" aria-pressed="true"><i style="background:#dc2626"></i>Grave <span></span></button><button type="button" class="chip" data-g="MEDIO" aria-pressed="true"><i style="background:#ea580c"></i>Medio <span></span></button><button type="button" class="chip" data-g="BAJO" aria-pressed="true"><i style="background:#eab308"></i>Bajo <span></span></button><span>Cruces:</span><button type="button" class="chip" data-g="NOALTO" aria-pressed="true"><i style="background:#7e22ce"></i>No hizo alto <span></span></button><button type="button" class="chip" data-g="PARCIAL" aria-pressed="true"><i style="background:#0891b2"></i>Alto parcial <span></span></button><button type="button" class="chip" data-g="ALTO" aria-pressed="true"><i style="background:#15803d"></i>Hizo alto <span></span></button><button type="button" class="chip" data-g="TREN" aria-pressed="true"><i style="background:#64748b"></i>Paso del tren <span></span></button>
 </div>
 <div class="lg"><span><i style="background:#16a34a"></i>Inicio (I)</span><span><i style="background:#e53e3e"></i>Fin (F)</span><span><i style="background:#2563eb"></i>Logueado por él</span><span><i style="background:#94a3b8"></i>Logueó otro</span><span><i style="background:#b42318"></i><b>Sin logueo en rojo</b></span><span style="margin-left:auto"><em>La línea es una ruta inferida por calles; no es el rastro GPS completo</em></span></div>
@@ -159,7 +168,7 @@ function pintar(){
 }
 
 /* ===== Vista Recorridos (copiada de Descanso vs DMAS y adaptada) ===== */
-const OFF=new Set();
+const OFF=new Set(),OFFC=new Set();
 let DMMAP=null,DMLAY=null,EVLAY=null,DMGEN=0,EVS=[],TRIPS=[],CUR=-1;
 let DMGEO={};try{DMGEO=JSON.parse(localStorage.getItem('dmgeo')||'{}');}catch(e){}
 const DMQ=[];let DMQB=false;
@@ -170,12 +179,12 @@ const ok=(a,b)=>a!=null&&b!=null&&isFinite(a)&&isFinite(b)&&Math.abs(a)>0.001&&M
 const dmKind=(t,op)=>t.asumido?(t.op&&t.op===op?'asu':'sin'):(t.op===op?'own':'otro');
 const DMC={own:'#2563eb',asu:'#b42318',otro:'#94a3b8',sin:'#b42318'};
 const DME={E:'Con código',S:'Sin código',P:'Pánico (código 1)',F:'Código inválido'};
-function leerEventos(t,i){const t0=new Date(t.ini).getTime();return (t.eventos||'').split(';').filter(Boolean).map((x)=>{const q=x.split('|');const c=CAT[q[3]]||{fuente:'seg',nombre:'Evento',gravedad:'BAJO'};return {viaje:i,ts:t0+Number(q[0])*1000,la:+q[1],lo:+q[2],c,extra:q[4]||''};});}
+function leerEventos(t,i){const t0=new Date(t.ini).getTime();return (t.eventos||'').split(';').filter(Boolean).map((x)=>{const q=x.split('|');const c=CAT[q[3]]||{fuente:'seg',nombre:'Evento',gravedad:'BAJO'};return {viaje:i,cod:q[3],ts:t0+Number(q[0])*1000,la:+q[1],lo:+q[2],c,extra:q[4]||''};});}
 const horaDe=(ms)=>new Date(ms).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 function popupEv(e){const d=document.createElement('div');
   d.innerHTML='<b>'+dmEsc(e.c.nombre)+'</b><br>Categoría: '+FUE[e.c.fuente]+(e.c.fuente==='cru'?'<br>Cruce: '+dmEsc(e.extra):'<br>Gravedad: '+(SEV[e.c.gravedad]||''))+'<br>Hora: '+horaDe(e.ts)+(e.c.fuente==='seg'&&e.extra!==''?'<br>Velocidad: '+dmEsc(e.extra)+' km/h':'')+'<br>Viaje '+(e.viaje+1)+'<br>Ubicación: <span class="ub">'+e.la.toFixed(5)+', '+e.lo.toFixed(5)+'</span>';
   dmGeo(e.la,e.lo,(x)=>{d.querySelector('.ub').textContent=x;});return d;}
-const visibles=()=>EVS.filter((e)=>$('#c_'+e.c.fuente).checked&&!OFF.has(e.c.gravedad)&&(CUR<0||e.viaje===CUR));
+const visibles=()=>EVS.filter((e)=>$('#c_'+e.c.fuente).checked&&!OFF.has(e.c.gravedad)&&!OFFC.has(e.cod)&&(CUR<0||e.viaje===CUR));
 function pintarEventos(){EVLAY.clearLayers();const vs=visibles();
   vs.forEach((e)=>{e.m=L.marker([e.la,e.lo],{zIndexOffset:e.c.gravedad==='GRAVE'||e.c.gravedad==='NOALTO'?500:200,icon:L.divIcon({className:'',html:'<div class="ev '+e.c.fuente+'" style="background:'+(COL[e.c.gravedad]||'#64748b')+'"></div>',iconSize:[14,14],iconAnchor:[7,7]})}).addTo(EVLAY);e.m.bindPopup(()=>popupEv(e));});
   linea(vs);}
@@ -233,10 +242,22 @@ function dibujar(ts,r,f,gen){
   if(chicos){gsum.innerHTML='<b>'+chicos+' viaje(s) de 3 km o menos</b> (no cuentan para la política; clic para ver)';gdet.open=chicos===ts.length;side.appendChild(gdet);}
   ['seg','cru','ope'].forEach((z)=>{$('#k_'+z).textContent='('+EVS.filter((e)=>e.c.fuente===z).length+')';});
   document.querySelectorAll('.chip').forEach((b)=>{b.querySelector('span').textContent='('+EVS.filter((e)=>e.c.gravedad===b.dataset.g).length+')';});
-  EVS.sort((a,b)=>a.ts-b.ts);pintarEventos();
+  EVS.sort((a,b)=>a.ts-b.ts);combos();pintarEventos();
   const all=todos();if(all.length)DMMAP.fitBounds(all,{padding:[30,30],maxZoom:15});
   rutas(gen);
 }
+/* Combos: elegir qué eventos se ven dentro de cada fuente */
+function combos(){document.querySelectorAll('.combo details').forEach((d)=>{const z=d.dataset.z,pan=d.querySelector('.pan'),m=new Map();
+  EVS.filter((e)=>e.c.fuente===z).forEach((e)=>{const x=m.get(e.cod)||{c:e.c,n:0};x.n++;m.set(e.cod,x);});
+  const filas=[...m].sort((a,b)=>b[1].n-a[1].n);
+  pan.innerHTML=filas.length?'<div class="ac"><button type="button" data-a="1">Todos</button><button type="button" data-a="0">Ninguno</button></div>'+filas.map(([k,x])=>'<label><input type="checkbox" value="'+dmEsc(k)+'"'+(OFFC.has(k)?'':' checked')+'><i style="background:'+(COL[x.c.gravedad]||'#64748b')+'"></i>'+dmEsc(x.c.nombre)+'<span>'+x.n+'</span></label>').join(''):'<div style="padding:6px 12px">Sin eventos en este día</div>';
+  const aplicar=()=>{const bs=[...pan.querySelectorAll('input')];bs.forEach((b)=>{if(b.checked)OFFC.delete(b.value);else OFFC.add(b.value);});
+    const n=bs.filter((b)=>b.checked).length;if(n)$('#c_'+z).checked=true;contar(z);pintarEventos();};
+  pan.querySelectorAll('input').forEach((b)=>{b.onchange=aplicar;});
+  pan.querySelectorAll('[data-a]').forEach((b)=>{b.onclick=()=>{pan.querySelectorAll('input').forEach((i)=>{i.checked=b.dataset.a==='1';});aplicar();};});
+  contar(z);});}
+function contar(z){const t=EVS.filter((e)=>e.c.fuente===z),n=t.filter((e)=>!OFFC.has(e.cod)).length;$('#k_'+z).textContent='('+(n<t.length?n+' de ':'')+t.length+')';}
+$('#dm_mm').addEventListener('click',(ev)=>{document.querySelectorAll('.combo details[open]').forEach((d)=>{if(!d.contains(ev.target))d.open=false;});},true);
 /* OSRM público: una petición a la vez para no saturarlo */
 async function rutas(gen){for(const o of TRIPS){if(gen!==DMGEN)return;if(!o.wp||o.wp.length<2)continue;
   try{const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+o.wp.map((w)=>w[1]+','+w[0]).join(';')+'?overview=full&geometries=geojson')).json();
