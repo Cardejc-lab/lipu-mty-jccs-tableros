@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recorridos y eventos de manejo · Lipu Monterrey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#d9f3d0;color:#0d2219;font:13px/1.45 Inter,Arial,sans-serif}
+.top{background:#066a38;color:#fff;border-bottom:3px solid #e8f20a;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.top h1{margin:0;font-size:17px;line-height:1.2}.sub{font-size:12px;font-weight:600;color:#cfe9c8}
+.ttl{flex:1;min-width:150px}.logoL{height:46px}.logoR{height:34px}
+.badge{background:#05592f;border:1px solid #0f7a44;border-radius:999px;padding:5px 11px;font-size:12px}
+.wrap{padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:rgba(255,255,255,.9);border:1px solid #c3dfb9;border-radius:10px;padding:12px 14px}
+.filtros{display:flex;flex-wrap:wrap;gap:10px}
+.filtros label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;color:#5f7a68;min-width:150px}
+.filtros select,.filtros input{font:inherit;padding:6px 8px;border:1px solid #c3dfb9;border-radius:8px;background:#fff;color:#0d2219}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid #c3dfb9;border-top:3px solid #0f7a44;border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:26px}.kpi span{color:#5f7a68;font-size:12px}
+.scroll{overflow:auto;max-height:62vh}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 9px;border-bottom:1px solid #e3efdd;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#f1faee;font-size:11px;color:#3d5446;cursor:pointer}td.n,th.n{text-align:right}
+tbody tr{cursor:pointer}tbody tr:hover{background:#e8f6df}
+.msg{padding:20px;text-align:center;color:#3d5446}.msg.err{color:#b42318;font-weight:600}
+.nota{font-size:12px;color:#5f7a68;margin:6px 0 0}
+footer{text-align:center;color:#5f7a68;font-weight:700;font-size:11px;padding:8px 0 18px;letter-spacing:.04em}
+#dm_mm{position:fixed;inset:0;background:rgba(13,34,25,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:14px}
+#dm_mm.on{display:flex}
+#dm_mm .box{background:#fff;border-radius:10px;width:min(1280px,100%);max-height:100%;display:flex;flex-direction:column;overflow:auto}
+#dm_mm .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#066a38;color:#fff;border-bottom:3px solid #e8f20a}
+#dm_mm .hd button{font:600 13px Inter,Arial,sans-serif;background:#e8f20a;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+#dm_mm .lg{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 14px;font-size:12px;color:#3d5446;background:#f1faee;align-items:center}
+#dm_mm .lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#dm_mm .lg label{border:1px solid #c3dfb9;background:#fff;border-radius:999px;padding:2px 10px;cursor:pointer;font-weight:600}
+#dm_mm .bd{display:flex;min-height:0}
+#dm_map{height:min(62vh,600px);flex:1;min-width:0}
+#dm_side{width:380px;max-width:42%;overflow:auto;max-height:min(62vh,600px);border-left:1px solid #c3dfb9}
+#dm_side .sh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#f1faee;font-weight:700;position:sticky;top:0;border-bottom:1px solid #e3efdd}
+#dm_side .sh button{font-size:11px;padding:2px 8px;border:1px solid #066a38;border-radius:999px;background:#fff;color:#066a38;cursor:pointer}
+#dm_side .dmv{padding:8px 12px 8px 10px;border-bottom:1px solid #e3efdd;border-left:5px solid #94a3b8;cursor:pointer;font-size:12.5px;line-height:1.35}
+#dm_side .dmv:hover{background:#f1faee}#dm_side .dmv.sel{background:#e8f6df;box-shadow:inset 0 0 0 2px #066a38}
+#dm_side .dmv .n{display:inline-block;background:#066a38;color:#fff;border-radius:10px;min-width:20px;text-align:center;font-weight:700;font-size:11px;margin-right:6px}
+#dm_side .dmv .u{display:block;margin-top:2px;color:#3d5446}#dm_side .dmv .u b{color:#0d2219}
+#dm_side .dmv .q{display:block;margin-top:2px;font-style:italic;color:#5f7a68}
+#dm_side .dmg{border-bottom:1px solid #e3efdd}#dm_side .dmg>summary{cursor:pointer;padding:8px 12px;background:#f6f8f4;font-size:12.5px;color:#3d5446}
+#dm_side .dmv.rojo{background:#fef3f2}#dm_side .dmv.rojo .q{color:#b42318;font-weight:700;font-style:normal}
+.dm_pin{font:700 10px Inter,Arial,sans-serif;color:#fff;border-radius:11px;min-width:22px;height:22px;line-height:22px;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.ev{width:13px;height:13px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.ev.seg{border-radius:50%}.ev.ope{transform:rotate(45deg);width:11px;height:11px}.ev.cru{border-radius:2px;width:14px;height:14px}
+#tl{padding:6px 14px 10px;border-top:1px solid #c3dfb9}#tl svg{display:block;width:100%;height:54px}
+#tl .t{font-size:11px;color:#5f7a68}
+@media(max-width:800px){.logoR{display:none}#dm_mm .bd{flex-direction:column}#dm_side{width:100%;max-width:none;border-left:0;max-height:30vh}#dm_map{height:42vh;flex:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<img class="logoL" alt="LiPU by Traxión" src="../assets/tema-lipu/logo-lipu.png">
+<div class="ttl"><h1>Recorridos y eventos de manejo</h1><div class="sub">Lipu Monterrey · Acceso privado · Versión en revisión</div></div>
+<div class="badge" id="corte">Datos al corte: —</div>
+<img class="logoR" alt="LiPU" src="../assets/tema-lipu/logo-derecho.png">
+</header>
+<div class="wrap">
+<div class="card msg" id="boot">Cargando…</div>
+<div id="app" hidden class="wrap" style="padding:0">
+<div class="card filtros">
+<label>Fecha<select id="f_fecha"></select></label>
+<label>Planta<select id="f_planta"></select></label>
+<label>Coordinador<select id="f_coord"></select></label>
+<label>Operador (nombre o nómina)<input id="f_op" type="search"></label>
+<label>Unidad<input id="f_uni" type="search"></label>
+<label>Grupo de conductor<select id="f_grupo"></select></label>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="card"><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><p class="nota" id="nota"></p></div>
+</div>
+<footer>LIPU MONTERREY CONFIDENCIAL</footer>
+</div>
+<div id="dm_mm"><div class="box">
+<div class="hd"><div style="flex:1;min-width:0"><span id="dm_mm_s" style="display:block;font-size:15px"></span><b id="dm_mm_t" style="display:block;margin-top:3px"></b></div><button type="button" id="dm_mm_x">Cerrar</button></div>
+<div class="lg">
+<label><input type="checkbox" id="c_seg" checked> ● Seguridad <span id="k_seg"></span></label>
+<label><input type="checkbox" id="c_cru" checked> ■ Cruces <span id="k_cru"></span></label>
+<label><input type="checkbox" id="c_ope"> ◆ Operativo <span id="k_ope"></span></label>
+<span><i style="background:#dc2626"></i>Grave</span><span><i style="background:#ea580c"></i>Medio</span><span><i style="background:#eab308"></i>Bajo</span>
+<span>Cruces:</span><span><i style="background:#7e22ce"></i>No hizo alto</span><span><i style="background:#0891b2"></i>Alto parcial</span><span><i style="background:#15803d"></i>Hizo alto</span><span><i style="background:#64748b"></i>Paso del tren</span>
+</div>
+<div class="lg"><span><i style="background:#16a34a"></i>Inicio (I)</span><span><i style="background:#e53e3e"></i>Fin (F)</span><span><i style="background:#2563eb"></i>Logueado por él</span><span><i style="background:#94a3b8"></i>Logueó otro</span><span><i style="background:#b42318"></i><b>Sin logueo en rojo</b></span><span style="margin-left:auto"><em>La línea es una ruta inferida por calles; no es el rastro GPS completo</em></span></div>
+<div class="bd"><div id="dm_map"></div><div id="dm_side"></div></div>
+<div id="tl"></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../assets/lipu-auth.js"></script>
+<script>
+"use strict";
+const $=(s)=>document.querySelector(s);
+const F1=new Intl.NumberFormat('es-MX',{minimumFractionDigits:1,maximumFractionDigits:1}),NF=new Intl.NumberFormat('es-MX');
+const dmEsc=(x)=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fdm=(f)=>f.slice(8,10)+'/'+f.slice(5,7)+'/'+f.slice(0,4);
+const hh=(x)=>x.slice(11,16);
+const GRUPOS={A:'ADMINISTRATIVO',C:'COORDINADOR',M:'TALLER',N:'TALLER',P:'PILOTOS',T:'TRASLADOS'};
+const grupoDe=(n)=>{const m=/^\s*([A-Za-z])\.\s*/.exec(n||'');return m?(GRUPOS[m[1].toUpperCase()]||'OTRO'):'OPERADORES';};
+const COL={GRAVE:'#dc2626',MEDIO:'#ea580c',BAJO:'#eab308',NOALTO:'#7e22ce',PARCIAL:'#0891b2',ALTO:'#15803d',TREN:'#64748b'};
+const SEV={GRAVE:'Grave',MEDIO:'Medio',BAJO:'Bajo',NOALTO:'No hizo alto',PARCIAL:'Alto parcial',ALTO:'Hizo alto',TREN:'Paso del tren'};
+const FUE={seg:'Seguridad',ope:'Operativo',cru:'Cruce de ferrocarril'};
+let sb,CAT={},ROWS=[],ORD={k:'n_grave',dir:-1},REQ=0;
+
+function msg(t,err){const b=$('#boot');b.hidden=!t;b.textContent=t||'';b.className='card msg'+(err?' err':'');}
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data;}
+
+async function boot(){
+  if(!window.LIPU||!window.supabase)return msg('No se pudieron cargar las librerías. Abre el reporte desde el portal.',true);
+  const ses=await LIPU.session();
+  if(!ses)return msg('Necesitas iniciar sesión en el portal para entrar a este reporte.',true);
+  sb=LIPU.sb();
+  let m;try{m=await rpc('rec_meta');}catch(e){return msg(/sin_acceso/.test(e.message)?'Tu usuario no tiene acceso a este reporte.':'No se pudieron cargar los datos: '+e.message,true);}
+  m.conceptos.forEach((c)=>{CAT[c.cod]=c;});
+  if(!m.fechas.length)return msg('Aún no hay datos publicados. Falta la primera carga del módulo de recorridos.');
+  const c=m.corte;if(c&&c.corte)$('#corte').textContent='Datos al corte: '+fdm(c.corte)+' '+hh(c.corte);
+  $('#f_fecha').innerHTML=m.fechas.map((f)=>'<option value="'+f+'">'+fdm(f)+'</option>').join('');
+  $('#f_fecha').onchange=cargarDia;
+  ['f_planta','f_coord','f_grupo'].forEach((i)=>{$('#'+i).onchange=pintar;});
+  ['f_op','f_uni'].forEach((i)=>{$('#'+i).oninput=pintar;});
+  msg('');$('#app').hidden=false;cargarDia();
+}
+function opciones(id,vals,todos,def){const el=$(id),prev=el.dataset.listo?el.value:def;el.innerHTML='<option value="">'+todos+'</option>'+vals.map((v)=>'<option>'+dmEsc(v)+'</option>').join('');el.value=vals.includes(prev)?prev:'';el.dataset.listo='1';}
+async function cargarDia(){
+  const f=$('#f_fecha').value,n=++REQ;$('#tb').innerHTML='<tr><td class="msg">Cargando…</td></tr>';
+  let r;try{r=await rpc('rec_dia',{p_fecha:f});}catch(e){if(n===REQ)$('#tb').innerHTML='<tr><td class="msg err">No se pudo cargar: '+dmEsc(e.message)+'</td></tr>';return;}
+  if(n!==REQ)return;
+  ROWS=r.map((x)=>({...x,grupo:grupoDe(x.nombre)}));
+  const uniq=(k)=>[...new Set(ROWS.map((x)=>x[k]).filter(Boolean))].sort();
+  opciones('#f_planta',uniq('planta'),'Todas','');opciones('#f_coord',uniq('coordinador'),'Todos','');opciones('#f_grupo',uniq('grupo'),'Todos','OPERADORES');
+  pintar();
+}
+const COLS=[['unidad','Unidad'],['nombre','Operador'],['planta','Planta'],['coordinador','Coordinador'],['ini','Primer viaje'],['fin','Último fin'],['viajes','Viajes',1],['km','Km',1],['n_seg','Seguridad',1],['n_cru','Cruces',1],['n_ope','Operativos',1],['n_grave','Graves',1]];
+function filtradas(){
+  const pl=$('#f_planta').value,co=$('#f_coord').value,gr=$('#f_grupo').value,op=$('#f_op').value.trim().toLowerCase(),un=$('#f_uni').value.trim();
+  return ROWS.filter((r)=>(!pl||r.planta===pl)&&(!co||r.coordinador===co)&&(!gr||r.grupo===gr)&&(!op||((r.nombre||'')+' '+(r.op||'')).toLowerCase().includes(op))&&(!un||String(r.unidad).includes(un)))
+    .sort((a,b)=>{const x=a[ORD.k]??'',y=b[ORD.k]??'';return (x>y?1:x<y?-1:0)*ORD.dir;});
+}
+function pintar(){
+  const rs=filtradas(),sum=(k)=>rs.reduce((a,r)=>a+Number(r[k]||0),0);
+  $('#kpis').innerHTML=[['Unidades',new Set(rs.map((r)=>r.unidad)).size],['Viajes',sum('viajes')],['Eventos de seguridad',sum('n_seg')],['Cruces',sum('n_cru')],['Eventos operativos',sum('n_ope')]].map((k)=>'<div class="kpi"><b>'+NF.format(k[1])+'</b><span>'+k[0]+'</span></div>').join('');
+  $('#th').innerHTML=COLS.map((c)=>'<th class="'+(c[2]?'n':'')+'" data-k="'+c[0]+'">'+c[1]+(ORD.k===c[0]?(ORD.dir<0?' ▼':' ▲'):'')+'</th>').join('');
+  document.querySelectorAll('#th th').forEach((t)=>{t.onclick=()=>{const k=t.dataset.k;ORD={k,dir:ORD.k===k?-ORD.dir:-1};pintar();};});
+  const tb=$('#tb');tb.replaceChildren();
+  rs.slice(0,300).forEach((r)=>{const tr=document.createElement('tr');
+    tr.innerHTML=COLS.map((c)=>{let v=r[c[0]];if(c[0]==='ini'||c[0]==='fin')v=v?hh(v):'';else if(c[0]==='nombre')v=v||'Sin operador';else if(c[0]==='km')v=F1.format(v||0);return '<td class="'+(c[2]?'n':'')+'">'+dmEsc(v??'–')+'</td>';}).join('');
+    tr.onclick=()=>abrir(r);tb.appendChild(tr);});
+  if(!rs.length)tb.innerHTML='<tr><td class="msg" colspan="12">Sin registros con estos filtros</td></tr>';
+  $('#nota').textContent=NF.format(rs.length)+' renglones unidad-operador'+(rs.length>300?' (se muestran 300; usa los filtros)':'')+'. Clic en un renglón para ver el recorrido de la unidad en el día. Los viajes sin logueo se atribuyen con la regla de viajes asumidos. ADAS aún no se incluye.';
+}
+
+/* ===== Vista Recorridos (copiada de Descanso vs DMAS y adaptada) ===== */
+let DMMAP=null,DMLAY=null,EVLAY=null,DMGEN=0,EVS=[],TRIPS=[],CUR=-1;
+let DMGEO={};try{DMGEO=JSON.parse(localStorage.getItem('dmgeo')||'{}');}catch(e){}
+const DMQ=[];let DMQB=false;
+function dmGeo(la,lo,cb){const k=la.toFixed(4)+','+lo.toFixed(4);if(DMGEO[k])return cb(DMGEO[k]);const ex=DMQ.find((x)=>x.k===k);if(ex){ex.cbs.push(cb);return;}DMQ.push({k,la,lo,cbs:[cb]});if(!DMQB)dmGeoRun();}
+function dmGeoRun(){DMQB=true;const it=DMQ.shift();if(!it){DMQB=false;return;}
+ fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=es&lat='+it.la+'&lon='+it.lo).then((r)=>r.json()).then((j)=>{const a=j.address||{};const v=[a.road||a.pedestrian||a.highway||'',a.neighbourhood||a.suburb||a.quarter||'',a.city||a.town||a.municipality||a.village||''].filter(Boolean);const t=v.join(', ')||String(j.display_name||'').split(',').slice(0,3).join(',');if(t){DMGEO[it.k]=t;try{localStorage.setItem('dmgeo',JSON.stringify(DMGEO));}catch(e){}it.cbs.forEach((cb)=>cb(t));}}).catch(()=>{}).finally(()=>setTimeout(dmGeoRun,1100));}
+const ok=(a,b)=>a!=null&&b!=null&&isFinite(a)&&isFinite(b)&&Math.abs(a)>0.001&&Math.abs(b)>0.001;
+const dmKind=(t,op)=>t.asumido?(t.op&&t.op===op?'asu':'sin'):(t.op===op?'own':'otro');
+const DMC={own:'#2563eb',asu:'#b42318',otro:'#94a3b8',sin:'#b42318'};
+const DME={E:'Con código',S:'Sin código',P:'Pánico (código 1)',F:'Código inválido'};
+function leerEventos(t,i){const t0=new Date(t.ini).getTime();return (t.eventos||'').split(';').filter(Boolean).map((x)=>{const q=x.split('|');const c=CAT[q[3]]||{fuente:'seg',nombre:'Evento',gravedad:'BAJO'};return {viaje:i,ts:t0+Number(q[0])*1000,la:+q[1],lo:+q[2],c,extra:q[4]||''};});}
+const horaDe=(ms)=>new Date(ms).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function popupEv(e){const d=document.createElement('div');
+  d.innerHTML='<b>'+dmEsc(e.c.nombre)+'</b><br>Categoría: '+FUE[e.c.fuente]+(e.c.fuente==='cru'?'<br>Cruce: '+dmEsc(e.extra):'<br>Gravedad: '+(SEV[e.c.gravedad]||''))+'<br>Hora: '+horaDe(e.ts)+(e.c.fuente==='seg'&&e.extra!==''?'<br>Velocidad: '+dmEsc(e.extra)+' km/h':'')+'<br>Viaje '+(e.viaje+1)+'<br>Ubicación: <span class="ub">'+e.la.toFixed(5)+', '+e.lo.toFixed(5)+'</span>';
+  dmGeo(e.la,e.lo,(x)=>{d.querySelector('.ub').textContent=x;});return d;}
+const visibles=()=>EVS.filter((e)=>$('#c_'+e.c.fuente).checked&&(CUR<0||e.viaje===CUR));
+function pintarEventos(){EVLAY.clearLayers();const vs=visibles();
+  vs.forEach((e)=>{e.m=L.marker([e.la,e.lo],{zIndexOffset:e.c.gravedad==='GRAVE'||e.c.gravedad==='NOALTO'?500:200,icon:L.divIcon({className:'',html:'<div class="ev '+e.c.fuente+'" style="background:'+(COL[e.c.gravedad]||'#64748b')+'"></div>',iconSize:[14,14],iconAnchor:[7,7]})}).addTo(EVLAY);e.m.bindPopup(()=>popupEv(e));});
+  linea(vs);}
+function linea(vs){const el=$('#tl');if(!TRIPS.length){el.innerHTML='';return;}
+  const t0=Math.min(...TRIPS.map((t)=>Date.parse(t.ini))),t1=Math.max(...TRIPS.map((t)=>Date.parse(t.fin))),W=1200,x=(ms)=>10+(W-20)*(ms-t0)/Math.max(1,t1-t0);
+  let s='<svg viewBox="0 0 '+W+' 54" preserveAspectRatio="none">';
+  TRIPS.forEach((t,i)=>{const a=x(Date.parse(t.ini));s+='<rect data-v="'+i+'" x="'+a+'" y="30" width="'+Math.max(2,x(Date.parse(t.fin))-a)+'" height="9" rx="2" fill="'+t.col+'" opacity="'+(CUR<0||CUR===i?1:.25)+'" style="cursor:pointer"><title>Viaje '+(i+1)+' · '+hh(t.ini)+' a '+hh(t.fin)+'</title></rect>';});
+  vs.forEach((e,i)=>{s+='<rect data-e="'+i+'" x="'+(x(e.ts)-2)+'" y="6" width="4" height="20" fill="'+(COL[e.c.gravedad]||'#64748b')+'" style="cursor:pointer"><title>'+horaDe(e.ts)+' · '+dmEsc(e.c.nombre)+'</title></rect>';});
+  s+='</svg>';
+  el.innerHTML='<div class="t">Línea de tiempo · '+horaDe(t0)+' a '+horaDe(t1)+' · clic en una marca para ir al evento</div>'+s;
+  el.querySelectorAll('[data-e]').forEach((r)=>{r.onclick=()=>{const e=vs[+r.dataset.e];DMMAP.setView([e.la,e.lo],17);e.m.openPopup();};});
+  el.querySelectorAll('[data-v]').forEach((r)=>{r.onclick=()=>TRIPS[+r.dataset.v].el.click();});}
+
+async function abrir(r){
+  const f=$('#f_fecha').value,gen=++DMGEN;
+  $('#dm_mm_s').innerHTML='<b style="color:#ffa733;font-size:17px">'+dmEsc(r.nombre||'Sin operador')+'</b>'+(r.op?' · Nómina '+dmEsc(r.op):'')+' · Planta: '+dmEsc(r.planta||'–')+(r.jefe?' · Jefe: '+dmEsc(r.jefe):'')+' · Coordinador: '+dmEsc(r.coordinador||'–');
+  $('#dm_mm_t').textContent='Recorridos · Unidad '+r.unidad+' · '+fdm(f)+' · cargando…';
+  $('#dm_side').replaceChildren();$('#tl').innerHTML='';$('#dm_mm').classList.add('on');
+  if(DMLAY){DMLAY.remove();DMLAY=null;}if(EVLAY)EVLAY.clearLayers();
+  let ts;try{ts=await rpc('rec_recorrido',{p_fecha:f,p_unidad:r.unidad});}catch(e){if(gen===DMGEN)$('#dm_mm_t').textContent='No se pudo cargar el recorrido: '+e.message;return;}
+  if(gen!==DMGEN||!$('#dm_mm').classList.contains('on'))return;
+  dibujar(ts,r,f,gen);
+}
+function dibujar(ts,r,f,gen){
+  $('#dm_mm_t').textContent='Recorridos · Unidad '+r.unidad+' · '+fdm(f)+' · '+ts.length+' viaje(s)';
+  if(!DMMAP){DMMAP=L.map('dm_map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(DMMAP);EVLAY=L.layerGroup().addTo(DMMAP);}
+  DMLAY=L.layerGroup().addTo(DMMAP);DMMAP.invalidateSize();DMMAP.setView([25.68,-100.31],10);
+  EVS=[];TRIPS=[];CUR=-1;const side=$('#dm_side');
+  const sh=document.createElement('div');sh.className='sh';sh.innerHTML='<span>Viajes (clic para aislar)</span>';const bt=document.createElement('button');bt.type='button';bt.textContent='Ver todos';bt.onclick=()=>sel(-1);sh.appendChild(bt);side.appendChild(sh);
+  const gdet=document.createElement('details');gdet.className='dmg';const gsum=document.createElement('summary');gdet.appendChild(gsum);
+  const todos=()=>TRIPS.reduce((a,o)=>a.concat(o.pts),[]);
+  function sel(i){CUR=i;TRIPS.forEach((o,j)=>{const on=i<0||i===j;if(o.line&&o.line.setStyle)o.line.setStyle({opacity:on?.85:.12,weight:i===j?7:4});o.pins.forEach((m)=>m.setOpacity(on?1:.15));o.el.classList.toggle('sel',i===j);});
+    const p=i>=0?TRIPS[i].pts:todos();if(p.length)DMMAP.fitBounds(p,{padding:[50,50],maxZoom:16});if(i>=0)TRIPS[i].el.scrollIntoView({block:'nearest'});pintarEventos();}
+  ts.forEach((t,i)=>{const k=dmKind(t,r.op),rojo=(k==='asu'||k==='sin'),col=DMC[k],n=i+1,kmn=Number(t.km);
+    const quien=(k==='own'?'Logueado por él':k==='asu'?'Asumido a él (nadie logueado)':k==='otro'?'Logueó '+(t.nombre||t.nom):(t.op?'Sin logueo, asumido a '+(t.nombre||t.op):'Unidad sin operador'))+' · '+(DME[t.est]||t.est);
+    const ev=leerEventos(t,i);EVS=EVS.concat(ev);
+    const cnt=['seg','cru','ope'].map((z)=>ev.filter((e)=>e.c.fuente===z).length);
+    const el=document.createElement('div');el.className='dmv'+(rojo?' rojo':'');el.style.borderLeftColor=col;
+    const place=(u,la,lo)=>u?u:(ok(la,lo)?la.toFixed(4)+', '+lo.toFixed(4):'sin dato');
+    el.innerHTML='<span class="n">'+n+'</span><b>'+hh(t.ini)+' → '+hh(t.fin)+'</b> · '+F1.format(kmn)+' km<span class="u"><b>Salió de:</b> <span class="gi">'+dmEsc(place(t.ubic_ini,t.lat_ini,t.lon_ini))+'</span></span><span class="u"><b>Llegó a:</b> <span class="gf">'+dmEsc(place(t.ubic_fin,t.lat_fin,t.lon_fin))+'</span></span><span class="u"><b>Eventos:</b> '+cnt[0]+' seguridad · '+cnt[1]+' cruces · '+cnt[2]+' operativos</span><span class="q">'+(rojo?'SIN LOGUEO · ':'')+dmEsc(quien)+'</span>';
+    el.onclick=()=>sel(CUR===i?-1:i);
+    const o={el,col,ini:t.ini,fin:t.fin,pins:[],pts:[],line:null};TRIPS.push(o);(kmn>3?side:gdet).appendChild(el);
+    const a=ok(t.lat_ini,t.lon_ini),b=ok(t.lat_fin,t.lon_fin);
+    let wp=[];if(a)wp.push([t.lat_ini,t.lon_ini]);
+    ev.forEach((q)=>{const l=wp[wp.length-1];if(!l||Math.abs(l[0]-q.la)+Math.abs(l[1]-q.lo)>0.0012)wp.push([q.la,q.lo]);});
+    if(b)wp.push([t.lat_fin,t.lon_fin]);
+    if(wp.length>25){const w=[];for(let z=0;z<25;z++)w.push(wp[Math.round(z*(wp.length-1)/24)]);wp=w;}
+    o.pts=wp.slice();
+    const info='<b>Viaje '+n+'</b> · '+hh(t.ini)+' a '+hh(t.fin)+' · '+F1.format(kmn)+' km<br>'+dmEsc(quien);
+    const pin=(la,lo,txt,bg)=>{const m=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="dm_pin" style="background:'+bg+'">'+txt+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(info).addTo(DMLAY);o.pins.push(m);};
+    if(wp.length>1)o.line=L.polyline(wp,{color:col,weight:3,opacity:.5,dashArray:'4 8'}).addTo(DMLAY);
+    if(a)pin(t.lat_ini,t.lon_ini,n+'I','#16a34a');if(b)pin(t.lat_fin,t.lon_fin,n+'F','#e53e3e');
+    o.wp=wp;o.info=info;});
+  const chicos=ts.filter((t)=>!(Number(t.km)>3)).length;
+  if(chicos){gsum.innerHTML='<b>'+chicos+' viaje(s) de 3 km o menos</b> (no cuentan para la política; clic para ver)';gdet.open=chicos===ts.length;side.appendChild(gdet);}
+  ['seg','cru','ope'].forEach((z)=>{$('#k_'+z).textContent='('+EVS.filter((e)=>e.c.fuente===z).length+')';});
+  EVS.sort((a,b)=>a.ts-b.ts);pintarEventos();
+  const all=todos();if(all.length)DMMAP.fitBounds(all,{padding:[30,30],maxZoom:15});
+  rutas(gen);
+}
+/* OSRM público: una petición a la vez para no saturarlo */
+async function rutas(gen){for(const o of TRIPS){if(gen!==DMGEN)return;if(!o.wp||o.wp.length<2)continue;
+  try{const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+o.wp.map((w)=>w[1]+','+w[0]).join(';')+'?overview=full&geometries=geojson')).json();
+    if(gen!==DMGEN||!j.routes||!j.routes[0])continue;const on=CUR<0||TRIPS[CUR]===o;DMLAY.removeLayer(o.line);
+    o.line=L.geoJSON(j.routes[0].geometry,{style:{color:o.col,weight:5,opacity:on?.85:.12}}).bindPopup(o.info).addTo(DMLAY);o.line.bringToBack();}catch(e){}
+  await new Promise((s)=>setTimeout(s,250));}}
+function cerrar(){DMGEN++;$('#dm_mm').classList.remove('on');}
+$('#dm_mm_x').onclick=cerrar;$('#dm_mm').onclick=(e)=>{if(e.target===$('#dm_mm'))cerrar();};
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')cerrar();});
+['c_seg','c_cru','c_ope'].forEach((i)=>{$('#'+i).onchange=()=>{if(EVLAY)pintarEventos();};});
+boot();
+</script>
+</body>
+</html>
