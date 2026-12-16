@@ -2,7 +2,7 @@
 'use strict';
 const A=window.A={};
 function parseAns(answer){const t=(answer&&typeof answer==='object'&&!Array.isArray(answer)&&typeof answer.result==='string')?answer.result:answer;let r=Array.isArray(t)?t:null;if(!r&&typeof t==='string'){const s=t.indexOf(String.fromCharCode(10)+'<untrusted-data-',t.indexOf('boundaries'));if(s>=0){const a=t.indexOf('>',s)+1;const b=t.indexOf(String.fromCharCode(10)+'</untrusted-data-',a);r=JSON.parse(t.slice(a,b).trim());}else{r=JSON.parse(t);}}if(!Array.isArray(r))throw new Error('Respuesta inesperada de Supabase');return r;}
-const IDS=['fuera','fuera_tot','ev_op','ev_uni','corte','pesos','op_sem','tipo_sem','anexo_uni','calidad','sin_match','uni_sem','cat_tipos','op_tipo','uni_tipo'];
+const IDS=['desconect','fuera','fuera_tot','ev_op','ev_uni','corte','pesos','op_sem','tipo_sem','anexo_uni','calidad','sin_match','uni_sem','cat_tipos','op_tipo','uni_tipo'];
 
 const CFG=A.CFG={PH_MAX:400};CFG.K=90/CFG.PH_MAX;
 const CAMS=A.CAMS=[
@@ -187,5 +187,30 @@ dash.draw('k_uni_s',el=>{const m=ready(el);if(!m)return;const r=unRows(m);el.tex
 dash.draw('c_unt',el=>{const m=ready(el);if(!m)return;const r=untRows(m);el.textContent=r?nf(r.length)+' unidades evaluadas':'—';});
 dash.draw('unt_grid',el=>{const m=ready(el);if(!m){return;}const rows=untRows(m);if(!rows){el.textContent='—';return;}if(!rows.length){el.textContent='Sin unidades evaluadas en el periodo';return;}const P=dash.params();const rank=rows.slice().sort((a,b)=>b.a.score-a.a.score);const pos={};rank.forEach((r,i)=>{pos[r.u.u]=i+1;});const grp=SEMW.map(s=>({l:s[1],c:s[2],u:'unidad(es)',items:rows.filter(r=>semOf(r.a.score)===s).sort((a,b)=>a.a.score-b.a.score).map(r=>({k:r.u.u,r:pos[r.u.u],c:s[2],av:String(r.u.u).slice(-3),nm:'Unidad '+r.u.u,t:'Unidad '+r.u.u+' · '+(r.u.planta||'Sin planta'),ix:'Score '+nf(r.a.score,1),n1:r.u.planta||'Sin planta',n2:nf(r.a.ev)+' eventos',z:r.a.ev===0}))}));const sel=rows.some(r=>r.u.u===P.selu)?P.selu:rank[rank.length-1].u.u;el.innerHTML=A.tiles(grp,sel,'data-k');el.onclick=e=>{const b=e.target.closest('[data-k]');if(b)dash.setParams({selu:b.getAttribute('data-k')});};});
 dash.draw('unt_feat',el=>{const m=ready(el);if(!m){return;}const rows=untRows(m);if(!rows||!rows.length){el.textContent='—';return;}const P=dash.params();const rank=rows.slice().sort((a,b)=>b.a.score-a.a.score);const r=rows.find(x=>x.u.u===P.selu)||rank[rank.length-1];const g=sumA(rows.map(x=>x.a));const s=semOf(r.a.score);const bt=`<button type='button' class='btn' data-act='uni' data-k='${esc(r.u.u)}'>Abrir ficha y eventos</button>`;el.innerHTML=A.mkFeat(s[2],s[1],'Unidad '+r.u.u,(r.u.planta||'Sin planta')+' · quién la manejó: '+(r.who||'–').replace(/<[^>]*>/g,''),r.a,g,m,bt,'Incluye también alarmas que no se pudieron ligar a un operador.',A.logoOf(r.u.planta));el.onclick=e=>{const b=e.target.closest('[data-act=uni]');if(b)dash.setParams({ent:'',entu:b.getAttribute('data-k'),edw:''});};});
+
+/* ===== Unidades sin señal de cámara (24 h o más) ===== */
+const DESF={v:'all'};
+const DESL=[['all','Todas','#6b7f72'],['a','24 a 72 h','#ea580c'],['b','Más de 3 días','#b42318'],['c','Más de 30 días','#7a1517']];
+const desLv=h=>h==null||h>720?'c':h>72?'b':'a';
+const desDur=h=>h==null?'Sin registro':(Math.floor(h/24)+' d '+Math.round(h%24)+' h');
+dash.draw('des_box',el=>{
+const d=dash.data('desconect');
+if(d.status==='error'){el.innerHTML="<div class='pv-n'>No se pudo cargar la lista de unidades sin señal. Usa Recargar.</div>";return;}
+if(d.status!=='ok'){el.textContent='—';return;}
+const P=dash.params();
+const all=d.data.map(r=>({u:r.num_economico,pl:r.planta||'',ult:r.ultima,h:r.horas==null?null:+r.horas})).filter(r=>(!P.planta||r.pl===P.planta)&&(!P.uni||r.u===P.uni));
+const cnt={all:all.length,a:0,b:0,c:0};all.forEach(r=>{cnt[desLv(r.h)]++;});
+const rows=all.filter(r=>DESF.v==='all'||desLv(r.h)===DESF.v);
+const ref=d.data[0]&&d.data[0].ref;
+const col={a:'#ea580c',b:'#b42318',c:'#7a1517'},lab={a:'Alerta',b:'Alarma',c:'Más de 30 días'};
+let h=`<div class='sg-h' style='margin-top:6px'><h2>Unidades sin señal de cámara</h2><span class='sg-count'>${nf(cnt.all)} unidades con 24 h o más sin alarmas</span></div>`;
+h+=`<p class='sg-note'>Cuenta desde la última alarma que registró la unidad hasta el cierre del corte${ref?' ('+fd(ref.slice(0,10))+')':''}; aparece al cumplir 24 horas y las horas siguen acumulándose. Una unidad que no trabajó también aparece. Las de más de 30 días suelen ser bajas o cámara retirada. Clic en una unidad para ver su ficha.</p>`;
+h+=`<div class='sg-chips' style='margin:6px 0'>`+DESL.map(c=>`<button type='button' class='sg-chip ${DESF.v===c[0]?'on':''}' data-dv='${c[0]}' style='--k:${c[2]}'>${c[1]} <span class='cv'>${nf(cnt[c[0]])}</span></button>`).join('')+`</div>`;
+h+=`<div class='sg-scroll'><table class='sg-tb'><thead><tr><th class='num'>#</th><th>Unidad</th><th>Planta</th><th>Última señal</th><th class='num'>Tiempo sin señal</th><th class='num'>Horas</th><th class='ctr'>Estado</th></tr></thead><tbody>`;
+h+=rows.map((r,i)=>{const k=desLv(r.h);return`<tr class='clk' data-uni='${esc(r.u)}' style='background:${k==='a'?'#fff4e8':'#fef3f2'}'><td class='num'>${i+1}</td><td>${esc(r.u)}</td><td>${esc(r.pl||'–')}</td><td>${r.ult?fd(r.ult.slice(0,10))+' '+r.ult.slice(11,16):'Sin alarmas registradas'}</td><td class='num'>${desDur(r.h)}</td><td class='num'>${r.h==null?'–':nf(r.h,0)}</td><td class='ctr'><span class='pill' style='background:${col[k]}'>${lab[k]}</span></td></tr>`;}).join('')||`<tr><td class='empty' colspan='7'>Ninguna unidad lleva 24 horas o más sin señal con los filtros elegidos</td></tr>`;
+h+=`</tbody></table></div>`;
+el.innerHTML=h;
+el.onclick=e=>{const b=e.target.closest('[data-dv]');if(b){DESF.v=b.getAttribute('data-dv');dash.draw('des_box');return;}const tr=e.target.closest('tr[data-uni]');if(tr)dash.setParams({ent:'',entu:tr.getAttribute('data-uni'),edw:''});};
+});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-xl]');if(!b)return;const root=b.closest('.sg-pane')||b.closest('.sg-card');if(!root)return;const rows=[];root.querySelectorAll('table').forEach(t=>{t.querySelectorAll('tr').forEach(tr=>{const r=Array.from(tr.children).map(c=>c.textContent.trim());if(r.some(x=>x))rows.push(r);});rows.push([]);});if(!rows.length)return;const dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}};const q=String.fromCharCode(34),nl=String.fromCharCode(10);const csv=String.fromCharCode(65279)+rows.map(r=>r.map(c=>{const s=String(c==null?'':c);return(s.indexOf(',')>=0||s.indexOf(q)>=0)?q+s.split(q).join(q+q)+q:s;}).join(',')).join(nl);const t=new Date(),z=n=>String(n).padStart(2,'0');try{await dl.save({filename:'AlarmasCamaras_LipuMty_'+t.getFullYear()+z(t.getMonth()+1)+z(t.getDate())+'_'+z(t.getHours())+z(t.getMinutes())+'.csv',data:csv});}catch(err){}});
 })();

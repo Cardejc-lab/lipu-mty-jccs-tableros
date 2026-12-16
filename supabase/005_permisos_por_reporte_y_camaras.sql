@@ -8,3 +8,4 @@
 -- Dar un reporte a alguien:  insert into portal_tableros_usuarios(tablero,correo) values ('camaras','correo@dominio.com');
 -- Reversa:  drop function cam_datos(text,jsonb); drop function portal_puede(text); drop table portal_tableros_usuarios;
 --           delete from portal_tableros_roles where tablero='camaras'; (y volver portal_mis_tableros a la versión de 004)
+-- 2026-12-16: cam_desconect() = unidades con cámara sin ninguna alarma >= 24 h (contra hasta+1 día del corte). Reversa: drop function cam_desconect();
