@@ -9,3 +9,4 @@
 -- Reversa:  drop function cam_datos(text,jsonb); drop function portal_puede(text); drop table portal_tableros_usuarios;
 --           delete from portal_tableros_roles where tablero='camaras'; (y volver portal_mis_tableros a la versión de 004)
 -- 2026-12-16: cam_desconect() = unidades con cámara sin ninguna alarma >= 24 h (contra hasta+1 día del corte). Reversa: drop function cam_desconect();
+-- 2026-12-16: cam_catalogo_strmax (81 unidades con cámara STRMAX, del archivo "Total Vehiculos con AD Plus.xlsx") es el universo de cam_desconect(). Reversa: drop table cam_catalogo_strmax; y restaurar cam_desconect().
