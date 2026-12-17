@@ -1,0 +1,7 @@
+-- Aplicada en Supabase el 2026-12-17 (migración recorridos_produccion_permiso_por_persona). Resumen:
+--  * rec_ok() = portal_puede('recorridos'): admin por rol; los demás por persona (igual que Cámaras).
+--  * El alcance (unidad / planta / jefe / coordinador) lo aplica exp_en_alcance() en cada función rec_*.
+--  * exp-invitar acepta 'recorridos' en la lista de reportes por persona.
+-- Dar acceso:  Expediente > Usuarios > Reportes (casilla "Recorridos y eventos").
+-- Reversa:  delete from portal_tableros_roles where tablero='recorridos';
+--           update portal_tableros_usuarios set activo=false where tablero='recorridos';

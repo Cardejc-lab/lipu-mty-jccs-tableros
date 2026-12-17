@@ -37,6 +37,7 @@ td.tot,th.tot{font-weight:700;background:#eef9e8}
 table{width:100%;border-collapse:collapse}th,td{padding:6px 9px;border-bottom:1px solid #e3efdd;text-align:left;white-space:nowrap}
 th{position:sticky;top:0;background:#f1faee;font-size:11px;color:#3d5446;cursor:pointer}td.n,th.n{text-align:right}
 tbody tr{cursor:pointer}tbody tr:hover{background:#e8f6df}
+.acepto{font:600 13px Inter,Arial,sans-serif;background:#066a38;color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}
 .msg{padding:20px;text-align:center;color:#3d5446}.msg.err{color:#b42318;font-weight:600}
 .nota{font-size:12px;color:#5f7a68;margin:6px 0 0}
 footer{text-align:center;color:#5f7a68;font-weight:700;font-size:11px;padding:8px 0 18px;letter-spacing:.04em}
@@ -82,7 +83,7 @@ footer{text-align:center;color:#5f7a68;font-weight:700;font-size:11px;padding:8p
 <body>
 <header class="top">
 <img class="logoL" alt="LiPU by Traxión" src="../assets/tema-lipu/logo-lipu.png">
-<div class="ttl"><h1>Recorridos y eventos de manejo</h1><div class="sub">Lipu Monterrey · Acceso privado · Versión en revisión</div></div>
+<div class="ttl"><h1>Recorridos y eventos de manejo</h1><div class="sub">Lipu Monterrey · Acceso privado</div></div>
 <div class="badge" id="corte">Datos al corte: —</div>
 <img class="logoR" alt="LiPU" src="../assets/tema-lipu/logo-derecho.png">
 </header>
@@ -142,8 +143,14 @@ async function boot(){
   if(!window.LIPU||!window.supabase)return msg('No se pudieron cargar las librerías. Abre el reporte desde el portal.',true);
   const ses=await LIPU.session();
   if(!ses)return msg('Necesitas iniciar sesión en el portal para entrar a este reporte.',true);
+  if(ses.user&&ses.user.user_metadata&&ses.user.user_metadata.must_change_password===true)return msg('Primero debes cambiar tu contraseña temporal en el portal.',true);
   sb=LIPU.sb();
   let m;try{m=await rpc('rec_meta');}catch(e){return msg(/sin_acceso/.test(e.message)?'Tu usuario no tiene acceso a este reporte.':'No se pudieron cargar los datos: '+e.message,true);}
+  /* mismo aviso de privacidad y registro de acceso que Descansos */
+  const em=String(ses.user&&ses.user.email||'').toLowerCase();
+  if(sb.from){const u=await sb.from('exp_usuarios').select('aviso_aceptado_en').eq('correo',em).maybeSingle();
+    if(u.data&&!u.data.aviso_aceptado_en&&!(await aviso()))return;
+    sb.from('exp_sesiones').insert({}).then(()=>{});}
   CONC=m.conceptos;CONC.forEach((c)=>{CAT[c.cod]=c;});FECHAS=m.fechas.slice().sort().reverse();
   if(!FECHAS.length)return msg('Aún no hay datos publicados. Falta la primera carga del módulo de recorridos.');
   const c=m.corte;if(c&&c.corte)$('#corte').textContent='Datos al corte: '+fdm(c.corte)+' '+hh(c.corte);
@@ -153,6 +160,10 @@ async function boot(){
   ['f_op','f_uni'].forEach((i)=>{$('#'+i).oninput=pintar;});
   msg('');$('#app').hidden=false;cargar();
 }
+
+function aviso(){return new Promise((res)=>{const b=$('#boot');b.hidden=false;b.className='card msg';
+  b.innerHTML='<b>Aviso de privacidad y uso responsable</b>'+['Este reporte contiene información personal y laboral de operadores. Úsalo solo para prevención de seguridad.','Tu acceso queda registrado (fecha, IP y navegador).','Las señales son un apoyo a la decisión, no una certeza: no justifican medidas disciplinarias automáticas.','No compartas capturas ni exportes datos fuera de Lipu Monterrey.'].map((t)=>'<p>'+t+'</p>').join('')+'<button type="button" class="acepto">Entiendo y acepto</button>';
+  b.querySelector('.acepto').onclick=async()=>{const {error}=await sb.rpc('exp_aceptar_aviso');if(error)return msg('No se pudo registrar la aceptación. Recarga e intenta de nuevo.',true),res(false);msg('Cargando…');res(true);};});}
 
 /* ---- Periodos: semana de lunes a domingo, mes calendario ---- */
 const utc=(f)=>new Date(f+'T00:00:00Z'),iso=(d)=>d.toISOString().slice(0,10),masDias=(f,n)=>{const d=utc(f);d.setUTCDate(d.getUTCDate()+n);return iso(d);};
