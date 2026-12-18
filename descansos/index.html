@@ -617,7 +617,7 @@ dash.draw('ch_opdia',(el)=>{const ms=opArbol();if(!ms)return emptyMsg(el);const 
  const mk0=MET[dash.params().opmet]?dash.params().opmet:'alto',M=MET[mk0],val=M[1],col=M[2],esOp=mk0==='op';
  const fechas=[];for(let i=1;i<=nd;i++)fechas.push(mk+'-'+String(i).padStart(2,'0'));
  const pts=fechas.map((f,i)=>({f,i,d:dm.get(f)})).filter((p)=>p.d).map((p)=>({...p,v:val(p.d)})).filter((p)=>p.v!=null);if(!pts.length)return emptyMsg(el);
- const W=900,H=340,m={l:44,r:16,t:36,b:40};const svg=mkSvg(el,W,H);const x=d3.scaleLinear().domain([0,nd-1]).range([m.l+10,W-m.r-10]);
+ const W=Math.max(760,Math.round(el.clientWidth||1100)),H=Math.round(Math.max(420,W*0.46)),m={l:48,r:20,t:40,b:44};const svg=mkSvg(el,W,H);const x=d3.scaleLinear().domain([0,nd-1]).range([m.l+10,W-m.r-10]);
  const av=opAvg(pts.map((p)=>p.v)),avp=opAvg(pts.map((p)=>p.d.o))>0?av*100/opAvg(pts.map((p)=>p.d.o)):0;
  const vmx=Math.max(...pts.map((p)=>p.v),av),vmn=Math.min(...pts.map((p)=>p.v),av);
  const lo=esOp?Math.floor((vmn-5)/5)*5:0,hi=esOp?Math.ceil((vmx+5)/5)*5:Math.max(5,Math.ceil(vmx*1.22/5)*5);const y=d3.scaleLinear().domain([lo,hi]).range([H-m.b,m.t]);
