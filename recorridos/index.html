@@ -275,7 +275,7 @@ async function detalle(r){
 let REQD=0;
 async function sinEventos(){const n=++REQD;
   $('#det_t').innerHTML='<b>Unidades sin eventos en días consecutivos</b><br>Días en que la unidad recorrió 20 km o más sin registrar ningún evento (seguridad, cruces ni operativo). Los días sin operar no cuentan.';
-  $('#det_h').innerHTML='';$('#det_b').innerHTML='<tr><td class="msg">Cargando…</td></tr>';$('#det').classList.add('on');
+  $('#det_h').innerHTML='';$('#det_b').innerHTML='<tr><td class="msg">Calculando sobre 30 días de viajes; puede tardar hasta 30 segundos…</td></tr>';$('#det').classList.add('on');
   let d;try{d=await rpc('rec_sin_eventos',{p_min:3});}catch(e){if(n===REQD)$('#det_b').innerHTML='<tr><td class="msg err">No se pudo cargar: '+dmEsc(e.message)+'</td></tr>';return;}
   if(n!==REQD)return;
   $('#det_h').innerHTML='<tr><th>Unidad</th><th>Último operador</th><th>Planta</th><th>Coordinador</th><th class="n">Días seguidos</th><th>Del</th><th>Al</th><th class="n">Km</th><th>Estado</th></tr>';
