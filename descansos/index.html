@@ -581,7 +581,7 @@ function opGrupos(){const g=dash.data('opdia');if(!isOk(g)||!g.data.length)retur
  return [...mp.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v],i,arr)=>{const prom=v.reduce((a,b)=>a+b,0)/v.length;const lab=m==='d'?opFecha(k):m==='w'?'Sem '+k.slice(8,10)+'/'+k.slice(5,7)+'/'+k.slice(0,4):OPMES[+k.slice(5,7)-1]+' '+k.slice(0,4);return {k,lab,prom,min:Math.min(...v),max:Math.max(...v),ult:v[v.length-1],n:v.length};}).map((o,i,arr)=>({...o,dif:i?o.prom-arr[i-1].prom:null}));}
 function opSel(gr){const k=dash.params().opsel;return gr.find((o)=>o.k===k)||gr[gr.length-1];}
 dash.draw('op_side',(el)=>{const gr=opGrupos();el.replaceChildren();if(!gr||!gr.length){el.textContent='—';return;}const o=opSel(gr),m=dash.params().opg==='d'?'Día':dash.params().opg==='m'?'Mes':'Semana';const g=d3.select(el).attr('class','op-side');
- g.append('div').attr('class','kl').style('font-size','11px').style('text-transform','uppercase').style('letter-spacing','.05em').style('color','#5f7a68').style('font-weight','600').text(m+' seleccionado');
+ g.append('div').attr('class','kl').style('font-size','11px').style('text-transform','uppercase').style('letter-spacing','.05em').style('color','#5f7a68').style('font-weight','600').text(m+(m==='Mes'||m==='Día'?' seleccionado':' seleccionada'));
  g.append('div').style('font-size','18px').style('font-weight','700').style('margin','2px 0 8px').text(o.lab);
  g.append('div').style('font-size','30px').style('font-weight','700').style('color','#2563eb').style('line-height','1.1').text(F1.format(o.prom));
  g.append('div').style('font-size','12px').style('color','#5f7a68').style('margin-bottom','10px').text(o.n>1?'operadores · promedio de '+o.n+' días con corte':'operadores');
