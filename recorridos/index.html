@@ -27,6 +27,7 @@ body{margin:0;background:#d9f3d0;color:#0d2219;font:13px/1.45 Inter,Arial,sans-s
 #f_ev .pan label{display:flex;flex-direction:row;gap:7px;align-items:center;font-size:12.5px;font-weight:500;color:#0d2219;padding:3px 12px 3px 24px;min-width:0;cursor:pointer}
 #f_ev .pan label.gr{padding-left:12px;font-weight:700;background:#f1faee}#f_ev .pan i{flex:none;width:10px;height:10px;border-radius:50%}
 #f_ev .ac{display:flex;gap:8px;padding:2px 12px 6px}#f_ev .ac button,#det button{font:600 11px Inter,Arial,sans-serif;padding:3px 10px;border:1px solid #066a38;border-radius:999px;background:#fff;color:#066a38;cursor:pointer}
+.btnx{font:600 12.5px Inter,Arial,sans-serif;padding:7px 12px;border:1px solid #066a38;border-radius:8px;background:#fff;color:#066a38;cursor:pointer}.btnx:hover{background:#e8f6df}
 td.tot,th.tot{font-weight:700;background:#eef9e8}
 #det{position:fixed;inset:0;background:rgba(13,34,25,.55);z-index:9000;display:none;align-items:center;justify-content:center;padding:14px}#det.on{display:flex}
 #det .box{background:#fff;border-radius:10px;width:min(900px,100%);max-height:100%;overflow:auto}
@@ -93,6 +94,7 @@ footer{text-align:center;color:#5f7a68;font-weight:700;font-size:11px;padding:8p
 <div class="card filtros">
 <label>Ver por<select id="f_modo"><option value="d">Día</option><option value="s">Semana</option><option value="m">Mes</option></select></label>
 <label>Periodo<select id="f_per"></select></label>
+<div class="campo">Alertas<button type="button" id="b_sin" class="btnx">Unidades sin eventos</button></div>
 <div class="campo">Tipo de evento<details id="f_ev"><summary id="f_ev_t">Todos</summary><div class="pan"></div></details></div>
 <label>Planta<select id="f_planta"></select></label>
 <label>Coordinador<select id="f_coord"></select></label>
@@ -271,6 +273,19 @@ async function detalle(r){
     tr.onclick=()=>abrir({...r,unidad:x.unidad},x.fecha);b.appendChild(tr);});
 }
 let REQD=0;
+async function sinEventos(){const n=++REQD;
+  $('#det_t').innerHTML='<b>Unidades sin eventos en días consecutivos</b><br>Días en que la unidad recorrió 20 km o más sin registrar ningún evento (seguridad, cruces ni operativo). Los días sin operar no cuentan.';
+  $('#det_h').innerHTML='';$('#det_b').innerHTML='<tr><td class="msg">Cargando…</td></tr>';$('#det').classList.add('on');
+  let d;try{d=await rpc('rec_sin_eventos',{p_min:3});}catch(e){if(n===REQD)$('#det_b').innerHTML='<tr><td class="msg err">No se pudo cargar: '+dmEsc(e.message)+'</td></tr>';return;}
+  if(n!==REQD)return;
+  $('#det_h').innerHTML='<tr><th>Unidad</th><th>Último operador</th><th>Planta</th><th>Coordinador</th><th class="n">Días seguidos</th><th>Del</th><th>Al</th><th class="n">Km</th><th>Estado</th></tr>';
+  const b=$('#det_b');b.replaceChildren();
+  if(!d.length){b.innerHTML='<tr><td class="msg" colspan="9">Ninguna unidad con 3 días consecutivos o más en los últimos 30 días.</td></tr>';return;}
+  d.forEach((x)=>{const tr=document.createElement('tr');
+    tr.innerHTML=[x.unidad,x.nombre||'Sin operador',x.planta||'–',x.coordinador||'–'].map((v)=>'<td>'+dmEsc(v)+'</td>').join('')+'<td class="n tot">'+x.racha+'</td><td>'+fdm(x.desde)+'</td><td>'+fdm(x.hasta)+'</td><td class="n">'+NF.format(x.km)+'</td><td>'+(x.vigente?'<b style="color:#b42318">Vigente</b>':'Terminó')+'</td>';
+    tr.onclick=()=>{cerrarDet();abrir({op:'',nombre:x.nombre,planta:x.planta,jefe:'',coordinador:x.coordinador,unidad:x.unidad},x.hasta);};b.appendChild(tr);});
+}
+$('#b_sin').onclick=sinEventos;
 const cerrarDet=()=>{REQD++;$('#det').classList.remove('on');};
 $('#det_x').onclick=cerrarDet;$('#det').onclick=(e)=>{if(e.target===$('#det'))cerrarDet();};
 
