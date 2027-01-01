@@ -243,7 +243,7 @@ icab.forEach(function(r){if(r.n&&r.a&&new Date(r.f+'T00:00:00').getTime()>=c56){
 var cA={};icab.forEach(function(r){if(r.n&&r.a){(cA[r.n]=cA[r.n]||[]).push(r);}});
 var WKS={};ops.forEach(function(o){['seg','so','adas','cru'].forEach(function(f){if(o[f]){String(o[f]).split(';').forEach(function(x){WKS[x.split(',')[0]]=1;});}});});
 var WK=Object.keys(WKS).map(Number).sort(function(a,b){return a-b;}).slice(-8);
-function wkEnd(k){var y=Math.floor(k/100),w=k%100,j4=new Date(Date.UTC(y,0,4)),dw=(j4.getUTCDay()+6)%7,u=new Date(j4.getTime()+(-dw+(w-1)*7+6)*D);return Math.min(new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()).getTime(),ref.getTime());}
+function wkEnd(k){var y=Math.floor(k/100),w=k%100,j4=new Date(Date.UTC(y,0,1)),dw=(j4.getUTCDay()+6)%7,u=new Date(j4.getTime()+(-dw+(w-1)*7+6)*D);return Math.min(new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()).getTime(),ref.getTime());}
 function ymd(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function P(s){return s?String(s).split(';').map(function(x){return x.split(',').map(Number);}):[];}
 function caida(v){if(v.length<3){return false;}var a=v.slice(-3);return a[0]>a[1]&&a[1]>a[2]&&(a[0]-a[2])>=8;}
@@ -622,7 +622,7 @@ var APK={'Seguridad':'seg','Score operativo':'so','ADAS (staging)':'ad'};
 var APCFG={seg:{t:'Seguridad',rows:APSEG,thr:85,min:20,sc:function(w,p,h){return Math.max(5,Math.min(95,95-0.3*p/h));},f:'Puntos = eventos × peso (grave 50, media 25, baja 5). Score = 95 − 0,3 × puntos por hora. Meta 85; se evalúa con 20 h o más.'},
 so:{t:'Score operativo',rows:APSO,thr:70,min:20,sc:function(w,p,h){return Math.max(5,95-90/80000*(p*100/h));},f:'Puntos = eventos × peso (50 punto muerto, pedal a fondo y RPM altas; 25 manejo y embrague; 5 freno). Score = 95 − 90/80,000 × (puntos × 100 ÷ horas). Meta 70; se evalúa con 20 h o más.'},
 ad:{t:'ADAS (staging)',rows:APAD,thr:70,min:0,sc:function(w){return w.score===null||w.score===undefined?null:Number(w.score);},f:'Puntos = alertas × peso (FCW y PCW 10, FPW 5, SDA 2, salida de carril 1). Meta 70. ADAS sigue en staging: úsalo como referencia.'}};
-function wkRange(k){var y=Math.floor(k/100),w=k%100,j4=new Date(Date.UTC(y,0,4)),dw=(j4.getUTCDay()+6)%7,m=new Date(j4.getTime()+(-dw+(w-1)*7)*86400000),e=new Date(m.getTime()+6*86400000);return [m.toISOString().slice(0,10),e.toISOString().slice(0,10)];}
+function wkRange(k){/* semana LIPU: S1 = la que contiene el 1-ene (28/12/2026-03/01/2027 = 202701) */var y=Math.floor(k/100),w=k%100,j4=new Date(Date.UTC(y,0,1)),dw=(j4.getUTCDay()+6)%7,m=new Date(j4.getTime()+(-dw+(w-1)*7)*86400000),e=new Date(m.getTime()+6*86400000);return [m.toISOString().slice(0,10),e.toISOString().slice(0,10)];}
 function apLoad(o,cb){var k=String(o.nomina);if(AP[k]&&APD[k]){cb(AP[k],APD[k]);return;}
 Promise.all([sb.rpc('exp_apertura',{p_nomina:k}),sb.rpc('exp_apertura_detalle',{p_nomina:k})]).then(function(r){if(r[0].error||!r[0].data){cb(null,null);return;}AP[k]=r[0].data;APD[k]=(r[1]&&r[1].data)||{};cb(AP[k],APD[k]);});}
 function tileG(box,items){var g=E('div','pl-kp');items.forEach(function(i){var d=E('div');d.appendChild(E('small',null,i[0]));var b=E('b',null,i[1]);if(i[2]){b.style.color=i[2];}if(i[3]){b.style.fontSize=i[3];}d.appendChild(b);if(i[4]){d.appendChild(E('span',null,i[4]));}g.appendChild(d);});box.appendChild(g);}

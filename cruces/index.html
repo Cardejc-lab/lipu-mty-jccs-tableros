@@ -499,7 +499,8 @@ const fHms = s => `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pa
 const dayISO = dn => dDate(dn).toISOString().slice(0,10);
 const isoToDay = s => { if (!s) return null; const t = Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)); return isFinite(t) ? Math.round(t/864e5) : null; };
 const dowOf = dn => (dn + 3) % 7;           /* 0 = lunes */
-function isoWeekKey(dn){ const th = dn - dowOf(dn) + 3; const y = dDate(th).getUTCFullYear(); const j1 = Math.round(Date.UTC(y,0,1)/864e5); return y*100 + Math.floor((th - j1)/7) + 1; }
+/* Semana LIPU (desde 1-ene-2027): lun-dom, la semana 1 es la que contiene el 1-ene, el año es el del domingo (28/12/2026-03/01/2027 = 202701). Igual a ISO en 2026. */
+function isoWeekKey(dn){ const lun = dn - dowOf(dn); const y = dDate(lun + 6).getUTCFullYear(); const j1 = Math.round(Date.UTC(y,0,1)/864e5); const lun1 = j1 - dowOf(j1); return y*100 + Math.round((lun - lun1)/7) + 1; }
 const wkLabel = k => `Sem ${k % 100}`;
 const monLabel = k => `${MESL[k%100-1]} ${Math.floor(k/100)}`;
 const stamp = () => { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`; };

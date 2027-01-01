@@ -18,7 +18,7 @@ const nf=(n,d)=>(n==null||!isFinite(n))?'–':Number(n).toLocaleString('es-MX',{
 const sg=(n,d)=>(n==null||!isFinite(n))?'–':(n>0?'+':'')+nf(n,d);
 const fd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
 const sh=s=>s.slice(8,10)+'/'+s.slice(5,7);
-const isoWeek=s=>{const d=new Date(s+'T00:00:00Z');const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/86400000+1)/7);};
+const isoWeek=s=>{/* Semana LIPU (desde 1-ene-2027): lun-dom, S1 = la que contiene el 1-ene, año = el del domingo */const d=new Date(s+'T00:00:00Z');const l=new Date(d);l.setUTCDate(l.getUTCDate()-((l.getUTCDay()+6)%7));const dom=new Date(l);dom.setUTCDate(dom.getUTCDate()+6);const j=new Date(Date.UTC(dom.getUTCFullYear(),0,1));j.setUTCDate(j.getUTCDate()-((j.getUTCDay()+6)%7));return Math.round((l-j)/6048e5)+1;};
 const wl=s=>'Sem '+isoWeek(s);
 A.esc=esc;A.nf=nf;
 const SEM=[[85,'En rango','#15803d','#d7f0dd'],[70,'Medio','#ca8a04','#fdf3c4'],[55,'Alerta','#ea580c','#fde0c8'],[-1e9,'Crítico','#b42318','#f9d2cf']];
